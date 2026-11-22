@@ -1,0 +1,83 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Bars3Icon, UserCircleIcon, ShieldCheckIcon, ViewfinderCircleIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import LanguageSwitcher from './LanguageSwitcher';
+import VoiceButton from './VoiceButton';
+import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+
+export default function Navbar({ onMenuToggle }) {
+  const { t } = useLanguage();
+  const { isAdmin } = useAuth();
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-green-100 shadow-sm">
+      <div className="flex items-center justify-between h-16 px-4 sm:px-6">
+        {/* Left: hamburger + logo */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onMenuToggle}
+            className="md:hidden p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
+            aria-label="Toggle menu"
+          >
+            <Bars3Icon className="w-6 h-6" />
+          </button>
+
+          <Link to="/" className="flex items-center gap-2 group">
+            <span className="text-2xl group-hover:animate-bounce-gentle">🌾</span>
+            <span className="text-xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent hidden sm:inline">
+              AgroGuide
+            </span>
+            <span className="text-sm text-green-600 font-medium hidden lg:inline">
+              ಅಗ್ರೋಗೈಡ್
+            </span>
+          </Link>
+        </div>
+
+        {/* Right: actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            to="/assistant"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
+            title={t('nav.aiAssistant')}
+          >
+            <SparklesIcon className="w-4 h-4 text-emerald-200 animate-pulse" />
+            <span className="hidden sm:inline">{t('nav.aiAssistant')}</span>
+            <span className="sm:hidden">AI</span>
+          </Link>
+
+          <Link
+            to="/scanner"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
+            title={t('nav.smartScanner')}
+          >
+            <ViewfinderCircleIcon className="w-4 h-4 text-lime-200 animate-pulse" />
+            <span>{t('nav.smartScanner')}</span>
+          </Link>
+
+          <VoiceButton text={t('home.welcome')} lang="kn-IN" />
+
+          <LanguageSwitcher />
+
+          <Link
+            to="/profile"
+            className="p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
+            title={t('nav.profile')}
+          >
+            <UserCircleIcon className="w-6 h-6" />
+          </Link>
+
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="p-2 rounded-lg text-amber-600 hover:bg-amber-50 transition-colors"
+              title={t('nav.admin')}
+            >
+              <ShieldCheckIcon className="w-6 h-6" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}

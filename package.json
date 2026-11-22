@@ -1,0 +1,23 @@
+{
+  "name": "agroguide",
+  "version": "1.0.0",
+  "description": "AgroGuide – Smart Pesticide Usage Advisory and Organic Farming Awareness System (3rd Sem Community Project)",
+  "scripts": {
+    "start:backend": "cd backend && node server.js",
+    "start:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "test:integration": "node test-all.js"
+  },
+  "keywords": [
+    "agriculture",
+    "kannada",
+    "pesticide-advisory",
+    "organic-farming",
+    "react",
+    "express",
+    "community-project"
+  ],
+  "author": "Engineering Community Project Team",
+  "license": "ISC"
+}
+
