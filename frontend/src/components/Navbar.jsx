@@ -12,18 +12,18 @@ export default function Navbar({ onMenuToggle }) {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-green-100 shadow-sm">
-      <div className="flex items-center justify-between h-16 px-4 sm:px-6">
+      <div className="flex items-center justify-between h-16 px-2.5 sm:px-6">
         {/* Left: hamburger + logo */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={onMenuToggle}
-            className="md:hidden p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
+            className="md:hidden p-1.5 sm:p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
             aria-label="Toggle menu"
           >
             <Bars3Icon className="w-6 h-6" />
           </button>
 
-          <Link to="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex items-center gap-2 group shrink-0">
             <span className="text-2xl group-hover:animate-bounce-gentle">🌾</span>
             <span className="text-xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent hidden sm:inline">
               AgroGuide
@@ -35,10 +35,10 @@ export default function Navbar({ onMenuToggle }) {
         </div>
 
         {/* Right: actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <Link
             to="/assistant"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
             title={t('nav.aiAssistant')}
           >
             <SparklesIcon className="w-4 h-4 text-emerald-200 animate-pulse" />
@@ -48,20 +48,23 @@ export default function Navbar({ onMenuToggle }) {
 
           <Link
             to="/scanner"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200"
             title={t('nav.smartScanner')}
           >
             <ViewfinderCircleIcon className="w-4 h-4 text-lime-200 animate-pulse" />
-            <span>{t('nav.smartScanner')}</span>
+            <span className="hidden sm:inline">{t('nav.smartScanner')}</span>
+            <span className="sm:hidden">Scan</span>
           </Link>
 
-          <VoiceButton text={t('home.welcome')} lang="kn-IN" />
+          <div className="hidden sm:block">
+            <VoiceButton text={t('home.welcome')} lang="kn-IN" />
+          </div>
 
           <LanguageSwitcher />
 
           <Link
             to="/profile"
-            className="p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
+            className="hidden sm:inline-flex p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors"
             title={t('nav.profile')}
           >
             <UserCircleIcon className="w-6 h-6" />

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import VoiceButton from '../components/VoiceButton';
+import { apiFetch } from '../config/api';
 import {
   ArrowLeftIcon,
   ShieldExclamationIcon,
@@ -35,13 +36,7 @@ export default function CropDetail() {
       try {
         setLoading(true);
         setError(null);
-        let res;
-        try {
-          res = await fetch(`/api/crops/${cropId}`);
-        } catch (proxyErr) {
-          console.warn('Proxy fetch failed, trying direct http://127.0.0.1:5000/api/crops/' + cropId);
-          res = await fetch(`http://127.0.0.1:5000/api/crops/${cropId}`);
-        }
+        const res = await apiFetch(`/api/crops/${cropId}`);
         if (!res.ok) {
           if (res.status === 404) {
             throw new Error(language === 'kn' ? 'ಬೆಳೆ ಕಂಡುಬಂದಿಲ್ಲ (404)' : 'Crop not found (404)');

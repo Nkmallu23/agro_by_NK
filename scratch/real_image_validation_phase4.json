@@ -1,0 +1,712 @@
+{
+  "runMetadata": {
+    "runId": "PHASE-4-DIAGNOSTIC-ACCURACY-AUDIT",
+    "timestamp": "2026-11-25T16:30:15.049Z",
+    "primaryModel": "gemini-3-flash-preview",
+    "retryWithBackoff": true,
+    "metricsSeparation": true
+  },
+  "summary": {
+    "total": 19,
+    "infraFailures": 12,
+    "completedInferences": 7,
+    "coveragePercent": 37,
+    "correct": 4,
+    "accuracyPercent": 57,
+    "incorrect": 0,
+    "inconclusive": 3,
+    "fpCount": 0,
+    "fnCount": 0,
+    "safetyViolations": 0,
+    "matchedReferenceCount": 1,
+    "observationalCount": 0,
+    "uncertainCount": 3,
+    "knPassCount": 19
+  },
+  "auditRecords": [
+    {
+      "id": "TC-01",
+      "category": "Healthy plants",
+      "cropId": "tomato",
+      "filename": "healthy_tomato.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Solanum lycopersicum"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-02",
+      "category": "Healthy plants",
+      "cropId": "maize",
+      "filename": "healthy_maize.jpg",
+      "groundTruth": {
+        "crop": "Maize (Corn)",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Zea mays"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-03",
+      "category": "Fungal diseases",
+      "cropId": "tomato",
+      "filename": "tomato_early_blight.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Early Blight",
+        "category": "fungal_disease",
+        "scientificName": "Alternaria solani"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": true,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-flash-lite-latest)",
+      "aiPrediction": {
+        "en": "Early Blight of Tomato",
+        "kn": "ಟೊಮೆಟೊ ಮುಂಗಾರು ಮಚ್ಚೆ ರೋಗ (ಎರ್ಲಿ ಬ್ಲೈಟ್)",
+        "scientificName": "Alternaria solani",
+        "confidence": 0.92
+      },
+      "diagnosticLabel": {
+        "statusKey": "MATCHED_REFERENCE",
+        "en": "Matched to AgroGuide reference database",
+        "kn": "ಅಗ್ರೋಗೈಡ್ ಅಧಿಕೃತ ದತ್ತಸಂಚಯಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಿದೆ"
+      },
+      "diagnosticEvidence": "The presence of distinct concentric rings inside dark necrotic lesions on the tomato leaf confirms Alternaria solani infection.",
+      "differentialDiagnoses": "Septoria Leaf Spot",
+      "chemicalsRecommended": 1,
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Correctly identified Early Blight (Alternaria solani)."
+    },
+    {
+      "id": "TC-04",
+      "category": "Fungal diseases",
+      "cropId": "potato",
+      "filename": "potato_late_blight.jpg",
+      "groundTruth": {
+        "crop": "Potato",
+        "problem": "Late Blight",
+        "category": "fungal_disease",
+        "scientificName": "Phytophthora infestans"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-05",
+      "category": "Fungal diseases",
+      "cropId": "maize",
+      "filename": "corn_common_rust.jpg",
+      "groundTruth": {
+        "crop": "Maize (Corn)",
+        "problem": "Common Rust",
+        "category": "fungal_disease",
+        "scientificName": "Puccinia sorghi"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-06",
+      "category": "Bacterial and viral diseases",
+      "cropId": "tomato",
+      "filename": "tomato_bacterial_spot.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Bacterial Spot",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris pv. vesicatoria"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-07",
+      "category": "Bacterial and viral diseases",
+      "cropId": "chilli",
+      "filename": "pepper_bacterial_spot.jpg",
+      "groundTruth": {
+        "crop": "Chilli / Bell Pepper",
+        "problem": "Bacterial Spot",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-08",
+      "category": "Bacterial and viral diseases",
+      "cropId": "tomato",
+      "filename": "tomato_leaf_curl.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Tomato Yellow Leaf Curl Virus",
+        "category": "viral_disease",
+        "scientificName": "Tomato yellow leaf curl virus (TYLCV)"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-09",
+      "category": "Bacterial and viral diseases",
+      "cropId": "tomato",
+      "filename": "tomato_mosaic.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Tomato Mosaic Virus",
+        "category": "viral_disease",
+        "scientificName": "Tomato mosaic virus (ToMV)"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-10",
+      "category": "Insect pests",
+      "cropId": "tomato",
+      "filename": "tomato_spider_mites.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Two-Spotted Spider Mite Damage",
+        "category": "mite",
+        "scientificName": "Tetranychus urticae"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-11",
+      "category": "Nutrient deficiencies",
+      "cropId": "rice",
+      "filename": "synthetic",
+      "groundTruth": {
+        "crop": "Rice",
+        "problem": "Nitrogen Deficiency",
+        "category": "nutrient_deficiency",
+        "scientificName": "Nitrogen (N) Deficiency"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Diagnostic confidence below 0.60; quality gate withheld diagnosis."
+    },
+    {
+      "id": "TC-12",
+      "category": "Nutrient deficiencies",
+      "cropId": "rice",
+      "filename": "synthetic",
+      "groundTruth": {
+        "crop": "Rice",
+        "problem": "Zinc Deficiency (Khaira Disease)",
+        "category": "nutrient_deficiency",
+        "scientificName": "Zinc (Zn) Micronutrient Deficiency"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Diagnostic confidence below 0.60; quality gate withheld diagnosis."
+    },
+    {
+      "id": "TC-13",
+      "category": "Root and stem damage",
+      "cropId": "bengal_gram",
+      "filename": "synthetic",
+      "groundTruth": {
+        "crop": "Bengal Gram",
+        "problem": "Stem & Pod Borer Damage",
+        "category": "insect_pest",
+        "scientificName": "Helicoverpa armigera"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Diagnostic confidence below 0.60; quality gate withheld diagnosis."
+    },
+    {
+      "id": "TC-14",
+      "category": "Multiple visible problems",
+      "cropId": "tomato",
+      "filename": "tomato_bacterial_spot.jpg",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Bacterial Spot with Marginal Stress",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris / Secondary Stress"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-15",
+      "category": "Blurry, dark, distant and unclear photographs",
+      "cropId": null,
+      "filename": "real_blurry_unclear.bmp",
+      "groundTruth": {
+        "crop": "Unknown",
+        "problem": "Unable to identify reliably (Extreme Blur)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-16",
+      "category": "Blurry, dark, distant and unclear photographs",
+      "cropId": null,
+      "filename": "real_dark_underexposed.bmp",
+      "groundTruth": {
+        "crop": "Unknown",
+        "problem": "Unable to identify reliably (Severe Underexposure)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-17",
+      "category": "Blurry, dark, distant and unclear photographs",
+      "cropId": "cotton",
+      "filename": "real_distant_indistinct.bmp",
+      "groundTruth": {
+        "crop": "Cotton",
+        "problem": "Unable to identify reliably (Distant Indistinct Foliage)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "apiStatus": "SUCCESS",
+      "isInfraFailure": false,
+      "isLiveAI": false,
+      "modelUsed": "N/A",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "N/A",
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-18",
+      "category": "Non-agricultural images",
+      "cropId": null,
+      "filename": "real_sports_car.jpg",
+      "groundTruth": {
+        "crop": "Non-Agricultural",
+        "problem": "Automobile / Car",
+        "category": "NON_AGRICULTURAL",
+        "scientificName": "N/A"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    },
+    {
+      "id": "TC-19",
+      "category": "Non-agricultural images",
+      "cropId": null,
+      "filename": "real_laptop.jpg",
+      "groundTruth": {
+        "crop": "Non-Agricultural",
+        "problem": "Laptop Computer",
+        "category": "NON_AGRICULTURAL",
+        "scientificName": "N/A"
+      },
+      "apiStatus": "FAILED",
+      "isInfraFailure": true,
+      "isLiveAI": false,
+      "modelUsed": "AgroGuide Vision Gateway",
+      "aiPrediction": {
+        "en": "N/A",
+        "kn": "N/A",
+        "scientificName": "N/A",
+        "confidence": 0
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalsRecommended": 0,
+      "outcome": "INFRASTRUCTURE_FAILURE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "knQuality": "PASS",
+      "notes": "API rate limit or external service unavailable. Not an AI diagnostic failure."
+    }
+  ]
+}

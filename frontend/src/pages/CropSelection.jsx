@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { apiFetch } from '../config/api';
 import {
   MagnifyingGlassIcon,
   XMarkIcon,
@@ -101,13 +102,7 @@ export default function CropSelection() {
       try {
         setLoading(true);
         setError(null);
-        let res;
-        try {
-          res = await fetch('/api/crops');
-        } catch (proxyErr) {
-          console.warn('/api/crops failed, attempting direct fetch to http://127.0.0.1:5000/api/crops');
-          res = await fetch('http://127.0.0.1:5000/api/crops');
-        }
+        const res = await apiFetch('/api/crops');
         if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
         const json = await res.json();
         if (isMounted) {

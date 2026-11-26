@@ -1,0 +1,74 @@
+[
+  {
+    "model": "gemini-flash-lite-latest",
+    "httpStatus": 503,
+    "classification": "HTTP 503: TEMPORARY OVERLOAD / HIGH DEMAND",
+    "success": false,
+    "details": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "durationMs": 2888
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "httpStatus": 200,
+    "classification": "OPERATIONAL (HTTP 200)",
+    "success": true,
+    "details": "PONG",
+    "durationMs": 938
+  },
+  {
+    "model": "gemini-3.8-flash",
+    "httpStatus": 429,
+    "classification": "HTTP 429: HARD DAILY QUOTA EXHAUSTION",
+    "success": false,
+    "details": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 15h23m41.542934706s.",
+    "durationMs": 230
+  },
+  {
+    "model": "gemini-3-flash-preview",
+    "httpStatus": 429,
+    "classification": "HTTP 429: HARD DAILY QUOTA EXHAUSTION",
+    "success": false,
+    "details": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 15h23m39.817247858s.",
+    "durationMs": 134
+  },
+  {
+    "model": "gemini-3.5-flash",
+    "httpStatus": 429,
+    "classification": "HTTP 429: HARD DAILY QUOTA EXHAUSTION",
+    "success": false,
+    "details": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 15h23m38.163840074s.",
+    "durationMs": 228
+  },
+  {
+    "model": "gemini-2.5-flash",
+    "httpStatus": 404,
+    "classification": "HTTP 404: UNAVAILABLE / DEPRECATED MODEL",
+    "success": false,
+    "details": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "durationMs": 108
+  },
+  {
+    "model": "gemini-2.0-flash",
+    "httpStatus": 404,
+    "classification": "HTTP 404: UNAVAILABLE / DEPRECATED MODEL",
+    "success": false,
+    "details": "This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).",
+    "durationMs": 167
+  },
+  {
+    "model": "gemini-1.5-flash",
+    "httpStatus": 404,
+    "classification": "HTTP 404: UNAVAILABLE / DEPRECATED MODEL",
+    "success": false,
+    "details": "models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.",
+    "durationMs": 105
+  },
+  {
+    "model": "gemini-1.5-pro",
+    "httpStatus": 404,
+    "classification": "HTTP 404: UNAVAILABLE / DEPRECATED MODEL",
+    "success": false,
+    "details": "models/gemini-1.5-pro is not found for API version v1beta, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.",
+    "durationMs": 113
+  }
+]

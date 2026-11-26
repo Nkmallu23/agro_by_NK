@@ -1,9 +1,13 @@
-# Environment Variables
+# Environment Variables & Secrets (NEVER commit actual keys)
 .env
 .env.local
 .env.*.local
 backend/.env
 backend/.env.local
+frontend/.env
+frontend/.env.local
+*.pem
+*.key
 
 # Dependencies
 node_modules/
@@ -24,9 +28,16 @@ pnpm-debug.log*
 lerna-debug.log*
 *.log
 
+# Large datasets, browser profiles & temporary scratch artifacts
+scratch/phase9_unseen_images/
+scratch/real_images/
+scratch/chrome_temp_profile/
+scratch/chrome_ov/
+scratch/checkpoint_phase8/
+test_healthy.png
+
 # Editor & OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-

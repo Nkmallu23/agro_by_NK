@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 let articles = require('../data/articles');
+const { requireAdminAuth } = require('../middleware/adminAuth');
 
 // GET all articles
 router.get('/', (req, res) => {
@@ -16,8 +17,8 @@ router.get('/:id', (req, res) => {
   res.json({ success: true, data: article });
 });
 
-// POST new article (Admin)
-router.post('/', (req, res) => {
+// POST new article (Admin-only)
+router.post('/', requireAdminAuth, (req, res) => {
   const { title, category, readTime, summary, content } = req.body;
   if (!title) {
     return res.status(400).json({ success: false, message: 'Article title is required' });
@@ -34,8 +35,8 @@ router.post('/', (req, res) => {
   res.status(201).json({ success: true, message: 'Article created successfully', data: newArticle });
 });
 
-// DELETE article (Admin)
-router.delete('/:id', (req, res) => {
+// DELETE article (Admin-only)
+router.delete('/:id', requireAdminAuth, (req, res) => {
   const id = parseInt(req.params.id);
   articles = articles.filter(a => a.id !== id);
   res.json({ success: true, message: 'Article deleted successfully' });

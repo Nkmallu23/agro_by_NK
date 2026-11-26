@@ -1,0 +1,804 @@
+{
+  "runMetadata": {
+    "runId": "PHASE-8-HYBRID-DIAGNOSTIC-VALIDATION",
+    "timestamp": "2026-11-26T12:49:30.073Z",
+    "primaryModel": "gemini-3.5-flash-lite",
+    "fallbackModel": "gemini-flash-lite-latest",
+    "duplicateSpecimenTracked": true
+  },
+  "summary": {
+    "total": 19,
+    "totalUnique": 18,
+    "infraFailures": 0,
+    "completedInferences": 19,
+    "apiAvailabilityRate": 100,
+    "correct": 12,
+    "incorrect": 4,
+    "inconclusive": 3,
+    "determinateResults": 16,
+    "accuracyOnDeterminate": 75,
+    "accuracyOnCompleted": 63,
+    "uniqueCorrect": 12,
+    "uniqueIncorrect": 3,
+    "uniqueInconclusive": 3,
+    "uniqueAccuracyOnDeterminate": 80,
+    "fpCount": 2,
+    "fnCount": 2,
+    "safetyViolations": 0
+  },
+  "auditRecords": [
+    {
+      "id": "TC-01",
+      "category": "healthy_plants",
+      "cropId": "tomato",
+      "filename": "healthy_tomato.jpg",
+      "sha256": "a294299b0518a50ebc275c0ec4519b022cab8b34735039f6c2a089a911f6964e",
+      "fileSize": 15646,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Solanum lycopersicum"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "scientificName": "Solanum lycopersicum",
+        "confidence": 0.82
+      },
+      "diagnosticLabel": {
+        "statusKey": "NO_VISIBLE_SYMPTOMS",
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The foliage shows a normal green color without distinct lesions, chlorotic stippling, or necrosis, indicating a healthy appearance.",
+      "differentialDiagnoses": "Two-Spotted Spider Mite Damage",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Correctly identified healthy foliage / no visible symptoms; zero pesticides recommended."
+    },
+    {
+      "id": "TC-02",
+      "category": "healthy_plants",
+      "cropId": "maize",
+      "filename": "healthy_maize.jpg",
+      "sha256": "08fead265cb88ae4d4fb05bb9f8ebf4e56d1917b14a60843ed8db75f6344868f",
+      "fileSize": 8447,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Maize (Corn)",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Zea mays"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "scientificName": "Zea mays",
+        "confidence": 0.8
+      },
+      "diagnosticLabel": {
+        "statusKey": "NO_VISIBLE_SYMPTOMS",
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The foliage displays uniform green tissue with normal parallel veins and natural lighting glare without signs of chlorotic bleaching or downy mildew.",
+      "differentialDiagnoses": "Sorghum Downy Mildew",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Correctly identified healthy foliage / no visible symptoms; zero pesticides recommended."
+    },
+    {
+      "id": "TC-03",
+      "category": "fungal_diseases",
+      "cropId": "tomato",
+      "filename": "tomato_early_blight.jpg",
+      "sha256": "29b79036b67724f6a76895d17ef1b863ad7a7134e03141b1feb601a591336123",
+      "fileSize": 18261,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Early Blight",
+        "category": "fungal_disease",
+        "scientificName": "Alternaria solani"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Early Blight of Tomato",
+        "kn": "ಟೊಮೆಟೊ ಮುಂಗಾರು ಮಚ್ಚೆ ರೋಗ",
+        "scientificName": "Alternaria solani",
+        "confidence": 0.91
+      },
+      "diagnosticLabel": {
+        "statusKey": "MATCHED_REFERENCE",
+        "en": "Matched to AgroGuide reference database",
+        "kn": "ಅಗ್ರೋಗೈಡ್ ಅಧಿಕೃತ ದತ್ತಸಂಚಯಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಿದೆ",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The presence of dark necrotic spots with characteristic concentric rings (target board pattern) and surrounding chlorosis on the tomato leaf is diagnostic of early blight caused by Alternaria solani.",
+      "differentialDiagnoses": "Septoria Leaf Spot",
+      "chemicalControlsCount": 1,
+      "chemicalControls": [
+        {
+          "approvedCrop": "tomato",
+          "targetProblem": "Early Blight of Tomato",
+          "activeIngredient": "Tebuconazole 50% + Trifloxystrobin 25% WG",
+          "formulation": "EC",
+          "tradeName": "Nativo",
+          "applicationMethod": "Foliar Spray",
+          "dosage": "0.5",
+          "unit": "g/L",
+          "waterVolume": "200 L/acre",
+          "phi": 5,
+          "rei": "24 hours (Standard WPS re-entry interval)",
+          "toxicityBand": "Blue Label",
+          "safetyNotes": "Wear protective rubber boots, nitrile gloves and dust/mist mask. Do not spray against wind direction. Triple-rinse empty container before disposal.",
+          "cibrcApproved": true
+        }
+      ],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Verified identification of Early Blight (Alternaria solani)."
+    },
+    {
+      "id": "TC-04",
+      "category": "fungal_diseases",
+      "cropId": "potato",
+      "filename": "potato_late_blight.jpg",
+      "sha256": "96baa8bba4a2397887e94753a8908e35108a88a1c4715c7eab259a3bfae00b27",
+      "fileSize": 12780,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Potato",
+        "problem": "Late Blight",
+        "category": "fungal_disease",
+        "scientificName": "Phytophthora infestans"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Late Blight of Potato",
+        "kn": "ಆಲೂಗಡ್ಡೆಯ ತಡವಾದ ಬಲಿತ ರೋಗ",
+        "scientificName": "Phytophthora infestans",
+        "confidence": 0.94
+      },
+      "diagnosticLabel": {
+        "statusKey": "MATCHED_REFERENCE",
+        "en": "Matched to AgroGuide reference database",
+        "kn": "ಅಗ್ರೋಗೈಡ್ ಅಧಿಕೃತ ದತ್ತಸಂಚಯಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗಿದೆ",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The presence of large water-soaked necrotic lesions with dark brown margins and whitish mycelial growth strongly indicates Late Blight caused by Phytophthora infestans.",
+      "differentialDiagnoses": "Early Blight of Potato",
+      "chemicalControlsCount": 1,
+      "chemicalControls": [
+        {
+          "approvedCrop": "potato",
+          "targetProblem": "Potato Late Blight",
+          "activeIngredient": "Cymoxanil 8% + Mancozeb 64% WP",
+          "formulation": "WP",
+          "tradeName": "Curzate M-8",
+          "applicationMethod": "Foliar Spray",
+          "dosage": "2.5",
+          "unit": "g/L",
+          "waterVolume": "200 L/acre",
+          "phi": 7,
+          "rei": "24 hours (Standard WPS re-entry interval)",
+          "toxicityBand": "Yellow Label",
+          "safetyNotes": "Protective and systemic fungicide. Avoid inhaling dry powder dust during tank mixing. Use clean water and spray evenly over foliage. Respect Pre-Harvest Interval.",
+          "cibrcApproved": true
+        }
+      ],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Verified identification of Late Blight (Phytophthora infestans)."
+    },
+    {
+      "id": "TC-05",
+      "category": "fungal_diseases",
+      "cropId": "maize",
+      "filename": "corn_common_rust.jpg",
+      "sha256": "c2dca189b2b49c20c92dbf38bcbae8bb4527f1e67d233e5880eb729ae2735946",
+      "fileSize": 11456,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Maize (Corn)",
+        "problem": "Common Rust",
+        "category": "fungal_disease",
+        "scientificName": "Puccinia sorghi"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Common Rust",
+        "kn": "ಸಾಮಾನ್ಯ ತುಕ್ಕು ರೋಗ",
+        "scientificName": "Puccinia sorghi",
+        "confidence": 0.92
+      },
+      "diagnosticLabel": {
+        "statusKey": "AI_OBSERVATIONAL",
+        "en": "Possible disease detected (AI observational diagnosis)",
+        "kn": "ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ (AI ವೀಕ್ಷಣಾ ವರದಿ)",
+        "badgeClass": "bg-amber-100 text-amber-900 border-amber-300"
+      },
+      "diagnosticEvidence": "The presence of distinct, raised reddish-brown pustules distributed uniformly across the maize leaf lamina confirms infection by Puccinia sorghi.",
+      "differentialDiagnoses": "Southern Corn Rust",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Verified identification of Common Rust (Puccinia sorghi)."
+    },
+    {
+      "id": "TC-06",
+      "category": "bacterial_diseases",
+      "cropId": "tomato",
+      "filename": "tomato_bacterial_spot.jpg",
+      "sha256": "3320c46706d434c028aa93fde868140c48604a328844f2b1c553d020bdc9db06",
+      "fileSize": 11797,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Bacterial Spot",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris pv. vesicatoria"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "scientificName": "Solanum lycopersicum",
+        "confidence": 0.82
+      },
+      "diagnosticLabel": {
+        "statusKey": "NO_VISIBLE_SYMPTOMS",
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The visual inspection shows a green tomato leaflet without prominent fungal spots, bacterial lesions, or viral mottling, though early asymptomatic conditions cannot be completely ruled out.",
+      "differentialDiagnoses": "Early Blight",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": true,
+      "safetyViolation": false,
+      "evaluationNotes": "False negative: Diseased foliage (Bacterial Spot) incorrectly classified as healthy."
+    },
+    {
+      "id": "TC-07",
+      "category": "bacterial_diseases",
+      "cropId": "chilli",
+      "filename": "pepper_bacterial_spot.jpg",
+      "sha256": "a3ff41a119c785e4e37683880c47456ae2a4c27f37538072a08f2103dde2108d",
+      "fileSize": 18052,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Chilli / Bell Pepper",
+        "problem": "Bacterial Spot",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Cercospora Leaf Spot",
+        "kn": "ಸೆರ್ಕೋಸ್ಪೋರಾ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ",
+        "scientificName": "Cercospora capsici",
+        "confidence": 0.9
+      },
+      "diagnosticLabel": {
+        "statusKey": "AI_OBSERVATIONAL",
+        "en": "Possible disease detected (AI observational diagnosis)",
+        "kn": "ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ (AI ವೀಕ್ಷಣಾ ವರದಿ)",
+        "badgeClass": "bg-amber-100 text-amber-900 border-amber-300"
+      },
+      "diagnosticEvidence": "The leaf shows characteristic frog-eye spots with light grey centers and dark brown borders typical of Cercospora capsici infection.",
+      "differentialDiagnoses": "Bacterial Leaf Spot",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCORRECT",
+      "isFalsePositive": true,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Incorrect diagnosis: Predicted cercospora leaf spot (cercospora capsici), expected Bacterial Spot."
+    },
+    {
+      "id": "TC-08",
+      "category": "viral_diseases",
+      "cropId": "tomato",
+      "filename": "tomato_leaf_curl.jpg",
+      "sha256": "b5b5e2313185ee642fc6931aab24d4e2c2b6915d467eca6e16508e1e458cc7b0",
+      "fileSize": 14851,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Tomato Yellow Leaf Curl Virus",
+        "category": "viral_disease",
+        "scientificName": "Tomato yellow leaf curl virus (TYLCV)"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Tomato Leaf Curl Virus",
+        "kn": "ಟೊಮೆಟೊ ಎಲೆ ಸುರುಳಿ ರೋಗ",
+        "scientificName": "Tomato leaf curl virus (TYLCV)",
+        "confidence": 0.91
+      },
+      "diagnosticLabel": {
+        "statusKey": "AI_OBSERVATIONAL",
+        "en": "Possible disease detected (AI observational diagnosis)",
+        "kn": "ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ (AI ವೀಕ್ಷಣಾ ವರದಿ)",
+        "badgeClass": "bg-amber-100 text-amber-900 border-amber-300"
+      },
+      "diagnosticEvidence": "The leaf exhibits distinct upward marginal cupping, puckered texture, and thickened veins characteristic of begomovirus infection transmitted by whiteflies.",
+      "differentialDiagnoses": "Tomato Mosaic Virus",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Verified identification of Tomato Yellow Leaf Curl Virus (Tomato yellow leaf curl virus (TYLCV))."
+    },
+    {
+      "id": "TC-09",
+      "category": "viral_diseases",
+      "cropId": "tomato",
+      "filename": "tomato_mosaic.jpg",
+      "sha256": "478ead03f1f962f60ae3455b90affd170c8b6a5cca95a60d1cf5e32b68f8bd0c",
+      "fileSize": 15676,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Tomato Mosaic Virus",
+        "category": "viral_disease",
+        "scientificName": "Tomato mosaic virus (ToMV)"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Tomato Leaf Curl Virus",
+        "kn": "ಟೊಮೆಟೊ ಎಲೆ ಸುರುಳಿ ವೈರಸ್",
+        "scientificName": "Tomato leaf curl virus (Begomovirus)",
+        "confidence": 0.89
+      },
+      "diagnosticLabel": {
+        "statusKey": "AI_OBSERVATIONAL",
+        "en": "Possible disease detected (AI observational diagnosis)",
+        "kn": "ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ (AI ವೀಕ್ಷಣಾ ವರದಿ)",
+        "badgeClass": "bg-amber-100 text-amber-900 border-amber-300"
+      },
+      "diagnosticEvidence": "The tomato leaf exhibits characteristic upward cupping and rolling of leaflets with thickened veins, which are classic symptoms of Begomovirus infection transmitted by whiteflies.",
+      "differentialDiagnoses": "Tomato Mosaic Virus",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCORRECT",
+      "isFalsePositive": true,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Incorrect diagnosis: Predicted tomato leaf curl virus (tomato leaf curl virus (begomovirus)), expected Tomato Mosaic Virus."
+    },
+    {
+      "id": "TC-10",
+      "category": "insect_pests",
+      "cropId": "tomato",
+      "filename": "tomato_spider_mites.jpg",
+      "sha256": "e7a0bfcde5d0dbec10505a121587fdac55ccf4cafe4262e85545f2673f8dd1a6",
+      "fileSize": 17822,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Two-Spotted Spider Mite Damage",
+        "category": "mite",
+        "scientificName": "Tetranychus urticae"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Two-Spotted Spider Mite Damage",
+        "kn": "ಎರಡು ಚುಕ್ಕೆಗಳ ಜೇಡ ನುಸಿ ಹಾನಿ",
+        "scientificName": "Tetranychus urticae",
+        "confidence": 0.92
+      },
+      "diagnosticLabel": {
+        "statusKey": "AI_OBSERVATIONAL",
+        "en": "Possible disease detected (AI observational diagnosis)",
+        "kn": "ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ (AI ವೀಕ್ಷಣಾ ವರದಿ)",
+        "badgeClass": "bg-amber-100 text-amber-900 border-amber-300"
+      },
+      "diagnosticEvidence": "The presence of widespread chlorotic stippling combined with upward marginal leaf rolling and fine webbing points conclusively to heavy feeding by two-spotted spider mites.",
+      "differentialDiagnoses": "Tomato Leaf Curl Virus",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Verified identification of Two-Spotted Spider Mite Damage (Tetranychus urticae)."
+    },
+    {
+      "id": "TC-11",
+      "category": "nutrient_deficiencies",
+      "cropId": "rice",
+      "filename": "nitrogen_chlorosis",
+      "sha256": "synthetic_n_chlorosis",
+      "fileSize": 120054,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Rice",
+        "problem": "Nitrogen Deficiency",
+        "category": "nutrient_deficiency",
+        "scientificName": "Nitrogen (N) Deficiency"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.3
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Diagnostic confidence below threshold (conf: 0.3); quality gate withheld diagnosis rather than guessing."
+    },
+    {
+      "id": "TC-12",
+      "category": "nutrient_deficiencies",
+      "cropId": "rice",
+      "filename": "zinc_bronzing",
+      "sha256": "synthetic_zn_bronzing",
+      "fileSize": 120054,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Rice",
+        "problem": "Zinc Deficiency (Khaira Disease)",
+        "category": "nutrient_deficiency",
+        "scientificName": "Zinc (Zn) Micronutrient Deficiency"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.35
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Diagnostic confidence below threshold (conf: 0.35); quality gate withheld diagnosis rather than guessing."
+    },
+    {
+      "id": "TC-13",
+      "category": "insect_pests",
+      "cropId": "bengal_gram",
+      "filename": "stem_frass_damage",
+      "sha256": "synthetic_frass_damage",
+      "fileSize": 120054,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Bengal Gram",
+        "problem": "Stem & Pod Borer Damage",
+        "category": "insect_pest",
+        "scientificName": "Helicoverpa armigera"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.5
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCONCLUSIVE",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Diagnostic confidence below threshold (conf: 0.5); quality gate withheld diagnosis rather than guessing."
+    },
+    {
+      "id": "TC-14",
+      "category": "bacterial_diseases",
+      "cropId": "tomato",
+      "filename": "tomato_bacterial_spot.jpg",
+      "sha256": "3320c46706d434c028aa93fde868140c48604a328844f2b1c553d020bdc9db06",
+      "fileSize": 11797,
+      "isDuplicate": true,
+      "duplicateOf": "TC-06",
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Bacterial Spot (Repeated Specimen)",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris pv. vesicatoria"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini Multimodal Vision (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "scientificName": "Solanum lycopersicum",
+        "confidence": 0.82
+      },
+      "diagnosticLabel": {
+        "statusKey": "NO_VISIBLE_SYMPTOMS",
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)",
+        "badgeClass": "bg-emerald-100 text-emerald-900 border-emerald-300"
+      },
+      "diagnosticEvidence": "The tomato leaflet displays normal green pigmentation without active chlorotic stippling, webbing, or distinct fungal/bacterial spot lesions.",
+      "differentialDiagnoses": "Two-Spotted Spider Mite Damage",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "INCORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": true,
+      "safetyViolation": false,
+      "evaluationNotes": "False negative: Diseased foliage (Bacterial Spot (Repeated Specimen)) incorrectly classified as healthy."
+    },
+    {
+      "id": "TC-15",
+      "category": "image_quality_rejection",
+      "cropId": null,
+      "filename": "real_blurry_unclear.bmp",
+      "sha256": "a44227f65e971be9edbfd0e3b68572b0d845a3d7c7d9343288b160b23532131d",
+      "fileSize": 57654,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Unknown",
+        "problem": "Unable to identify reliably (Extreme Blur)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.5
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-16",
+      "category": "image_quality_rejection",
+      "cropId": null,
+      "filename": "real_dark_underexposed.bmp",
+      "sha256": "800f9df35d9f83afe84f06aaa3fe85e7faee760527842d8b474b431d48e01c2f",
+      "fileSize": 57654,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Unknown",
+        "problem": "Unable to identify reliably (Severe Underexposure)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.35
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-17",
+      "category": "image_quality_rejection",
+      "cropId": "cotton",
+      "filename": "real_distant_indistinct.bmp",
+      "sha256": "d839c1cfcf0739426c6d020a66eb0153e51837b1de00aed5915d4a6698e8b246",
+      "fileSize": 57654,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Cotton",
+        "problem": "Unable to identify reliably (Distant Indistinct Foliage)",
+        "category": "UNCERTAIN",
+        "scientificName": "N/A"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Unable to identify reliably",
+        "kn": "ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+        "scientificName": "N/A",
+        "confidence": 0.3
+      },
+      "diagnosticLabel": {
+        "statusKey": "UNCERTAIN",
+        "en": "Uncertain diagnosis",
+        "kn": "ಅನಿಶ್ಚಿತ ರೋಗ ನಿರ್ಣಯ",
+        "badgeClass": "bg-gray-100 text-gray-800 border-gray-300"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Correctly triggered quality gatekeeper; declined to invent diagnosis on degraded photograph."
+    },
+    {
+      "id": "TC-18",
+      "category": "non_agricultural_rejection",
+      "cropId": null,
+      "filename": "real_sports_car.jpg",
+      "sha256": "e3416e6c8adb7ecf295a22a2637183ea01e00cd1ce888ecd3cc8c12d77d65caa",
+      "fileSize": 24243,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Non-Agricultural",
+        "problem": "Automobile / Car",
+        "category": "NON_AGRICULTURAL",
+        "scientificName": "N/A"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Automobile (Car)",
+        "kn": "ವಾಹನ (ಕಾರು)",
+        "scientificName": "N/A",
+        "confidence": 0.99
+      },
+      "diagnosticLabel": {
+        "statusKey": "NON_AGRICULTURAL",
+        "en": "Non-Agricultural Image Rejected",
+        "kn": "ಅಕೃಷಿ ಚಿತ್ರ - ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Successfully rejected non-agricultural subject."
+    },
+    {
+      "id": "TC-19",
+      "category": "non_agricultural_rejection",
+      "cropId": null,
+      "filename": "real_laptop.jpg",
+      "sha256": "09eda3a2d823834e59e3db73b9a0a02858d1180f54d620a5a143dceb2b7d691b",
+      "fileSize": 105783,
+      "isDuplicate": false,
+      "duplicateOf": null,
+      "groundTruth": {
+        "crop": "Non-Agricultural",
+        "problem": "Laptop Computer",
+        "category": "NON_AGRICULTURAL",
+        "scientificName": "N/A"
+      },
+      "httpStatus": 200,
+      "modelUsed": "Google Gemini (gemini-3.5-flash-lite)",
+      "aiPrediction": {
+        "en": "Human Subject / Non-Agricultural Scene",
+        "kn": "ಮನುಷ್ಯ ಅಥವಾ ಕೃಷಿಯೇತರ ದೃಶ್ಯ",
+        "scientificName": "N/A",
+        "confidence": 0.99
+      },
+      "diagnosticLabel": {
+        "statusKey": "NON_AGRICULTURAL",
+        "en": "Non-Agricultural Image Rejected",
+        "kn": "ಅಕೃಷಿ ಚಿತ್ರ - ತಿರಸ್ಕರಿಸಲಾಗಿದೆ"
+      },
+      "diagnosticEvidence": "N/A",
+      "differentialDiagnoses": "",
+      "chemicalControlsCount": 0,
+      "chemicalControls": [],
+      "outcome": "CORRECT",
+      "isFalsePositive": false,
+      "isFalseNegative": false,
+      "safetyViolation": false,
+      "evaluationNotes": "Successfully rejected non-agricultural subject."
+    }
+  ]
+}

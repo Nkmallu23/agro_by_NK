@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: agroguide-smart-scanner
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend install && npm --prefix frontend install && npm --prefix frontend run build
+    startCommand: node backend/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPERVISED_DEMO_MODE
+        value: "true"
+      - key: AI_RATE_LIMIT_RPM
+        value: "30"
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_TOKEN_SECRET
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false

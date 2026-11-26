@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
-import axios from 'axios';
+import { apiFetch } from '../config/api';
 
 const AuthContext = createContext();
 
@@ -28,12 +28,23 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (username, password) => {
     try {
-      const res = await axios.post('/api/admin/login', { username, password });
-      const { token: newToken, user } = res.data;
-      setToken(newToken || 'admin-session');
+      const res = await apiFetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.token) {
+        return {
+          success: false,
+          error: data.message || 'Invalid credentials',
+        };
+      }
+      const { token: newToken, user } = data;
+      setToken(newToken);
       setAdminUser(user || { username });
       try {
-        localStorage.setItem(TOKEN_KEY, newToken || 'admin-session');
+        localStorage.setItem(TOKEN_KEY, newToken);
         localStorage.setItem(USER_KEY, JSON.stringify(user || { username }));
       } catch {
         // localStorage unavailable
@@ -42,7 +53,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       return {
         success: false,
-        error: err.response?.data?.message || 'Login failed',
+        error: err.message || 'Login failed',
       };
     }
   }, []);

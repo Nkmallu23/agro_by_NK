@@ -1,0 +1,106 @@
+{
+  "auditTitle": "AgroGuide Phase 9 Security & Performance Audit",
+  "timestamp": "2026-11-26T13:07:50.164Z",
+  "secretExposureCheck": {
+    "backendLeaks": 0,
+    "frontendSrcLeaks": 0,
+    "frontendDistBundleLeaks": 0,
+    "apiConfigEndpointLeaksKey": false,
+    "status": "PASS_ZERO_EXPOSURES"
+  },
+  "backendSecurityControls": {
+    "usesHelmet": false,
+    "usesCors": true,
+    "usesRateLimiter": false,
+    "hasJsonBodyLimit": true,
+    "masksSecretsInLogs": true
+  },
+  "apiLatencyAndHeaders": [
+    {
+      "endpoint": "/api/status",
+      "status": 200,
+      "latencyMs": 23,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "accessControlAllowOrigin": "*"
+      },
+      "bodySizeBytes": 243
+    },
+    {
+      "endpoint": "/api/crops",
+      "status": 200,
+      "latencyMs": 7,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "accessControlAllowOrigin": "*"
+      },
+      "bodySizeBytes": 560041
+    },
+    {
+      "endpoint": "/api/pesticides/crops",
+      "status": 200,
+      "latencyMs": 4,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "accessControlAllowOrigin": "*"
+      },
+      "bodySizeBytes": 265328
+    },
+    {
+      "endpoint": "/api/scanner/config",
+      "status": 200,
+      "latencyMs": 1,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "accessControlAllowOrigin": "*"
+      },
+      "bodySizeBytes": 1056
+    },
+    {
+      "endpoint": "/api/scanner/multi-image-slots",
+      "status": 200,
+      "latencyMs": 1,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "accessControlAllowOrigin": "*"
+      },
+      "bodySizeBytes": 2138
+    }
+  ],
+  "frontendPerformance": {
+    "totalAssetsCount": 31,
+    "totalBundleSizeKB": 796.47,
+    "codeSplittingEnabled": true,
+    "largestChunks": [
+      {
+        "file": "index-Bz0Ll6tC.js",
+        "sizeKB": 322.66
+      },
+      {
+        "file": "index-BjdHYcEx.css",
+        "sizeKB": 73.38
+      },
+      {
+        "file": "PesticideAdvisory-ezoSVjSp.js",
+        "sizeKB": 69.11
+      },
+      {
+        "file": "SmartScanner-CK_qJHLA.js",
+        "sizeKB": 69.07
+      },
+      {
+        "file": "CropDetail-CCw1761I.js",
+        "sizeKB": 37.36
+      }
+    ]
+  },
+  "hardeningRecommendations": [
+    "Add helmet middleware to backend/server.js for strict HTTP security headers (CSP, X-Frame-Options, HSTS).",
+    "Add express-rate-limit to /api/scanner/analyze to protect Gemini API quota from abuse in public production."
+  ]
+}

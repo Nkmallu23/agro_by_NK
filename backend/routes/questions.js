@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { requireAdminAuth } = require('../middleware/adminAuth');
 
 // In-memory questions store with demonstration samples
 let questions = [
@@ -30,8 +31,8 @@ let questions = [
   }
 ];
 
-// GET all questions (for Admin)
-router.get('/', (req, res) => {
+// GET all questions (Admin-only: contains farmer names & contacts)
+router.get('/', requireAdminAuth, (req, res) => {
   res.json({ success: true, count: questions.length, data: questions });
 });
 
@@ -59,15 +60,15 @@ router.post('/', (req, res) => {
   res.status(201).json({ success: true, message: 'Question submitted successfully to agriculture experts', data: newQuestion });
 });
 
-// DELETE a question (Admin)
-router.delete('/:id', (req, res) => {
+// DELETE a question (Admin-only)
+router.delete('/:id', requireAdminAuth, (req, res) => {
   const id = parseInt(req.params.id);
   questions = questions.filter(q => q.id !== id);
   res.json({ success: true, message: 'Question deleted successfully' });
 });
 
-// PATCH question status (Admin answer/update)
-router.patch('/:id', (req, res) => {
+// PATCH question status (Admin-only answer/update)
+router.patch('/:id', requireAdminAuth, (req, res) => {
   const id = parseInt(req.params.id);
   const { status, answer } = req.body;
   const q = questions.find(item => item.id === id);

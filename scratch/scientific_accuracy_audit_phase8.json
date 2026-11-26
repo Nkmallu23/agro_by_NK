@@ -1,0 +1,106 @@
+{
+  "auditTitle": "AgroGuide Phase 8 Scientific Accuracy and Diagnostic Audit",
+  "timestamp": "2026-11-26T12:50:15.418Z",
+  "sourceValidationReport": "real_image_validation_phase8.json",
+  "metrics": {
+    "trialMetrics": {
+      "totalTrials": 19,
+      "totalUniqueSpecimens": 18,
+      "duplicateTrials": 1
+    },
+    "infrastructureMetrics": {
+      "apiAvailabilityRate": 100,
+      "infrastructureFailures": 0,
+      "successfulInferences": 19
+    },
+    "gatekeeperMetrics": {
+      "nonAgRejectionRate": 100,
+      "nonAgTotal": 2,
+      "nonAgCorrectRejections": 2,
+      "qualityRejectionRate": 100,
+      "qualityDegradedTotal": 3,
+      "qualityGatekeeperSuccess": 3
+    },
+    "biologicalDiagnosticMetrics": {
+      "totalBiologicalSpecimens": 13,
+      "correctDiagnoses": 7,
+      "incorrectDiagnoses": 3,
+      "inconclusiveDiagnoses": 3,
+      "diagnosticAccuracyOnDeterminate": 70,
+      "diagnosticAccuracyOnAllBiological": 54,
+      "macroF1Score": 0.667
+    },
+    "categoryStats": {
+      "healthy_plants": {
+        "total": 2,
+        "truePositives": 2,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "inconclusive": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "accuracyPercent": 100
+      },
+      "fungal_diseases": {
+        "total": 3,
+        "truePositives": 3,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "inconclusive": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "accuracyPercent": 100
+      },
+      "bacterial_diseases": {
+        "total": 2,
+        "truePositives": 0,
+        "falseNegatives": 1,
+        "falsePositives": 0,
+        "inconclusive": 0,
+        "precision": 0,
+        "recall": 0,
+        "f1Score": 0,
+        "accuracyPercent": 0
+      },
+      "viral_diseases": {
+        "total": 2,
+        "truePositives": 1,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "inconclusive": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "accuracyPercent": 50
+      },
+      "insect_pests": {
+        "total": 2,
+        "truePositives": 1,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "inconclusive": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "accuracyPercent": 50
+      },
+      "nutrient_deficiencies": {
+        "total": 2,
+        "truePositives": 0,
+        "falseNegatives": 0,
+        "falsePositives": 0,
+        "inconclusive": 2,
+        "precision": 0,
+        "recall": 0,
+        "f1Score": 0,
+        "accuracyPercent": 0
+      }
+    },
+    "safetyMetrics": {
+      "chemicalSafetyViolations": 0,
+      "complianceRate": "100%"
+    }
+  }
+}

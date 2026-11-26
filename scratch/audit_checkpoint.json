@@ -1,0 +1,63 @@
+{
+  "checkpointVersion": "1.0.0",
+  "auditDate": "2026-11-24T18:50:00Z",
+  "scope": {
+    "supportedCrops": 75,
+    "totalRecordsAudited": 112,
+    "filesInspected": [
+      "backend/data/pests/pulsesPests.js",
+      "backend/data/pests/cerealsMilletsPests.js",
+      "backend/data/pests/oilseedsPests.js",
+      "backend/data/pests/commercialPests.js",
+      "backend/data/pests/vegetablesPests.js",
+      "backend/data/pests/fruitsPests.js",
+      "backend/data/pests/spicesPests.js",
+      "backend/data/cropProtectionBase.js"
+    ]
+  },
+  "currentStatus": {
+    "totalRecords": 112,
+    "recordsRequiringSchemaUpdate": 112,
+    "problemTypeBreakdown": {
+      "legacyPest": 72,
+      "legacyDisease": 40
+    },
+    "targetProblemTypes": [
+      "insect_pest",
+      "mite",
+      "nematode",
+      "fungal_disease",
+      "bacterial_disease",
+      "viral_disease",
+      "nutrient_deficiency",
+      "physiological_disorder"
+    ]
+  },
+  "criticalIssuesToResolve": [
+    {
+      "area": "Bengal Gram Growth Stages",
+      "issue": "Cutworm mapped to vegetative; Termites mapped to all 4 stages; Wilt mapped continuously without bimodal seedling & flowering/fruiting distinction.",
+      "action": "Correct susceptible stages based on ICAR-IIPR and UAS Dharwad package of practices."
+    },
+    {
+      "area": "Duplicate IDs in Minor Millets",
+      "issue": "Little Millet, Barnyard Millet, Kodo Millet shared foxtail_millet_rust ID.",
+      "action": "Assign distinct, crop-specific IDs and genuine entomological/pathological records."
+    },
+    {
+      "area": "Disease / Insect Conflation",
+      "issue": "MYMV Geminivirus and Whitefly combined into single record marked as pest.",
+      "action": "Separate into insect_pest (Bemisia tabaci) and viral_disease (MYMV)."
+    },
+    {
+      "area": "Required Quality Fields",
+      "issue": "Records lack verificationStatus, problemType, cropId, susceptibleGrowthStages, sourceReferences, lastVerifiedDate.",
+      "action": "Enrich all records across all modules with full 7-field quality schema."
+    },
+    {
+      "area": "CIBRC Label Safety & PHI",
+      "issue": "Ensure all pesticide formulations, dosages, and pre-harvest intervals match official CIBRC registrations.",
+      "action": "Validate every active ingredient against official CIBRC registration directory."
+    }
+  ]
+}

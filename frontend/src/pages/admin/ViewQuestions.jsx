@@ -5,10 +5,11 @@ import { useAuth } from '../../context/AuthContext';
 import Modal from '../../components/Modal';
 import SearchBar from '../../components/SearchBar';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { apiFetch } from '../../config/api';
 
 const ViewQuestions = () => {
   const { t, language } = useLanguage();
-  const { isAdmin } = useAuth();
+  const { isAdmin, token } = useAuth();
   const navigate = useNavigate();
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +29,9 @@ const ViewQuestions = () => {
   const fetchQuestions = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/questions');
+      const res = await apiFetch('/api/questions', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (res.ok) {
         const data = await res.json();
         const items = Array.isArray(data) ? data : (data.data || []);
@@ -71,7 +74,10 @@ const ViewQuestions = () => {
 
   const deleteQuestion = async (id) => {
     try {
-      await fetch(`http://localhost:5000/api/questions/${id}`, { method: 'DELETE' });
+      await apiFetch(`/api/questions/${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
     } catch {
       // ignore API error
     }

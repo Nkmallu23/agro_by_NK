@@ -26,12 +26,12 @@ router.get('/crops', (req, res) => {
   }
 });
 
-// 2. GET /api/pesticides/crops/:cropId/problems - Returns all problems for a crop (with stage, type, q filters)
+// 2. GET /api/pesticides/crops/:cropId/problems - Returns all problems for a crop (with stage, type, q, stageMode filters)
 router.get('/crops/:cropId/problems', (req, res) => {
   try {
     const { cropId } = req.params;
-    const { stage, type, q } = req.query;
-    const result = getProblemsForCrop(cropId, { stage, type, q });
+    const { stage, type, q, stageMode } = req.query;
+    const result = getProblemsForCrop(cropId, { stage, type, q, stageMode });
     if (!result) {
       return res.status(404).json({
         success: false,

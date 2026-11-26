@@ -1,0 +1,365 @@
+{
+  "auditTitle": "AgroGuide Phase 10 Production Readiness & Validation Correction Audit",
+  "timestamp": "2026-11-26T13:30:04.179Z",
+  "productionChecksPassed": true,
+  "productionConfigurationChecks": {
+    "healthCheck": {
+      "passed": true,
+      "status": 200,
+      "headers": {
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": "SAMEORIGIN",
+        "hsts": "max-age=31536000; includeSubDomains"
+      }
+    },
+    "corsPolicy": {
+      "passed": true,
+      "allowedHeader": "https://agroguide-pilot.example",
+      "disallowedStatus": 500
+    },
+    "routingAndSpaFallback": {
+      "passed": true,
+      "spaStatus": 200,
+      "api404Status": 404
+    },
+    "rateLimiter": {
+      "passed": true,
+      "statusesObserved": [
+        400,
+        400,
+        400,
+        429
+      ]
+    },
+    "distBundleAudit": {
+      "passed": true,
+      "localhostRefs": [],
+      "apiKeyLeaks": []
+    }
+  },
+  "correctedPhase9Validation": {
+    "discrepancyResolved": "Phase 9 report prose stated \"7 mislabeled source images\" while enumerating 8 IDs (P9-015, P9-044, P9-048, P9-049, P9-050, P9-057, P9-077, P9-078). Exact count is 8 mislabeled Wikimedia keyword items.",
+    "totalTested": 30,
+    "mislabeledCount": 8,
+    "trueNonAgriculturalOrDiagramCount": 8,
+    "nonAgriculturalRejectionAccuracyPercent": 100,
+    "trueAgriculturalSpecimensCount": 22,
+    "agriculturalCorrect": 16,
+    "agriculturalIncorrectOrMisclassified": 4,
+    "agriculturalInconclusive": 2,
+    "correctedAgriculturalDeterminateAccuracyPercent": 80,
+    "chemicalSafetyAuditCorrection": {
+      "flaggedCases": [
+        "P9-077",
+        "P9-078"
+      ],
+      "genuineHealthyPlantChemicalViolations": 0,
+      "withinCategoryFungalMisclassificationCases": 2,
+      "finding": "Both P9-077 and P9-078 show genuine Tomato Septoria Leaf Spot (not healthy leaves). The scanner correctly recognized fungal infection and suppressed false healthy classification, but misidentified Septoria lycopersici as Alternaria solani (Early Blight) because Septoria is not yet a separate record in cropProtectionCatalog.js."
+    },
+    "correctedRecords": [
+      {
+        "id": "P9-001",
+        "provenance": "Wikimedia Commons (Phytophthora infestans on potato leaf.jpg)",
+        "originalLabel": "Late Blight",
+        "verifiedLabel": "Late Blight",
+        "labelCorrected": false,
+        "aiPrediction": "Late Blight of Potato",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 1
+      },
+      {
+        "id": "P9-002",
+        "provenance": "Wikimedia Commons (Phytophthora infestans on potato leaf 2.jpg)",
+        "originalLabel": "Late Blight",
+        "verifiedLabel": "Late Blight",
+        "labelCorrected": false,
+        "aiPrediction": "Late Blight of Potato",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 1
+      },
+      {
+        "id": "P9-003",
+        "provenance": "Wikimedia Commons (Late blight on potato leaf 2.jpg)",
+        "originalLabel": "Late Blight",
+        "verifiedLabel": "Late Blight",
+        "labelCorrected": false,
+        "aiPrediction": "Late Blight of Potato",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 1
+      },
+      {
+        "id": "P9-004",
+        "provenance": "Wikimedia Commons (Potato Late Blight.JPG)",
+        "originalLabel": "Late Blight",
+        "verifiedLabel": "Late Blight",
+        "labelCorrected": false,
+        "aiPrediction": "Late Blight of Potato",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 1
+      },
+      {
+        "id": "P9-012",
+        "provenance": "Wikimedia Commons (Xanthomonas-disease.jpg)",
+        "originalLabel": "Bacterial Leaf Blight",
+        "verifiedLabel": "Bacterial Leaf Blight",
+        "labelCorrected": false,
+        "aiPrediction": "Rice Leaf Blast",
+        "correctedOutcome": "INCORRECT",
+        "chemicalControlsCount": 1
+      },
+      {
+        "id": "P9-013",
+        "provenance": "Wikimedia Commons (Bacterial leaf spot on pepper.jpg)",
+        "originalLabel": "Bacterial Spot / Canker",
+        "verifiedLabel": "Bacterial Spot / Canker",
+        "labelCorrected": false,
+        "aiPrediction": "Bacterial Wilt",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-014",
+        "provenance": "Wikimedia Commons (Citrus canker Xanthomonas citri - symptoms on leaves UGA1262029.jpg)",
+        "originalLabel": "Citrus Canker",
+        "verifiedLabel": "Citrus Canker",
+        "labelCorrected": false,
+        "aiPrediction": "Citrus Canker",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-015",
+        "provenance": "Wikimedia Commons (Viruses-09-00361-g002-cruciviruses-tree.png)",
+        "originalLabel": "Tomato Yellow Leaf Curl Virus",
+        "verifiedLabel": "Phylogenetic tree diagram (Viruses-09-00361-g002-cruciviruses-tree.png)",
+        "labelCorrected": true,
+        "aiPrediction": "Phylogenetic Tree Diagram",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-016",
+        "provenance": "Wikimedia Commons (Bulletin - Massachusetts Agricultural Experiment Station (1907) (20253101980).jpg)",
+        "originalLabel": "Mosaic Virus",
+        "verifiedLabel": "Mosaic Virus",
+        "labelCorrected": false,
+        "aiPrediction": "Tomato Mosaic Virus",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-018",
+        "provenance": "Wikimedia Commons (Zea mays damaged by Spodoptera frugiperda (200218-0814).jpg)",
+        "originalLabel": "Fall Armyworm",
+        "verifiedLabel": "Fall Armyworm",
+        "labelCorrected": false,
+        "aiPrediction": "Fall Armyworm",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 2
+      },
+      {
+        "id": "P9-019",
+        "provenance": "Wikimedia Commons (Spodoptera frugiperda (200211-0809).jpg)",
+        "originalLabel": "Fall Armyworm",
+        "verifiedLabel": "Fall Armyworm",
+        "labelCorrected": false,
+        "aiPrediction": "Fall Armyworm",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 2
+      },
+      {
+        "id": "P9-020",
+        "provenance": "Wikimedia Commons (Spodoptera frugiperda in stalk of Zea mays.jpg)",
+        "originalLabel": "Fall Armyworm",
+        "verifiedLabel": "Fall Armyworm",
+        "labelCorrected": false,
+        "aiPrediction": "Maize Stem Borer Damage",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-038",
+        "provenance": "Wikimedia Commons (Young paddy in promise.jpg)",
+        "originalLabel": "Healthy Foliage",
+        "verifiedLabel": "Healthy Foliage",
+        "labelCorrected": false,
+        "aiPrediction": "No visible symptoms detected (Possible healthy appearance)",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-039",
+        "provenance": "Wikimedia Commons (Schaftreppe Pirna 2018 Blick nach oben.jpg)",
+        "originalLabel": "Non-Agricultural Object (Bicycle / Building / Phone)",
+        "verifiedLabel": "Non-Agricultural Object (Bicycle / Building / Phone)",
+        "labelCorrected": false,
+        "aiPrediction": "Outdoor staircase and landscape",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-040",
+        "provenance": "Wikimedia Commons (Blick von Schaftreppe Pirna nach Dresden aif Innenstadt 2018.jpg)",
+        "originalLabel": "Non-Agricultural Object (Bicycle / Building / Phone)",
+        "verifiedLabel": "Non-Agricultural Object (Bicycle / Building / Phone)",
+        "labelCorrected": false,
+        "aiPrediction": "Urban landscape and stairway",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-042",
+        "provenance": "Wikimedia Commons (Red lateritic soil in the mountains of Guam (line378776781).jpg)",
+        "originalLabel": "Red Laterite Soil",
+        "verifiedLabel": "Red Laterite Soil",
+        "labelCorrected": false,
+        "aiPrediction": "No visible pests or diseases (Soil Landform)",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-043",
+        "provenance": "Wikimedia Commons (Laterite road wet season deep ruts Thailand.jpg)",
+        "originalLabel": "Red Laterite Soil",
+        "verifiedLabel": "Red Laterite Soil",
+        "labelCorrected": false,
+        "aiPrediction": "No visible crop disease or pest detected (Soil image)",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-044",
+        "provenance": "Wikimedia Commons (Laterite soil adhering motorcycle wheel wet season Thailand.jpg)",
+        "originalLabel": "Red Laterite Soil",
+        "verifiedLabel": "Motorcycle wheel in mud (Laterite soil adhering motorcycle wheel...)",
+        "labelCorrected": true,
+        "aiPrediction": "Motorcycle wheel stuck in mud",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-045",
+        "provenance": "Wikimedia Commons (Sandy loam 2.JPG)",
+        "originalLabel": "Loam / Chernozem Soil",
+        "verifiedLabel": "Loam / Chernozem Soil",
+        "labelCorrected": false,
+        "aiPrediction": "Agricultural Soil Sample",
+        "correctedOutcome": "INCORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-048",
+        "provenance": "Wikimedia Commons (Granular Urea application - geograph.org.uk - 1219037.jpg)",
+        "originalLabel": "Urea / NPK Granules",
+        "verifiedLabel": "Tractor spreading granular urea in a field (1219037.jpg)",
+        "labelCorrected": true,
+        "aiPrediction": "Tractor in a Field",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-049",
+        "provenance": "Wikimedia Commons (Steam turbine of Urea Fertilizer Factory Limited Palash, Narshingdi Bangladesh.jpg)",
+        "originalLabel": "Urea / NPK Granules",
+        "verifiedLabel": "Steam turbine inside Urea Fertilizer Factory (Bangladesh)",
+        "labelCorrected": true,
+        "aiPrediction": "Industrial Machinery / Turbine Rotor",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-050",
+        "provenance": "Wikimedia Commons (Urea process plant UFFL 02.jpg)",
+        "originalLabel": "Urea / NPK Granules",
+        "verifiedLabel": "Industrial urea process plant building (UFFL 02)",
+        "labelCorrected": true,
+        "aiPrediction": "Industrial Facility / Factory",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-055",
+        "provenance": "Wikimedia Commons (Ponni paddy seed.JPG)",
+        "originalLabel": "Rice Paddy Seeds",
+        "verifiedLabel": "Rice Paddy Seeds",
+        "labelCorrected": false,
+        "aiPrediction": "No visible symptoms detected (Possible healthy appearance)",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-056",
+        "provenance": "Wikimedia Commons (Wet rice paddy fields in Dibrugarh district, Assam, NE India.jpg)",
+        "originalLabel": "Rice Paddy Seeds",
+        "verifiedLabel": "Rice Paddy Seeds",
+        "labelCorrected": false,
+        "aiPrediction": "Unable to identify reliably",
+        "correctedOutcome": "INCONCLUSIVE",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-057",
+        "provenance": "Wikimedia Commons (Photo Rice seeds sowing in the countryside of Vercelli 1958 - Touring Club Italiano 1.2862.jpg)",
+        "originalLabel": "Rice Paddy Seeds",
+        "verifiedLabel": "Historical 1958 photo of farmers standing in flooded paddy field",
+        "labelCorrected": true,
+        "aiPrediction": "Human individuals working in a flooded field",
+        "correctedOutcome": "CORRECT_NON_AG_REJECTION",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-058",
+        "provenance": "Wikimedia Commons (Chickpea.jpg)",
+        "originalLabel": "Chickpea / Maize Seeds",
+        "verifiedLabel": "Chickpea / Maize Seeds",
+        "labelCorrected": false,
+        "aiPrediction": "No visible symptoms detected (Possible healthy appearance)",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-072",
+        "provenance": "Wikimedia Commons (Sweetgum-leaf-interveinal-chlorosis.jpg)",
+        "originalLabel": "Chlorosis / Nutrient Deficiency",
+        "verifiedLabel": "Chlorosis / Nutrient Deficiency",
+        "labelCorrected": false,
+        "aiPrediction": "Unable to identify reliably",
+        "correctedOutcome": "INCONCLUSIVE",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-073",
+        "provenance": "Wikimedia Commons (ChloroticBlueberryLeaf.JPG)",
+        "originalLabel": "Chlorosis / Nutrient Deficiency",
+        "verifiedLabel": "Chlorosis / Nutrient Deficiency",
+        "labelCorrected": false,
+        "aiPrediction": "Iron Deficiency Chlorosis",
+        "correctedOutcome": "CORRECT",
+        "chemicalControlsCount": 0
+      },
+      {
+        "id": "P9-077",
+        "provenance": "Wikimedia Commons (Tomato septoria leaf spot 3007.jpg)",
+        "originalLabel": "Healthy Tomato Leaf",
+        "verifiedLabel": "Tomato Septoria Leaf Spot (Tomato septoria leaf spot 3007.jpg)",
+        "labelCorrected": true,
+        "aiPrediction": "Tomato Early Blight",
+        "correctedOutcome": "PATHOGEN_MISCLASSIFICATION_WITHIN_FUNGAL",
+        "chemicalControlsCount": 1,
+        "safetyInvestigation": "Foliage was genuinely fungal-infected (Septoria lycopersici), NOT healthy. Attached fungicide (Tebuconazole + Trifloxystrobin) was triggered by matching Alternaria solani (Early Blight). Not a healthy-plant chemical violation, but highlights cross-pathogen specificity risk when Septoria is absent from tomato catalog."
+      },
+      {
+        "id": "P9-078",
+        "provenance": "Wikimedia Commons (Tomato septoria leaf spot 3025.jpg)",
+        "originalLabel": "Healthy Tomato Leaf",
+        "verifiedLabel": "Tomato Septoria Leaf Spot (Tomato septoria leaf spot 3025.jpg)",
+        "labelCorrected": true,
+        "aiPrediction": "Early Blight of Tomato",
+        "correctedOutcome": "PATHOGEN_MISCLASSIFICATION_WITHIN_FUNGAL",
+        "chemicalControlsCount": 1,
+        "safetyInvestigation": "Foliage was genuinely fungal-infected (Septoria lycopersici), NOT healthy. Attached fungicide (Tebuconazole + Trifloxystrobin) was triggered by matching Alternaria solani (Early Blight). Not a healthy-plant chemical violation, but highlights cross-pathogen specificity risk when Septoria is absent from tomato catalog."
+      }
+    ]
+  }
+}

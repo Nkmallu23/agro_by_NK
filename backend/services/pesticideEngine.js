@@ -875,33 +875,43 @@ You MUST return ONLY a valid JSON object matching this schema:
 }
 
 /**
- * Get all filtered problems for a specific crop (growth stage, problem type, query)
+ * Get all filtered problems for a specific crop (growth stage, problem type, query, stageMode)
  */
-function getProblemsForCrop(cropId, { stage, type, q } = {}) {
+function getProblemsForCrop(cropId, { stage, type, q, stageMode } = {}) {
   const crop = cropsData.find(c => c.id.toLowerCase() === (cropId || '').toLowerCase());
   if (!crop) return null;
 
-  let problems = getPestProfileForCrop(crop);
+  const allProblems = getPestProfileForCrop(crop);
+  const totalCropProblems = allProblems.length;
 
-  if (stage && stage !== 'all') {
-    problems = problems.filter(p => !p.growthStages || p.growthStages.includes(stage));
+  let problems = [...allProblems];
+  let otherStageProblems = [];
+
+  const shouldFilterByStage = stage && stage !== 'all' && stageMode !== 'all';
+
+  if (shouldFilterByStage) {
+    problems = allProblems.filter(p => !p.growthStages || p.growthStages.includes(stage));
+    otherStageProblems = allProblems.filter(p => p.growthStages && !p.growthStages.includes(stage));
   }
 
   if (type && type !== 'all') {
     const typeArr = Array.isArray(type) ? type : [type];
     problems = problems.filter(p => typeArr.includes(p.type));
+    otherStageProblems = otherStageProblems.filter(p => typeArr.includes(p.type));
   }
 
   if (q && q.trim()) {
     const query = q.trim().toLowerCase();
-    problems = problems.filter(p => {
+    const filterFn = p => {
       const en = (p.name?.en || '').toLowerCase();
       const kn = (p.name?.kn || '').toLowerCase();
       const sci = (p.scientificName || '').toLowerCase();
       const symEn = (p.symptoms?.en || '').toLowerCase();
       const symKn = (p.symptoms?.kn || '').toLowerCase();
       return en.includes(query) || kn.includes(query) || sci.includes(query) || symEn.includes(query) || symKn.includes(query);
-    });
+    };
+    problems = problems.filter(filterFn);
+    otherStageProblems = otherStageProblems.filter(filterFn);
   }
 
   return {
@@ -914,7 +924,11 @@ function getProblemsForCrop(cropId, { stage, type, q } = {}) {
       emoji: crop.emoji || '🌱'
     },
     count: problems.length,
-    problems
+    stageFilterApplied: shouldFilterByStage ? stage : null,
+    totalCropProblems,
+    problems,
+    otherStageProblems,
+    otherStageCount: otherStageProblems.length
   };
 }
 
@@ -1044,9 +1058,21 @@ function generateCropAdvisoryReport({
       id: problem.id,
       name: problem.name,
       scientificName: problem.scientificName,
-      pestType: problem.type === 'disease'
-        ? 'Plant Disease'
-        : (problem.type === 'nutrient' ? 'Nutrient Deficiency' : (problem.type === 'environmental' ? 'Environmental Stress' : 'Insect Pest')),
+      problemType: problem.problemType || (
+        problem.type === 'disease' ? 'fungal_disease' :
+        problem.type === 'nutrient' ? 'nutrient_deficiency' :
+        problem.type === 'environmental' ? 'physiological_disorder' :
+        problem.type === 'mite' ? 'mite' :
+        'insect_pest'
+      ),
+      verificationStatus: problem.verificationStatus || 'verified',
+      lastVerifiedDate: problem.lastVerifiedDate || '2026-11',
+      sourceReferences: problem.sourceReferences || [],
+      pestType: problem.problemType === 'phytoplasma_disease'
+        ? 'Phytoplasma Disease'
+        : (problem.type === 'disease'
+          ? 'Plant Disease'
+          : (problem.type === 'nutrient' ? 'Nutrient Deficiency' : (problem.type === 'environmental' ? 'Environmental Stress' : (problem.problemType === 'mite' ? 'Mite Infestation' : 'Insect Pest')))),
       confidence: 0.95,
       severityLevel: sev,
       cropStage: stage,

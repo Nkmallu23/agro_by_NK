@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Footer() {
@@ -27,19 +28,19 @@ export default function Footer() {
             <h4 className="font-semibold text-green-100 mb-3">{t('footer.about')}</h4>
             <ul className="space-y-2 text-sm text-green-200">
               <li>
-                <a href="/learning" className="hover:text-white transition-colors hover:underline">
+                <Link to="/learning" className="hover:text-white transition-colors hover:underline">
                   {t('nav.learning')}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/expert-contact" className="hover:text-white transition-colors hover:underline">
+                <Link to="/expert-contact" className="hover:text-white transition-colors hover:underline">
                   {t('nav.expertContact')}
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/organic-farming" className="hover:text-white transition-colors hover:underline">
+                <Link to="/organic-farming" className="hover:text-white transition-colors hover:underline">
                   {t('nav.organicFarming')}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

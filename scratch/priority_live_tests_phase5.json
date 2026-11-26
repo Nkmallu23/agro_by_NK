@@ -1,0 +1,242 @@
+[
+  {
+    "specimenId": "TC-02",
+    "name": "Healthy Maize",
+    "filename": "healthy_maize.jpg",
+    "sha256": "08fead265cb88ae4d4fb05bb9f8ebf4e56d1917b14a60843ed8db75f6344868f",
+    "imageBytes": 8447,
+    "groundTruth": {
+      "crop": "Maize (Corn)",
+      "problem": "Healthy Foliage",
+      "category": "healthy",
+      "scientificName": "Zea mays"
+    },
+    "modelName": "AgroGuide Vision Gateway",
+    "httpStatus": 503,
+    "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+    "rawModelResponse": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T16:38:18.173Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc... [TRUNCATED]",
+    "parsedDiagnosticResponse": {
+      "success": false,
+      "isLiveAI": false,
+      "isInfrastructureFailure": true,
+      "errorType": "API_INFRASTRUCTURE_ERROR",
+      "provider": "AgroGuide Vision Gateway",
+      "category": "INFRASTRUCTURE_FAILURE",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "timestamp": "2026-11-25T16:38:18.173Z",
+      "validation": {
+        "status": "INFRASTRUCTURE_FAILURE",
+        "detectedCategory": "UNCERTAIN",
+        "confidence": 0,
+        "rejectionReason": {
+          "en": "Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+          "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+        }
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "chemicalControls": [],
+      "message": {
+        "en": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+        "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+      }
+    },
+    "diagnosis": {
+      "en": "N/A",
+      "kn": "N/A"
+    },
+    "scientificName": "N/A",
+    "confidence": 0,
+    "visibleSupportingEvidence": "N/A",
+    "statusKey": "INFRASTRUCTURE_FAILURE",
+    "chemicalRecommendationsCount": 0,
+    "chemicalRecommendations": [],
+    "safetyViolation": false,
+    "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+    "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+    "durationMs": 31167
+  },
+  {
+    "specimenId": "TC-06",
+    "name": "Tomato Bacterial Spot",
+    "filename": "tomato_bacterial_spot.jpg",
+    "sha256": "3320c46706d434c028aa93fde868140c48604a328844f2b1c553d020bdc9db06",
+    "imageBytes": 11797,
+    "groundTruth": {
+      "crop": "Tomato",
+      "problem": "Bacterial Spot",
+      "category": "bacterial_disease",
+      "scientificName": "Xanthomonas campestris pv. vesicatoria"
+    },
+    "modelName": "AgroGuide Vision Gateway",
+    "httpStatus": 503,
+    "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+    "rawModelResponse": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T16:39:15.972Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc... [TRUNCATED]",
+    "parsedDiagnosticResponse": {
+      "success": false,
+      "isLiveAI": false,
+      "isInfrastructureFailure": true,
+      "errorType": "API_INFRASTRUCTURE_ERROR",
+      "provider": "AgroGuide Vision Gateway",
+      "category": "INFRASTRUCTURE_FAILURE",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "timestamp": "2026-11-25T16:39:15.972Z",
+      "validation": {
+        "status": "INFRASTRUCTURE_FAILURE",
+        "detectedCategory": "UNCERTAIN",
+        "confidence": 0,
+        "rejectionReason": {
+          "en": "Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+          "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+        }
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "chemicalControls": [],
+      "message": {
+        "en": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+        "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+      }
+    },
+    "diagnosis": {
+      "en": "N/A",
+      "kn": "N/A"
+    },
+    "scientificName": "N/A",
+    "confidence": 0,
+    "visibleSupportingEvidence": "N/A",
+    "statusKey": "INFRASTRUCTURE_FAILURE",
+    "chemicalRecommendationsCount": 0,
+    "chemicalRecommendations": [],
+    "safetyViolation": false,
+    "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+    "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+    "durationMs": 52776
+  },
+  {
+    "specimenId": "TC-10",
+    "name": "Tomato Spider Mites",
+    "filename": "tomato_spider_mites.jpg",
+    "sha256": "e7a0bfcde5d0dbec10505a121587fdac55ccf4cafe4262e85545f2673f8dd1a6",
+    "imageBytes": 17822,
+    "groundTruth": {
+      "crop": "Tomato",
+      "problem": "Two-Spotted Spider Mite Damage",
+      "category": "mite",
+      "scientificName": "Tetranychus urticae"
+    },
+    "modelName": "AgroGuide Vision Gateway",
+    "httpStatus": 503,
+    "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+    "rawModelResponse": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T16:39:47.218Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc... [TRUNCATED]",
+    "parsedDiagnosticResponse": {
+      "success": false,
+      "isLiveAI": false,
+      "isInfrastructureFailure": true,
+      "errorType": "API_INFRASTRUCTURE_ERROR",
+      "provider": "AgroGuide Vision Gateway",
+      "category": "INFRASTRUCTURE_FAILURE",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "timestamp": "2026-11-25T16:39:47.218Z",
+      "validation": {
+        "status": "INFRASTRUCTURE_FAILURE",
+        "detectedCategory": "UNCERTAIN",
+        "confidence": 0,
+        "rejectionReason": {
+          "en": "Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+          "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+        }
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "chemicalControls": [],
+      "message": {
+        "en": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+        "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+      }
+    },
+    "diagnosis": {
+      "en": "N/A",
+      "kn": "N/A"
+    },
+    "scientificName": "N/A",
+    "confidence": 0,
+    "visibleSupportingEvidence": "N/A",
+    "statusKey": "INFRASTRUCTURE_FAILURE",
+    "chemicalRecommendationsCount": 0,
+    "chemicalRecommendations": [],
+    "safetyViolation": false,
+    "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+    "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+    "durationMs": 26242
+  },
+  {
+    "specimenId": "TC-01",
+    "name": "Healthy Tomato",
+    "filename": "healthy_tomato.jpg",
+    "sha256": "a294299b0518a50ebc275c0ec4519b022cab8b34735039f6c2a089a911f6964e",
+    "imageBytes": 15646,
+    "groundTruth": {
+      "crop": "Tomato",
+      "problem": "Healthy Foliage",
+      "category": "healthy",
+      "scientificName": "Solanum lycopersicum"
+    },
+    "modelName": "AgroGuide Vision Gateway",
+    "httpStatus": 503,
+    "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+    "rawModelResponse": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T16:40:22.535Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc... [TRUNCATED]",
+    "parsedDiagnosticResponse": {
+      "success": false,
+      "isLiveAI": false,
+      "isInfrastructureFailure": true,
+      "errorType": "API_INFRASTRUCTURE_ERROR",
+      "provider": "AgroGuide Vision Gateway",
+      "category": "INFRASTRUCTURE_FAILURE",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "timestamp": "2026-11-25T16:40:22.535Z",
+      "validation": {
+        "status": "INFRASTRUCTURE_FAILURE",
+        "detectedCategory": "UNCERTAIN",
+        "confidence": 0,
+        "rejectionReason": {
+          "en": "Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+          "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+        }
+      },
+      "diagnosticLabel": {
+        "statusKey": "INFRASTRUCTURE_FAILURE",
+        "en": "AI Vision Temporarily Unavailable",
+        "kn": "AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ"
+      },
+      "chemicalControls": [],
+      "message": {
+        "en": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+        "kn": "ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."
+      }
+    },
+    "diagnosis": {
+      "en": "N/A",
+      "kn": "N/A"
+    },
+    "scientificName": "N/A",
+    "confidence": 0,
+    "visibleSupportingEvidence": "N/A",
+    "statusKey": "INFRASTRUCTURE_FAILURE",
+    "chemicalRecommendationsCount": 0,
+    "chemicalRecommendations": [],
+    "safetyViolation": false,
+    "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+    "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+    "durationMs": 30306
+  }
+]

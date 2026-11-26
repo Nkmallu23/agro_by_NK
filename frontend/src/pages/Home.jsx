@@ -55,7 +55,7 @@ const RECENT_ACTIVITY = [
 ];
 
 const STATS = [
-  { value: '8+', icon: CheckBadgeIcon, en: { label: 'Crops Supported' }, kn: { label: 'ಬೆಳೆಗಳು ಬೆಂಬಲಿತ' } },
+  { value: '75+', icon: CheckBadgeIcon, en: { label: 'Crops Supported' }, kn: { label: 'ಬೆಳೆಗಳು ಬೆಂಬಲಿತ' } },
   { value: '25+', icon: SparklesIcon, en: { label: 'Organic Methods' }, kn: { label: 'ಸಾವಯವ ವಿಧಾನಗಳು' } },
   { value: '50+', icon: ShieldExclamationIcon, en: { label: 'Safety Guidelines' }, kn: { label: 'ಸುರಕ್ಷತಾ ಮಾರ್ಗಸೂಚಿಗಳು' } },
 ];

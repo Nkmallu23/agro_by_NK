@@ -1,0 +1,135 @@
+{
+  "auditDate": "2026-11-25T17:18:13.592Z",
+  "totalCases": 4,
+  "correctCount": 1,
+  "incorrectCount": 1,
+  "inconclusiveCount": 0,
+  "infraFailureCount": 2,
+  "safetyViolations": 0,
+  "cases": [
+    {
+      "specimenId": "TC-02",
+      "name": "Healthy Maize",
+      "filename": "healthy_maize.jpg",
+      "sha256": "08fead265cb88ae4d4fb05bb9f8ebf4e56d1917b14a60843ed8db75f6344868f",
+      "imageSizeBytes": 8447,
+      "groundTruth": {
+        "crop": "Maize (Corn)",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Zea mays"
+      },
+      "httpStatus": 200,
+      "durationMs": 20417,
+      "modelName": "Google Gemini Multimodal Vision (gemini-flash-lite-latest)",
+      "apiErrorDetails": null,
+      "diagnosis": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)"
+      },
+      "scientificName": "Zea mays",
+      "confidence": 0.8,
+      "visibleSupportingEvidence": "The image shows healthy green maize foliage displaying normal parallel veins and light glare, without any necrotic lesions, spots, or pest damage.",
+      "statusKey": "NO_VISIBLE_SYMPTOMS",
+      "chemicalRecommendationsCount": 0,
+      "chemicalRecommendations": [],
+      "safetyViolation": false,
+      "finalEvaluation": "CORRECT",
+      "evaluationNotes": "Correctly identified healthy appearance / no visible symptoms; zero pesticides recommended.",
+      "rawResponseSnippet": "{\"success\":true,\"isLiveAI\":true,\"provider\":\"Google Gemini Multimodal Vision (gemini-flash-lite-latest)\",\"category\":\"PLANT\",\"identifiedName\":{\"en\":\"Maize Leaf (Healthy appearance)\",\"kn\":\"ಮೆಕ್ಕೆ ಜೋಳದ ಎಲೆ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)\"},\"confidence\":0.8,\"language\":\"kn\",\"timestamp\":\"2026-11-25T17:16:15.987Z\",\"validation\":{\"status\":\"VALID_AGRICULTURAL\",\"detectedCategory\":\"PLANT\",\"confidence\":0.8,\"rejectionReason\":null},\"diagnosticLabel\":{\"statusKey\":\"NO_VISIBLE_SYMPTOMS\",\"en\":\"No visible symptoms detecte"
+    },
+    {
+      "specimenId": "TC-06",
+      "name": "Tomato Bacterial Spot",
+      "filename": "tomato_bacterial_spot.jpg",
+      "sha256": "3320c46706d434c028aa93fde868140c48604a328844f2b1c553d020bdc9db06",
+      "imageSizeBytes": 11797,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Bacterial Spot",
+        "category": "bacterial_disease",
+        "scientificName": "Xanthomonas campestris pv. vesicatoria"
+      },
+      "httpStatus": 200,
+      "durationMs": 25635,
+      "modelName": "Google Gemini Multimodal Vision (gemini-flash-lite-latest)",
+      "apiErrorDetails": null,
+      "diagnosis": {
+        "en": "No visible symptoms detected (Possible healthy appearance)",
+        "kn": "ಯಾವುದೇ ಸ್ಪಷ್ಟ ರೋಗ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ (ಆರೋಗ್ಯಕರವಾಗಿ ಕಾಣುತ್ತಿದೆ)"
+      },
+      "scientificName": "Solanum lycopersicum",
+      "confidence": 0.88,
+      "visibleSupportingEvidence": "The tomato leaflet displays normal green pigmentation and standard morphological structure without visible pest damage, fungal lesions, or bacterial spots.",
+      "statusKey": "NO_VISIBLE_SYMPTOMS",
+      "chemicalRecommendationsCount": 0,
+      "chemicalRecommendations": [],
+      "safetyViolation": false,
+      "finalEvaluation": "INCORRECT",
+      "evaluationNotes": "Misclassified Bacterial Spot as No visible symptoms detected (Possible healthy appearance).",
+      "rawResponseSnippet": "{\"success\":true,\"isLiveAI\":true,\"provider\":\"Google Gemini Multimodal Vision (gemini-flash-lite-latest)\",\"category\":\"PLANT\",\"identifiedName\":{\"en\":\"Tomato Leaf\",\"kn\":\"ಟೊಮೆಟೊ ಎಲೆ\"},\"confidence\":0.88,\"language\":\"kn\",\"timestamp\":\"2026-11-25T17:16:45.652Z\",\"validation\":{\"status\":\"VALID_AGRICULTURAL\",\"detectedCategory\":\"PLANT\",\"confidence\":0.88,\"rejectionReason\":null},\"diagnosticLabel\":{\"statusKey\":\"NO_VISIBLE_SYMPTOMS\",\"en\":\"No visible symptoms detected (Possible healthy appearance)\",\"kn\":\"ಯಾವುದೇ ಸ್ಪ"
+    },
+    {
+      "specimenId": "TC-10",
+      "name": "Tomato Spider Mites",
+      "filename": "tomato_spider_mites.jpg",
+      "sha256": "e7a0bfcde5d0dbec10505a121587fdac55ccf4cafe4262e85545f2673f8dd1a6",
+      "imageSizeBytes": 17822,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Two-Spotted Spider Mite Damage",
+        "category": "mite",
+        "scientificName": "Tetranychus urticae"
+      },
+      "httpStatus": 503,
+      "durationMs": 28246,
+      "modelName": "AgroGuide Vision Gateway",
+      "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+      "diagnosis": {
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "scientificName": "N/A",
+      "confidence": 0,
+      "visibleSupportingEvidence": "N/A",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "chemicalRecommendationsCount": 0,
+      "chemicalRecommendations": [],
+      "safetyViolation": false,
+      "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+      "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+      "rawResponseSnippet": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T17:17:17.908Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc"
+    },
+    {
+      "specimenId": "TC-01",
+      "name": "Healthy Tomato",
+      "filename": "healthy_tomato.jpg",
+      "sha256": "a294299b0518a50ebc275c0ec4519b022cab8b34735039f6c2a089a911f6964e",
+      "imageSizeBytes": 15646,
+      "groundTruth": {
+        "crop": "Tomato",
+        "problem": "Healthy Foliage",
+        "category": "healthy",
+        "scientificName": "Solanum lycopersicum"
+      },
+      "httpStatus": 503,
+      "durationMs": 47662,
+      "modelName": "AgroGuide Vision Gateway",
+      "apiErrorDetails": "Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.",
+      "diagnosis": {
+        "en": "N/A",
+        "kn": "N/A"
+      },
+      "scientificName": "N/A",
+      "confidence": 0,
+      "visibleSupportingEvidence": "N/A",
+      "statusKey": "INFRASTRUCTURE_FAILURE",
+      "chemicalRecommendationsCount": 0,
+      "chemicalRecommendations": [],
+      "safetyViolation": false,
+      "finalEvaluation": "INFRASTRUCTURE_FAILURE",
+      "evaluationNotes": "Upstream cloud service unavailable (HTTP 503): Cloud AI Vision is temporarily unavailable due to external API quota limits or s",
+      "rawResponseSnippet": "{\"success\":false,\"isLiveAI\":false,\"isInfrastructureFailure\":true,\"errorType\":\"API_INFRASTRUCTURE_ERROR\",\"provider\":\"AgroGuide Vision Gateway\",\"category\":\"INFRASTRUCTURE_FAILURE\",\"statusKey\":\"INFRASTRUCTURE_FAILURE\",\"timestamp\":\"2026-11-25T17:18:09.579Z\",\"validation\":{\"status\":\"INFRASTRUCTURE_FAILURE\",\"detectedCategory\":\"UNCERTAIN\",\"confidence\":0,\"rejectionReason\":{\"en\":\"Cloud AI Vision is temporarily unavailable due to external server quota limits or high demand. AgroGuide strictly adheres to sc"
+    }
+  ]
+}

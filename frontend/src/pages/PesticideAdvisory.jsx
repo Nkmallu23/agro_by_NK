@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import VoiceButton from '../components/VoiceButton';
 import LoadingSpinner from '../components/LoadingSpinner';
+import { apiFetch } from '../config/api';
 import {
   ChevronRightIcon,
   ArrowLeftIcon,
@@ -99,6 +100,10 @@ export default function PesticideAdvisory() {
   const [cropProblems, setCropProblems] = useState([]);
   const [problemsLoading, setProblemsLoading] = useState(false);
   const [selectedProblem, setSelectedProblem] = useState(null);
+  const [problemStageMode, setProblemStageMode] = useState('current'); // 'current' | 'all'
+  const [problemSearch, setProblemSearch] = useState('');
+  const [otherStageProblems, setOtherStageProblems] = useState([]);
+  const [totalCropProblemsCount, setTotalCropProblemsCount] = useState(0);
 
   // Diagnosis Method & Inputs (Step 6)
   const [diagnosisMethod, setDiagnosisMethod] = useState('picked_problem'); // 'picked_problem' | 'photo' | 'symptoms' | 'camera'
@@ -136,12 +141,7 @@ export default function PesticideAdvisory() {
     async function loadCrops() {
       try {
         setCropsLoading(true);
-        let res;
-        try {
-          res = await fetch('/api/pesticides/crops');
-        } catch (e) {
-          res = await fetch('http://127.0.0.1:5000/api/pesticides/crops');
-        }
+        const res = await apiFetch('/api/pesticides/crops');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (isMounted && json.data && Array.isArray(json.data)) {
@@ -166,7 +166,7 @@ export default function PesticideAdvisory() {
     return () => { isMounted = false; };
   }, []);
 
-  // Fetch crop problems whenever selectedCrop, cropStage, or problemCategory changes
+  // Fetch crop problems whenever selectedCrop, cropStage, problemCategory, problemStageMode, or problemSearch changes
   useEffect(() => {
     if (!selectedCrop) return;
     let isMounted = true;
@@ -175,20 +175,22 @@ export default function PesticideAdvisory() {
       try {
         setProblemsLoading(true);
         const queryParams = new URLSearchParams();
-        if (cropStage) queryParams.set('stage', cropStage);
-        if (problemCategory && problemCategory !== 'all') queryParams.set('type', problemCategory);
-
-        let res;
-        try {
-          res = await fetch(`/api/pesticides/crops/${selectedCrop.id}/problems?${queryParams.toString()}`);
-        } catch (e) {
-          res = await fetch(`http://127.0.0.1:5000/api/pesticides/crops/${selectedCrop.id}/problems?${queryParams.toString()}`);
+        if (problemStageMode === 'all') {
+          queryParams.set('stageMode', 'all');
+        } else if (cropStage) {
+          queryParams.set('stage', cropStage);
         }
+        if (problemCategory && problemCategory !== 'all') queryParams.set('type', problemCategory);
+        if (problemSearch.trim()) queryParams.set('q', problemSearch.trim());
+
+        const res = await apiFetch(`/api/pesticides/crops/${selectedCrop.id}/problems?${queryParams.toString()}`);
 
         if (res.ok) {
           const json = await res.json();
-          if (isMounted && json.problems) {
-            setCropProblems(json.problems);
+          if (isMounted) {
+            setCropProblems(json.problems || []);
+            setOtherStageProblems(json.otherStageProblems || []);
+            setTotalCropProblemsCount(json.totalCropProblems || json.count || (json.problems ? json.problems.length : 0));
           }
         }
       } catch (err) {
@@ -200,7 +202,7 @@ export default function PesticideAdvisory() {
 
     loadCropProblems();
     return () => { isMounted = false; };
-  }, [selectedCrop, cropStage, problemCategory]);
+  }, [selectedCrop, cropStage, problemCategory, problemStageMode, problemSearch]);
 
   // Filter crops for selector grid
   const filteredCrops = useMemo(() => {
@@ -277,19 +279,11 @@ export default function PesticideAdvisory() {
           language
         };
 
-        try {
-          res = await fetch('/api/pesticides/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } catch (e) {
-          res = await fetch('http://127.0.0.1:5000/api/pesticides/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        }
+        res = await apiFetch('/api/pesticides/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
       } else {
         // Direct structured advisory report
         const payload = {
@@ -302,19 +296,11 @@ export default function PesticideAdvisory() {
           language
         };
 
-        try {
-          res = await fetch('/api/pesticides/advisory', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } catch (e) {
-          res = await fetch('http://127.0.0.1:5000/api/pesticides/advisory', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        }
+        res = await apiFetch('/api/pesticides/advisory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
       }
 
       const json = await res.json();
@@ -751,12 +737,16 @@ export default function PesticideAdvisory() {
                   {language === 'kn' ? 'ಹಂತ ೫ / ೭' : 'Step 5 of 7'}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-gray-900 mt-2">
-                  {language === 'kn' ? 'ಬೆಳೆಯ ನಿರ್ದಿಷ್ಟ ಸಮಸ್ಯೆಗಳ ಪಟ್ಟಿ' : `Identified Problems for ${val(selectedCrop.name)}`}
+                  {language === 'kn' ? `${val(selectedCrop.name)} - ಬೆಳೆಯ ಕೀಟ & ರೋಗಗಳ ಪಟ್ಟಿ` : `Identified Problems for ${val(selectedCrop.name)}`}
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  {language === 'kn'
-                    ? `ಆಯ್ಕೆ ಮಾಡಿದ ಹಂತ (${cropStage}) ಮತ್ತು ವರ್ಗಕ್ಕೆ ಅನುಗುಣವಾಗಿ ಪರಿಶೀಲಿಸಿದ ಪಟ್ಟಿ`
-                    : `Verified crop protection issues filtered for ${cropStage} stage`}
+                  {problemStageMode === 'current'
+                    ? (language === 'kn'
+                        ? `ಪ್ರಸ್ತುತ ಹಂತ (${cropStage})ಕ್ಕೆ ಸೀಮಿತವಾದ ಅಧಿಕೃತ ಕೀಟ & ರೋಗಗಳು (${cropProblems.length})`
+                        : `Showing verified problems susceptible at ${cropStage} stage (${cropProblems.length})`)
+                    : (language === 'kn'
+                        ? `ಈ ಬೆಳೆಯ ಎಲ್ಲಾ ಹಂತಗಳ ಒಟ್ಟು ಕೀಟ & ರೋಗಗಳು (${cropProblems.length})`
+                        : `Showing all known problems across all growth stages (${cropProblems.length})`)}
                 </p>
               </div>
 
@@ -774,30 +764,163 @@ export default function PesticideAdvisory() {
               </button>
             </div>
 
-            {/* Problems List */}
+            {/* Filter & Search Toolbar */}
+            <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-100 space-y-3">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                {/* Search Box */}
+                <div className="relative flex-1">
+                  <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={problemSearch}
+                    onChange={(e) => setProblemSearch(e.target.value)}
+                    placeholder={language === 'kn' ? "ಕೀಟ / ರೋಗದ ಹೆಸರು, ಲಕ್ಷಣ ಹುಡುಕಿ..." : "Search problems by name, symptoms or scientific name..."}
+                    className="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-gray-200 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm"
+                  />
+                  {problemSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setProblemSearch('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <XMarkIcon className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Stage Mode Toggle Buttons */}
+                <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gray-200 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setProblemStageMode('current')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                      problemStageMode === 'current'
+                        ? 'bg-green-700 text-white shadow-sm'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    }`}
+                  >
+                    <span>🎯</span>
+                    <span>{language === 'kn' ? `ಪ್ರಸ್ತುತ ಹಂತ (${cropStage})` : `Current Stage (${cropStage})`}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProblemStageMode('all')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+                      problemStageMode === 'all'
+                        ? 'bg-green-700 text-white shadow-sm'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    }`}
+                  >
+                    <span>🔄</span>
+                    <span>{language === 'kn' ? `ಎಲ್ಲಾ ಹಂತಗಳು (${totalCropProblemsCount})` : `All Stages (${totalCropProblemsCount})`}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Problem Category Filter Chips */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                {[
+                  { id: 'all', en: 'All Problems', kn: 'ಎಲ್ಲಾ ಸಮಸ್ಯೆಗಳು' },
+                  { id: 'pest', en: 'Insect Pests', kn: 'ಕೀಟ ಬಾಧೆಗಳು' },
+                  { id: 'disease', en: 'Plant Diseases', kn: 'ಸಸ್ಯ ರೋಗಗಳು' },
+                  { id: 'nutrient', en: 'Nutrient / Abiotic', kn: 'ಪೋಷಕಾಂಶ / ಒತ್ತಡ' }
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setProblemCategory(cat.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                      problemCategory === cat.id
+                        ? 'bg-emerald-900 text-white'
+                        : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                    }`}
+                  >
+                    {val(cat)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Problems List or Intelligent Empty State */}
             {problemsLoading ? (
               <div className="py-16 text-center">
                 <LoadingSpinner />
                 <p className="text-xs text-gray-500 mt-2">{language === 'kn' ? 'ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...' : 'Loading verified problem catalog...'}</p>
               </div>
             ) : cropProblems.length === 0 ? (
-              <div className="py-12 text-center text-gray-500">
-                <span className="text-4xl block mb-2">🌿</span>
-                <p className="font-semibold text-sm">
-                  {language === 'kn' ? 'ಈ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ಸಮಸ್ಯೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.' : 'No specific problems recorded for this combination.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProblemCategory('all');
-                  }}
-                  className="mt-3 px-4 py-1.5 rounded-xl bg-green-700 text-white text-xs font-bold"
-                >
-                  {language === 'kn' ? 'ಎಲ್ಲಾ ಸಮಸ್ಯೆಗಳನ್ನು ತೋರಿಸಿ' : 'Show All Problems'}
-                </button>
+              <div className="p-8 rounded-2xl bg-amber-50/60 border border-amber-200 text-center space-y-4">
+                <div className="w-12 h-12 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-2xl">
+                  🛡️
+                </div>
+                <div className="max-w-md mx-auto">
+                  <h3 className="text-base font-black text-gray-900">
+                    {language === 'kn'
+                      ? `${val(selectedCrop.name)} ಬೆಳೆಗೆ "${cropStage}" ಹಂತದಲ್ಲಿ ಯಾವುದೇ ಕೀಟಗಳು ದಾಖಲಾಗಿಲ್ಲ`
+                      : `No specific pests recorded for ${val(selectedCrop.name)} at ${cropStage} stage`}
+                  </h3>
+                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">
+                    {language === 'kn'
+                      ? `ಸಾಮಾನ್ಯ ಕೃಷಿ ವಾತಾವರಣದಲ್ಲಿ ${val(selectedCrop.name)} ಬೆಳೆಯು "${cropStage}" ಹಂತದಲ್ಲಿ ಕೀಟಬಾಧೆಗೆ ಅಷ್ಟಾಗಿ ಒಳಗಾಗುವುದಿಲ್ಲ. ಆದರೆ ಇತರ ಹಂತಗಳಲ್ಲಿ ಬಾಧಿಸುವ ಕೀಟಗಳನ್ನು ಕೆಳಗೆ ವೀಕ್ಷಿಸಬಹುದು.`
+                      : `Under normal field conditions, ${val(selectedCrop.name)} rarely encounters severe insect damage during the ${cropStage} stage. However, other growth stages have known pests.`}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProblemStageMode('all');
+                      setProblemCategory('all');
+                      setProblemSearch('');
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2"
+                  >
+                    <span>🔄</span>
+                    <span>{language === 'kn' ? `ಈ ಬೆಳೆಯ ಎಲ್ಲಾ ಸಮಸ್ಯೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ (${totalCropProblemsCount || otherStageProblems.length})` : `View All Known Pests for ${val(selectedCrop.name)} (${totalCropProblemsCount || otherStageProblems.length})`}</span>
+                  </button>
+                </div>
+
+                {/* Other Stage Problems Preview */}
+                {otherStageProblems.length > 0 && (
+                  <div className="pt-6 border-t border-amber-200/60 text-left">
+                    <span className="text-xs font-bold text-gray-700 block mb-3">
+                      {language === 'kn'
+                        ? `ಇತರ ಹಂತಗಳಲ್ಲಿ ಬಾಧಿಸಬಹುದಾದ ಕೀಟಗಳು & ರೋಗಗಳು (${otherStageProblems.length}):`
+                        : `Pests known to occur at other growth stages (${otherStageProblems.length}):`}
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {otherStageProblems.slice(0, 4).map((p) => (
+                        <div
+                          key={p.id}
+                          onClick={() => {
+                            setSelectedProblem(p);
+                            setDiagnosisMethod('picked_problem');
+                            setStep(6);
+                          }}
+                          className="p-3 bg-white rounded-xl border border-amber-200 hover:border-green-500 cursor-pointer transition shadow-xs"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-gray-900">{val(p.name)}</span>
+                            <span className="text-[10px] text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                              {p.type}
+                            </span>
+                          </div>
+                          {p.scientificName && <span className="text-[11px] text-gray-500 italic block">{p.scientificName}</span>}
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {(p.growthStages || []).map((st) => (
+                              <span key={st} className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                                {st}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
-              <div className="space-y-4 max-h-[560px] overflow-y-auto pr-1">
+              <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
                 {cropProblems.map((prob) => {
                   const isSelected = selectedProblem?.id === prob.id;
 
@@ -812,7 +935,7 @@ export default function PesticideAdvisory() {
                     >
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
                         <div>
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
                               {prob.type === 'disease' ? '🍂 Disease' : (prob.type === 'nutrient' ? '🧪 Nutrient' : (prob.type === 'mite' ? '🕷️ Mite' : '🐛 Insect Pest'))}
                             </span>
@@ -827,6 +950,31 @@ export default function PesticideAdvisory() {
                           </h3>
                           {prob.scientificName && (
                             <span className="text-xs text-gray-500 italic block">{prob.scientificName}</span>
+                          )}
+
+                          {/* Susceptible Growth Stages Chips */}
+                          {Array.isArray(prob.growthStages) && prob.growthStages.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                {language === 'kn' ? 'ಬಾಧಿಸುವ ಹಂತಗಳು:' : 'Susceptible Stages:'}
+                              </span>
+                              {prob.growthStages.map((st) => {
+                                const isCurrentStage = st.toLowerCase() === (cropStage || '').toLowerCase();
+                                return (
+                                  <span
+                                    key={st}
+                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md transition ${
+                                      isCurrentStage
+                                        ? 'bg-green-600 text-white shadow-xs ring-1 ring-green-700 flex items-center gap-1'
+                                        : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {isCurrentStage && <span>✓</span>}
+                                    <span>{st}</span>
+                                  </span>
+                                );
+                              })}
+                            </div>
                           )}
                         </div>
 
@@ -870,6 +1018,24 @@ export default function PesticideAdvisory() {
                     </div>
                   );
                 })}
+
+                {/* Hint banner if filtered to current stage and more problems exist */}
+                {problemStageMode === 'current' && otherStageProblems.length > 0 && (
+                  <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200 text-center flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
+                    <span>
+                      {language === 'kn'
+                        ? `ಈ ಬೆಳೆಗೆ ಇತರ ಹಂತಗಳಲ್ಲಿ ಇನ್ನೂ ${otherStageProblems.length} ಕೀಟ/ರೋಗಗಳು ದಾಖಲಾಗಿವೆ.`
+                        : `Showing pests for ${cropStage}. ${otherStageProblems.length} other problems occur at different stages.`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setProblemStageMode('all')}
+                      className="px-3 py-1 rounded-lg bg-green-100 text-green-900 font-bold hover:bg-green-200 transition"
+                    >
+                      {language === 'kn' ? 'ಎಲ್ಲಾ ಹಂತಗಳ ಸಮಸ್ಯೆಗಳನ್ನು ತೋರಿಸಿ' : 'Show All Growth Stages'}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

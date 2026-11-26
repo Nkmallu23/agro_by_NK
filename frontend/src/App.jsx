@@ -40,6 +40,7 @@ function App() {
                 <Route path="/crops" element={<CropSelection />} />
                 <Route path="/crops/:cropId" element={<CropDetail />} />
                 <Route path="/pesticide-advisory" element={<PesticideAdvisory />} />
+                <Route path="/pesticides" element={<PesticideAdvisory />} />
                 <Route path="/organic-farming" element={<OrganicFarming />} />
                 <Route path="/crop-diseases" element={<CropDisease />} />
                 <Route path="/weather" element={<WeatherAdvisory />} />

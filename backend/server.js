@@ -31,8 +31,65 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware with image upload capacity (15MB)
-app.use(cors());
+// Middleware with image upload capacity (15MB) & security headers
+app.use((req, res, next) => {
+  if (typeof res.vary !== 'function') {
+    res.vary = () => res;
+  }
+  if (typeof res.getHeader !== 'function') {
+    res.getHeader = () => undefined;
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+// Environment-aware CORS policy
+const allowedOrigins = (process.env.ALLOWED_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const corsMiddleware = (allowedOrigins.length > 0 || process.env.NODE_ENV === 'production')
+  ? cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS policy'));
+      },
+      credentials: true
+    })
+  : cors();
+
+app.use(corsMiddleware);
+
+// Lightweight sliding-window rate limiter for AI endpoints (protects Gemini quota)
+const rateBuckets = new Map();
+function createRateLimiter(windowMs, maxRequests) {
+  return (req, res, next) => {
+    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
+    const now = Date.now();
+    const bucket = (rateBuckets.get(ip) || []).filter((ts) => now - ts < windowMs);
+    if (bucket.length >= maxRequests) {
+      return res.status(429).json({
+        success: false,
+        errorType: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many AI requests from this client. Please wait a minute and retry.'
+      });
+    }
+    bucket.push(now);
+    rateBuckets.set(ip, bucket);
+    next();
+  };
+}
+const aiRateLimiter = createRateLimiter(60 * 1000, Number(process.env.AI_RATE_LIMIT_RPM || 30));
+
 app.use(bodyParser.json({ limit: '15mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '15mb' }));
 
@@ -52,10 +109,19 @@ app.use('/api/articles', require('./routes/articles'));
 app.use('/api/farmers', require('./routes/farmers'));
 app.use('/api/questions', require('./routes/questions'));
 app.use('/api/admin', require('./routes/admin'));
-app.use('/api/scanner', require('./routes/scanner'));
-app.use('/api/assistant', require('./routes/assistant'));
+app.use('/api/scanner', (req, res, next) => (req.method === 'POST' ? aiRateLimiter(req, res, next) : next()), require('./routes/scanner'));
+app.use('/api/assistant', (req, res, next) => (req.method === 'POST' ? aiRateLimiter(req, res, next) : next()), require('./routes/assistant'));
 
-// Root status endpoint
+// Health-check & status endpoints for cloud load balancers
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    uptimeSeconds: Math.round(process.uptime()),
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString()
+  });
+});
+
 app.get('/api/status', (req, res) => {
   res.json({
     status: 'online',

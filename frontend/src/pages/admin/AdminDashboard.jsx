@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/Card';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { apiFetch } from '../../config/api';
 
 const AdminDashboard = () => {
   const { t, language } = useLanguage();
@@ -45,24 +46,9 @@ const AdminDashboard = () => {
     }
     setLoggingIn(true);
     setLoginError('');
-    try {
-      const res = await fetch('http://localhost:5000/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      if (res.ok) {
-        login();
-        return;
-      }
-    } catch {
-      // fallback to local check
-    }
-    // local admin credentials fallback
-    if (username === 'admin' && password === 'admin123') {
-      login();
-    } else {
-      setLoginError(language === 'kn' ? 'ತಪ್ಪಾದ ರುಜುವಾತುಗಳು' : 'Invalid credentials');
+    const result = await login(username, password);
+    if (!result.success) {
+      setLoginError(result.error || (language === 'kn' ? 'ತಪ್ಪಾದ ರುಜುವಾತುಗಳು' : 'Invalid credentials'));
     }
     setLoggingIn(false);
   };
