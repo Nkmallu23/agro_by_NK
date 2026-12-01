@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-11-27T12:06:34.927Z",
+  "liveResults": [
+    {
+      "id": "npk_bag",
+      "expected": "FERTILIZER_PRODUCT",
+      "httpStatus": 200,
+      "success": false,
+      "category": "UNCERTAIN",
+      "detectedCategory": "UNCERTAIN",
+      "identifiedName": "Unable to identify reliably",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    },
+    {
+      "id": "liquid_fertilizer",
+      "expected": "FERTILIZER_PRODUCT",
+      "httpStatus": 200,
+      "success": false,
+      "category": "UNCERTAIN",
+      "detectedCategory": "UNCERTAIN",
+      "identifiedName": "Unable to identify reliably",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    },
+    {
+      "id": "organic_vermicompost",
+      "expected": "FERTILIZER_PRODUCT_OR_SOIL",
+      "httpStatus": 200,
+      "success": false,
+      "category": "UNCERTAIN",
+      "detectedCategory": "UNCERTAIN",
+      "identifiedName": "Unable to identify reliably",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    },
+    {
+      "id": "unlabelled_granules_tsp",
+      "expected": "UNCERTAIN",
+      "httpStatus": 200,
+      "success": false,
+      "category": "UNCERTAIN",
+      "detectedCategory": "UNCERTAIN",
+      "identifiedName": "Unable to identify reliably",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    },
+    {
+      "id": "blurry_label",
+      "expected": "UNCERTAIN",
+      "httpStatus": 200,
+      "success": false,
+      "category": "UNCERTAIN",
+      "detectedCategory": "UNCERTAIN",
+      "identifiedName": "Unable to identify reliably",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    },
+    {
+      "id": "non_ag_laptop",
+      "expected": "NON_AGRICULTURAL",
+      "httpStatus": 200,
+      "success": false,
+      "category": "NON_AGRICULTURAL",
+      "detectedCategory": "NON_AGRICULTURAL",
+      "identifiedName": "Non-Agricultural Image",
+      "fertilizerId": null,
+      "chemicalControlsCount": 0,
+      "supervisedDemoMode": null
+    }
+  ]
+}

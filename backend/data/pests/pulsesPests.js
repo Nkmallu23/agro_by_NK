@@ -1,9 +1,5 @@
-/**
- * AgroGuide Comprehensive Insect Pest & Disease Database: pulsesPests
- * Certified against CIBRC Major Uses Directory & ICAR / State Agricultural Universities Package of Practices.
- */
-
-const PULSES_PESTS = {
+// AgroGuide Comprehensive Crop Pests & Diseases Module: pulsesPests
+module.exports = {
   "bengal_gram": [
     {
       "id": "bengal_gram_pod_borer",
@@ -1746,6 +1742,108 @@ const PULSES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "cowpea_rust",
+      "cropId": "cowpea",
+      "name": {
+        "en": "Cowpea Rust",
+        "kn": "ಅಲಸಂದೆ ತುಕ್ಕು ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Rust",
+      "scientificName": "Uromyces phaseoli var. vignae",
+      "affectedParts": {
+        "en": "Leaves, petioles and pods",
+        "kn": "ಎಲೆಗಳು ಮತ್ತು ಕಾಯಿಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Small reddish-brown dusty pustules surrounded by yellow halos mostly on leaf undersides; severe infection causes defoliation.",
+        "kn": "ಎಲೆಗಳ ಕೆಳಭಾಗದಲ್ಲಿ ಹಳದಿ ಅಂಚಿನ ಕೆಂಪು-ಕಂದು ಪುಡಿಯಂತಹ ತುಕ್ಕು ಗುಳ್ಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Dusty reddish-brown uredinial pustules that rub off on fingers.",
+        "kn": "ಬೆರಳಿಗೆ ಅಂಟುವ ಕೆಂಪು-ಕಂದು ತುಕ್ಕು ಪುಡಿ."
+      },
+      "lifeCycle": {
+        "en": "Airborne urediniospores spread rapidly across dense canopies.",
+        "kn": "ಗಾಳಿಯ ಮೂಲಕ ಬೀಜಕಗಳು ಹರಡುತ್ತವೆ."
+      },
+      "favourableConditions": {
+        "en": "Warm humid weather (22-27°C) with morning dew.",
+        "kn": "ಬೆಚ್ಚಗಿನ ಆರ್ದ್ರ ಹವಾಮಾನ ಮತ್ತು ಬೆಳಗಿನ ಇಬ್ಬನಿ."
+      },
+      "likelyCauses": {
+        "en": "Warm humid weather (22-27°C) with morning dew.",
+        "kn": "ಬೆಚ್ಚಗಿನ ಆರ್ದ್ರ ಹವಾಮಾನ ಮತ್ತು ಬೆಳಗಿನ ಇಬ್ಬನಿ."
+      },
+      "damageCharacteristics": {
+        "en": "Small reddish-brown dusty pustules surrounded by yellow halos mostly on leaf undersides; severe infection causes defoliation.",
+        "kn": "ಎಲೆಗಳ ಕೆಳಭಾಗದಲ್ಲಿ ಹಳದಿ ಅಂಚಿನ ಕೆಂಪು-ಕಂದು ಪುಡಿಯಂತಹ ತುಕ್ಕು ಗುಳ್ಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Avoid overhead irrigation; consult KVK if pustules cover >10% lower foliage.",
+        "kn": "ಮೇಲಿನಿಂದ ನೀರು ಹಾಯಿಸಬೇಡಿ; KVK ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Grow tolerant varieties; wider row spacing for airflow; crop rotation.",
+          "kn": "ಸಹಿಷ್ಣು ತಳಿಗಳು ಮತ್ತು ಸರಿಯಾದ ಅಂತರ ಬಳಸಿ."
+        },
+        "mechanical": {
+          "en": "Destroy crop debris after harvest.",
+          "kn": "ಕೊಯ್ಲಿನ ನಂತರ ಸಸ್ಯ ತ್ಯಾಜ್ಯವನ್ನು ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Preventive spray of Trichoderma harzianum or Neem oil 3 ml/L.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ ಅಥವಾ ಬೇವಿನ ಎಣ್ಣೆ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIPR Kanpur / UAS Dharwad"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIPR Kanpur / UAS Dharwad",
+          "documentTitle": "Pulse Crop Protection Package of Practices",
+          "sourceUrl": "https://iipr.icar.gov.in",
+          "supportedFacts": "Uromyces phaseoli var. vignae diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "field_bean": [
@@ -1850,6 +1948,108 @@ const PULSES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "field_bean_anthracnose",
+      "cropId": "field_bean",
+      "name": {
+        "en": "Field Bean (Avare) Anthracnose",
+        "kn": "ಅವರೆ ಆಂಥ್ರಾಕ್ನೋಸ್ (ಕಪ್ಪು ಕಲೆ ರೋಗ)"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Pod & Leaf Spot",
+      "scientificName": "Colletotrichum lindemuthianum",
+      "affectedParts": {
+        "en": "Pods, stems, petioles and leaf veins",
+        "kn": "ಕಾಯಿಗಳು, ಕಾಂಡ ಮತ್ತು ಎಲೆ ನರಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Sunken circular dark brown-to-black lesions with reddish margins on pods; blackening along leaf veins on underside.",
+        "kn": "ಕಾಯಿಗಳ ಮೇಲೆ ಕುಳಿಬಿದ್ದ ಕಪ್ಪು-ಕಂದು ವೃತ್ತಾಕಾರದ ಕಲೆಗಳು ಮತ್ತು ಎಲೆ ಹಿಂಭಾಗದ ನರಗಳು ಕಪ್ಪಾಗುವುದು."
+      },
+      "identification": {
+        "en": "Sunken dark pod lesions exuding pinkish spore masses in wet weather.",
+        "kn": "ತೇವಾಂಶದಲ್ಲಿ ಕಾಯಿ ಕಲೆಗಳಿಂದ ಗುಲಾಬಿ ಬಣ್ಣದ ಬೀಜಕ ದ್ರವ."
+      },
+      "lifeCycle": {
+        "en": "Seed-borne and survives in infected crop residues.",
+        "kn": "ಬೀಜ ಮತ್ತು ಕಸಕಡ್ಡಿಗಳ ಮೂಲಕ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Cool wet weather (18-24°C) and frequent rains.",
+        "kn": "ತಂಪಾದ ಮಳೆ ವಾತಾವರಣ."
+      },
+      "likelyCauses": {
+        "en": "Cool wet weather (18-24°C) and frequent rains.",
+        "kn": "ತಂಪಾದ ಮಳೆ ವಾತಾವರಣ."
+      },
+      "damageCharacteristics": {
+        "en": "Sunken circular dark brown-to-black lesions with reddish margins on pods; blackening along leaf veins on underside.",
+        "kn": "ಕಾಯಿಗಳ ಮೇಲೆ ಕುಳಿಬಿದ್ದ ಕಪ್ಪು-ಕಂದು ವೃತ್ತಾಕಾರದ ಕಲೆಗಳು ಮತ್ತು ಎಲೆ ಹಿಂಭಾಗದ ನರಗಳು ಕಪ್ಪಾಗುವುದು."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Avoid working in wet fields to prevent mechanical spread; remove infected pods.",
+        "kn": "ಹೊಲ ಒದ್ದೆಯಾಗಿರುವಾಗ ಕೆಲಸ ಮಾಡಬೇಡಿ; ರೋಗಗ್ರಸ್ತ ಕಾಯಿ ತೆಗೆಯಿರಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Use clean seed; 2-3 year rotation with cereals.",
+          "kn": "ಶುದ್ಧ ಬೀಜ ಮತ್ತು ಧಾನ್ಯಗಳೊಂದಿಗೆ ಬೆಳೆ ಪರಿವರ್ತನೆ."
+        },
+        "mechanical": {
+          "en": "Collect and burn infected vines post-harvest.",
+          "kn": "ಕೊಯ್ಲಿನ ನಂತರ ಬಳ್ಳಿಗಳನ್ನು ಸುಡಿ."
+        },
+        "biological": {
+          "en": "Seed treatment with Trichoderma viride @ 5 g/kg seed.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ ಬೀಜೋಪಚಾರ ಮಾಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIPR Kanpur / UAS Dharwad"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIPR Kanpur / UAS Dharwad",
+          "documentTitle": "Pulse Crop Protection Package of Practices",
+          "sourceUrl": "https://iipr.icar.gov.in",
+          "supportedFacts": "Colletotrichum lindemuthianum diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "horse_gram": [
@@ -1948,6 +2148,108 @@ const PULSES_PESTS = {
           "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (HORSE_GRAM)",
           "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
           "supportedFacts": "Spilosoma obliqua gregarious skeletonizing symptoms and mechanical collection",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "horse_gram_yellow_mosaic",
+      "cropId": "horse_gram",
+      "name": {
+        "en": "Horse Gram Yellow Mosaic Disease",
+        "kn": "ಹುರುಳಿ ಹಳದಿ ಮೊಸಾಯಿಕ್ ವೈರಸ್ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "viral_disease",
+      "pestCategory": "Viral Disease (Begomovirus)",
+      "scientificName": "Mungbean yellow mosaic India virus (MYMIV)",
+      "affectedParts": {
+        "en": "Leaves, shoots and pods",
+        "kn": "ಎಲೆಗಳು, ಚಿಗುರು ಮತ್ತು ಕಾಯಿಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Bright yellow scattered mosaic patches alternating with green leaf tissue; leaves turn completely yellow and pods remain small or empty.",
+        "kn": "ಎಲೆಗಳ ಮೇಲೆ ಹಳದಿ ಮತ್ತು ಹಸಿರು ಮಿಶ್ರಿತ ಮಚ್ಚೆಗಳು ಕಾಣಿಸಿ, ನಂತರ ಪೂರ್ಣ ಎಲೆ ಹಳದಿಯಾಗಿ ಕಾಯಿಗಳು ಸಣ್ಣದಾಗುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Bright yellow mottled mosaic transmitted by whiteflies, distinct from uniform nutrient yellowing.",
+        "kn": "ಬಿಳಿ ನೊಣಗಳಿಂದ ಹರಡುವ ಹಳದಿ-ಹಸಿರು ಮಚ್ಚೆ ರೋಗ."
+      },
+      "lifeCycle": {
+        "en": "Transmitted persistently by Whitefly (Bemisia tabaci); not seed-borne.",
+        "kn": "ಬಿಳಿ ನೊಣಗಳಿಂದ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Dry warm spells favoring whitefly population buildup.",
+        "kn": "ಒಣ ಹವೆ ಮತ್ತು ಬಿಳಿ ನೊಣಗಳ ಹೆಚ್ಚಳ."
+      },
+      "likelyCauses": {
+        "en": "Dry warm spells favoring whitefly population buildup.",
+        "kn": "ಒಣ ಹವೆ ಮತ್ತು ಬಿಳಿ ನೊಣಗಳ ಹೆಚ್ಚಳ."
+      },
+      "damageCharacteristics": {
+        "en": "Bright yellow scattered mosaic patches alternating with green leaf tissue; leaves turn completely yellow and pods remain small or empty.",
+        "kn": "ಎಲೆಗಳ ಮೇಲೆ ಹಳದಿ ಮತ್ತು ಹಸಿರು ಮಿಶ್ರಿತ ಮಚ್ಚೆಗಳು ಕಾಣಿಸಿ, ನಂತರ ಪೂರ್ಣ ಎಲೆ ಹಳದಿಯಾಗಿ ಕಾಯಿಗಳು ಸಣ್ಣದಾಗುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Uproot and bury early infected plants; install yellow sticky traps to curb whiteflies.",
+        "kn": "ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ಕಿತ್ತು ಹೂಳಿ; ಹಳದಿ ಅಂಟು ಬಲೆಗಳನ್ನು ಅಳವಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Use resistant varieties (e.g., PHG-9); sow border rows of maize/sorghum.",
+          "kn": "ರೋಗ ನಿರೋಧಕ ತಳಿ (PHG-9) ಬಳಸಿ; ಬದುವಿನಲ್ಲಿ ಜೋಳ ಬೆಳೆಯಿರಿ."
+        },
+        "mechanical": {
+          "en": "Place 10-12 yellow sticky traps/acre for whitefly monitoring & mass trapping.",
+          "kn": "ಎಕರೆಗೆ 10-12 ಹಳದಿ ಅಂಟು ಬಲೆಗಳನ್ನು ಹಾಕಿ."
+        },
+        "biological": {
+          "en": "Spray 5% NSKE or Lecanicillium lecanii @ 5 g/L against whitefly vectors.",
+          "kn": "ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಅಥವಾ ಲೆಕಾನಿಸಿಲಿಯಂ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIPR Kanpur / UAS Dharwad"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIPR Kanpur / UAS Dharwad",
+          "documentTitle": "Pulse Crop Protection Package of Practices",
+          "sourceUrl": "https://iipr.icar.gov.in",
+          "supportedFacts": "Mungbean yellow mosaic India virus (MYMIV) diagnostic symptoms, biology, and non-chemical IPM management",
           "verificationStatus": "verified",
           "publicationYear": 2024
         }
@@ -2056,9 +2358,108 @@ const PULSES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "peas_powdery_mildew",
+      "cropId": "peas",
+      "name": {
+        "en": "Peas Powdery Mildew",
+        "kn": "ಬಟಾಣಿ ಬೂದಿ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Powdery Mildew",
+      "scientificName": "Erysiphe pisi",
+      "affectedParts": {
+        "en": "Leaves, stems and pods",
+        "kn": "ಎಲೆಗಳು, ಕಾಂಡ ಮತ್ತು ಕಾಯಿಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "White talcum-like powdery fungal patches on upper leaf surfaces, stems, and pods; leaves turn yellow and dry up.",
+        "kn": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗ, ಕಾಂಡ ಮತ್ತು ಕಾಯಿಗಳ ಮೇಲೆ ಬಿಳಿ ಬೂದಿ ಪುಡಿಯಂತಹ ಪದರ ಕಾಣಿಸುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Superficial white flour-like mycelium easily rubbed off, unlike Downy Mildew on underside.",
+        "kn": "ಎಲೆಯ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಬಿಳಿ ಬೂದಿ ಪುಡಿ."
+      },
+      "lifeCycle": {
+        "en": "Cleistothecia in debris and wind-borne conidia.",
+        "kn": "ಗಾಳಿಯ ಮೂಲಕ ಬೀಜಕಗಳು ಹರಡುತ್ತವೆ."
+      },
+      "favourableConditions": {
+        "en": "Dry warm days and cool nights (20-25°C) without heavy rain.",
+        "kn": "ಒಣ ಹಗಲು ಮತ್ತು ತಂಪಾದ ರಾತ್ರಿ."
+      },
+      "likelyCauses": {
+        "en": "Dry warm days and cool nights (20-25°C) without heavy rain.",
+        "kn": "ಒಣ ಹಗಲು ಮತ್ತು ತಂಪಾದ ರಾತ್ರಿ."
+      },
+      "damageCharacteristics": {
+        "en": "White talcum-like powdery fungal patches on upper leaf surfaces, stems, and pods; leaves turn yellow and dry up.",
+        "kn": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗ, ಕಾಂಡ ಮತ್ತು ಕಾಯಿಗಳ ಮೇಲೆ ಬಿಳಿ ಬೂದಿ ಪುಡಿಯಂತಹ ಪದರ ಕಾಣಿಸುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Monitor lower canopy early; consult KVK for wettable sulfur guidance if severe.",
+        "kn": "ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ಗಮನಿಸಿ; KVK ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Sow early maturing / resistant varieties; avoid late sowing.",
+          "kn": "ಬೇಗ ಬರುವ ನಿರೋಧಕ ತಳಿಗಳನ್ನು ಬಿತ್ತನೆ ಮಾಡಿ."
+        },
+        "mechanical": {
+          "en": "Destroy infected plant residue after harvest.",
+          "kn": "ಕೊಯ್ಲಿನ ನಂತರ ತ್ಯಾಜ್ಯ ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray Ampelomyces quisqualis or dilute buttermilk/neem oil.",
+          "kn": "ಬೇವಿನ ಎಣ್ಣೆ ಅಥವಾ ಜೈವಿಕ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIPR Kanpur / UAS Dharwad"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIPR Kanpur / UAS Dharwad",
+          "documentTitle": "Pulse Crop Protection Package of Practices",
+          "sourceUrl": "https://iipr.icar.gov.in",
+          "supportedFacts": "Erysiphe pisi diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ]
 };
-
-module.exports = PULSES_PESTS;
-Object.assign(module.exports, PULSES_PESTS, { PULSES_PESTS });

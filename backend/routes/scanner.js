@@ -4,6 +4,18 @@ const { ALL_CROP_PESTS, getCropPests } = require('../data/pests');
 const { UNIVERSAL_DISORDERS, PROBLEM_TYPES } = require('../data/cropProtectionBase');
 const allCrops = require('../data/crops');
 const { MULTI_IMAGE_SLOTS } = require('../services/hybridDiagnosticEngine');
+const {
+  SEED_IMAGE_SLOTS,
+  SEED_CAPTURE_RECOMMENDATIONS,
+  buildSeedScannerPrompt,
+  enrichSeedAnalysis
+} = require('../services/seedAnalysisService');
+const {
+  FERTILIZER_IMAGE_SLOTS,
+  FERTILIZER_CAPTURE_RECOMMENDATIONS,
+  buildFertilizerScannerPrompt,
+  enrichFertilizerAnalysis
+} = require('../services/fertilizerAnalysisService');
 
 // Default to accurate, highly-capable vision models with graceful fallbacks
 const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
@@ -816,9 +828,26 @@ router.get(['/', '/config'], (req, res) => {
 
 /**
  * GET /api/scanner/multi-image-slots
- * Returns definitions and capture guidance for multi-image diagnosis
+ * Returns definitions and capture guidance for multi-image diagnosis (plant or seed)
  */
 router.get('/multi-image-slots', (req, res) => {
+  const cat = String(req.query.category || 'plant').toLowerCase();
+  if (cat === 'seed') {
+    return res.json({
+      success: true,
+      category: 'SEED',
+      slots: SEED_IMAGE_SLOTS,
+      recommendations: SEED_CAPTURE_RECOMMENDATIONS
+    });
+  }
+  if (cat === 'fertilizer' || cat === 'fertilizer_product') {
+    return res.json({
+      success: true,
+      category: 'FERTILIZER_PRODUCT',
+      slots: FERTILIZER_IMAGE_SLOTS,
+      recommendations: FERTILIZER_CAPTURE_RECOMMENDATIONS
+    });
+  }
   res.json({
     success: true,
     slots: MULTI_IMAGE_SLOTS
@@ -841,12 +870,19 @@ router.post('/analyze', async (req, res) => {
       language = 'kn'
     } = req.body || {};
 
+    const isSeedRequest = String(category).toLowerCase() === 'seed';
+    const isFertilizerRequest = ['fertilizer', 'fertilizer_product'].includes(String(category).toLowerCase());
+
     // 1. Normalize input images (single image or multi-image array up to 4)
     let rawImageList = [];
     if (images && Array.isArray(images) && images.length > 0) {
       rawImageList = images.slice(0, 4);
     } else if (image && typeof image === 'string' && image.trim()) {
-      rawImageList = [{ slot: 'leaf_close_up', image, mimeType }];
+      rawImageList = [{
+        slot: isSeedRequest ? 'entire_seed_sample' : isFertilizerRequest ? 'front_packaging' : 'leaf_close_up',
+        image,
+        mimeType
+      }];
     } else {
       return res.status(400).json({
         success: false,
@@ -947,7 +983,11 @@ router.post('/analyze', async (req, res) => {
       try {
         const isMultiImage = validatedImages.length > 1;
         const slotsProvided = validatedImages.map((v) => v.slot);
-        const promptText = buildSmartScannerPrompt(category, language, cropContext, plantPart, isMultiImage, slotsProvided);
+        const promptText = isSeedRequest
+          ? buildSeedScannerPrompt({ language, cropContext, isMultiImage, slotsProvided })
+          : isFertilizerRequest
+          ? buildFertilizerScannerPrompt({ language, cropContext, isMultiImage, slotsProvided })
+          : buildSmartScannerPrompt(category, language, cropContext, plantPart, isMultiImage, slotsProvided);
 
         const promptParts = [{ text: promptText }];
         for (const v of validatedImages) {
@@ -1045,8 +1085,129 @@ router.post('/analyze', async (req, res) => {
               });
             }
 
+            // Strict Gatekeeper 3: Pesticide/Herbicide/Fungicide/PGR uploaded under Fertilizer Scanner
+            if (detectedCat === 'NON_FERTILIZER_PESTICIDE' || parsed.validation?.status === 'NON_FERTILIZER_PRODUCT') {
+              return res.json({
+                success: false,
+                isLiveAI: true,
+                provider: `Google Gemini (${successfulModel})`,
+                category: 'UNCERTAIN',
+                identifiedName: parsed.identifiedName || {
+                  en: 'Crop Protection / Non-Fertilizer Product Detected',
+                  kn: 'ಕೀಟನಾಶಕ / ರಸಗೊಬ್ಬರೇತರ ಉತ್ಪನ್ನ ಪತ್ತೆಯಾಗಿದೆ'
+                },
+                confidence: parsed.confidence || 0.85,
+                language,
+                timestamp: new Date().toISOString(),
+                validation: {
+                  status: 'UNCERTAIN',
+                  detectedCategory: 'NON_FERTILIZER_PESTICIDE',
+                  confidence: parsed.confidence || 0.85,
+                  rejectionReason: {
+                    en: parsed.validation?.rejectionReason?.en || 'This packaging appears to be a pesticide, fungicide, herbicide, PGR, or non-fertilizer agrochemical rather than a fertilizer. AgroGuide does not classify pesticides as fertilizers. Use Pesticide Advisory or consult your local KVK.',
+                    kn: parsed.validation?.rejectionReason?.kn || 'ಈ ಉತ್ಪನ್ನವು ರಸಗೊಬ್ಬರವಾಗಿರದೆ ಕೀಟನಾಶಕ, ಶಿಲೀಂಧ್ರನಾಶಕ ಅಥವಾ ಕಳೆನಾಶಕವಾಗಿ ಕಾಣುತ್ತಿದೆ. ಅಗ್ರೋಗೈಡ್ ಕೀಟನಾಶಕಗಳನ್ನು ಗೊಬ್ಬರವೆಂದು ವರ್ಗೀಕರಿಸುವುದಿಲ್ಲ.'
+                  }
+                },
+                chemicalControls: []
+              });
+            }
+
+            // Specialized Fertilizer Identification & Crop Application Advisory Pipeline
+            const targetCropId = cropId || parsed.seedIdentification?.cropId || parsed.identification?.cropId || null;
+            const hasFertPayload = Boolean(parsed.matchedFertilizerId || parsed.labelExtracted);
+            if (detectedCat === 'FERTILIZER_PRODUCT' || (isFertilizerRequest && hasFertPayload && detectedCat !== 'PLANT' && detectedCat !== 'SEED')) {
+              const fertilizerAnalysis = enrichFertilizerAnalysis(parsed, targetCropId, language);
+              return res.json({
+                success: true,
+                isLiveAI: true,
+                isMultiImage,
+                imageCount: validatedImages.length,
+                multiImageSynthesis: parsed.multiImageSynthesis || (isMultiImage ? {
+                  perspectivesAnalyzed: validatedImages.map((img) => img.slot),
+                  imageCount: validatedImages.length,
+                  contradictionsFound: false,
+                  synthesisNotes: {
+                    en: `Packaging details synthesized across ${validatedImages.length} views (${validatedImages.map((img) => img.slot).join(', ')}).`,
+                    kn: `${validatedImages.length} ಕೋನಗಳಿಂದ (${validatedImages.map((img) => img.slot).join(', ')}) ಪ್ಯಾಕೇಜಿಂಗ್ ವಿವರಗಳನ್ನು ಸಂಯೋಜಿಸಲಾಗಿದೆ.`
+                  }
+                } : null),
+                provider: `Google Gemini Multimodal Vision (${successfulModel})`,
+                category: 'FERTILIZER_PRODUCT',
+                identifiedName: fertilizerAnalysis.identifiedName,
+                confidence: fertilizerAnalysis.productIdentification.modelConfidence,
+                language,
+                timestamp: new Date().toISOString(),
+                validation: {
+                  status: 'VALID_AGRICULTURAL',
+                  detectedCategory: 'FERTILIZER_PRODUCT',
+                  confidence: fertilizerAnalysis.productIdentification.modelConfidence,
+                  rejectionReason: null
+                },
+                fertilizerAnalysis,
+                chemicalControls: [],
+                databaseVerification: {
+                  verified: fertilizerAnalysis.productIdentification.databaseMatched,
+                  supervisedDemoMode: fertilizerAnalysis.supervisedDemoMode,
+                  matchedFertilizerId: fertilizerAnalysis.productIdentification.fertilizerId,
+                  safetyAdvisory: fertilizerAnalysis.whatIsItUsedFor.diseaseDisclaimer
+                },
+                calibrationNote: {
+                  en: 'Packaging OCR and reference matching do NOT confirm product authenticity or replace Soil Health Card testing.',
+                  kn: 'ಲೇಬಲ್ ಗುರುತಿಸುವಿಕೆ ಉತ್ಪನ್ನದ ಅಸಲಿತನವನ್ನು ದೃಢೀಕರಿಸುವುದಿಲ್ಲ ಮತ್ತು ಮಣ್ಣು ಪರೀಕ್ಷೆಗೆ ಬದಲಾಗುವುದಿಲ್ಲ.'
+                }
+              });
+            }
+
+            // Specialized Seed Identification & Visual Quality Pipeline (never routes seeds through plant leaf diagnosis!)
+            const hasSeedPayload = Boolean(parsed.seedIdentification || parsed.visualQualityAssessment || parsed.overallVisualQuality);
+            const isFoliarPlantDisease =
+              detectedCat === 'PLANT' &&
+              !hasSeedPayload &&
+              parsed.diagnosis?.problemType &&
+              parsed.diagnosis.problemType !== 'healthy';
+            if (detectedCat === 'SEED' || (isSeedRequest && !isFoliarPlantDisease)) {
+              const seedAnalysis = enrichSeedAnalysis(parsed, targetCropId, language);
+              return res.json({
+                success: true,
+                isLiveAI: true,
+                isMultiImage,
+                imageCount: validatedImages.length,
+                multiImageSynthesis: parsed.multiImageSynthesis || (isMultiImage ? {
+                  perspectivesAnalyzed: validatedImages.map((img) => img.slot),
+                  imageCount: validatedImages.length,
+                  synthesisNotes: {
+                    en: `Seed morphology and quality synthesized across ${validatedImages.length} views (${validatedImages.map((img) => img.slot).join(', ')}).`,
+                    kn: `${validatedImages.length} ಬೀಜದ ಕೋನಗಳಿಂದ (${validatedImages.map((img) => img.slot).join(', ')}) ಗುಣಮಟ್ಟವನ್ನು ಸಂಯೋಜಿಸಲಾಗಿದೆ.`
+                  }
+                } : null),
+                provider: `Google Gemini Multimodal Vision (${successfulModel})`,
+                category: 'SEED',
+                identifiedName: seedAnalysis.identifiedName,
+                confidence: seedAnalysis.seedIdentification.modelConfidence,
+                language,
+                timestamp: new Date().toISOString(),
+                validation: {
+                  status: 'VALID_AGRICULTURAL',
+                  detectedCategory: 'SEED',
+                  confidence: seedAnalysis.seedIdentification.modelConfidence,
+                  rejectionReason: null
+                },
+                seedAnalysis,
+                chemicalControls: [],
+                databaseVerification: {
+                  verified: Boolean(seedAnalysis.seedIdentification.cropId),
+                  supervisedDemoMode: seedAnalysis.supervisedDemoMode,
+                  matchedCropId: seedAnalysis.seedIdentification.cropId,
+                  safetyAdvisory: seedAnalysis.safetyAdvisory
+                },
+                calibrationNote: {
+                  en: 'Model visual identification confidence is separate from seed quality and is NOT a statistical probability or laboratory certification.',
+                  kn: 'ಮಾದರಿಯ ಗುರುತಿಸುವಿಕೆ ಖಚಿತತೆಯು ಬೀಜದ ಗುಣಮಟ್ಟಕ್ಕಿಂತ ಪ್ರತ್ಯೇಕವಾಗಿದೆ ಮತ್ತು ಪ್ರಯೋಗಾಲಯ ಪ್ರಮಾಣೀಕರಣವಲ್ಲ.'
+                }
+              });
+            }
+
             // Cross-check & enrich diagnosis with verified database
-            const targetCropId = cropId || parsed.identification?.cropId || null;
             const targetPlantPart = plantPart || parsed.identification?.plantPart || 'leaf';
             const enrichment = crossCheckAndEnrichDiagnosis(parsed, targetCropId, targetPlantPart, language);
 
@@ -1104,6 +1265,9 @@ router.post('/analyze', async (req, res) => {
                 matchedRecordId: enrichment.matchedRecordId,
                 matchedCropId: enrichment.matchedCropId,
                 matchedCropName: enrichment.matchedCropName,
+                cropDiseaseLink: enrichment.matchedRecordId
+                  ? `/crop-diseases?crop=${enrichment.matchedCropId || ''}&q=${encodeURIComponent(enrichment.matchedRecordId)}`
+                  : null,
                 isLowConfidence: enrichment.isLowConfidence,
                 sourceReferences: enrichment.sourceReferences,
                 safetyAdvisory: enrichment.safetyAdvisory

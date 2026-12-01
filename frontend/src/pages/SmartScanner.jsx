@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { apiFetch } from '../config/api';
+import SeedReportSection from '../components/SeedReportSection';
+import FertilizerReportSection from '../components/FertilizerReportSection';
 import {
   CameraIcon,
   PhotoIcon,
@@ -153,6 +155,82 @@ const MULTI_PERSPECTIVE_SLOTS = [
     subtitle: { en: 'Inspects borer holes, collar rot, cankers & fruit spots', kn: 'ಕಾಂಡ ಕೊರೆಯುವ ಹುಳು, ಬುಡ ಕೊಳೆ ಹಾಗೂ ಹಣ್ಣಿನ ಕಲೆಗಳು' },
     icon: '🪵'
   }
+];
+
+const SEED_CAPTURE_SLOTS = [
+  {
+    id: 'entire_seed_sample',
+    required: true,
+    name: { en: 'Entire Seed Sample', kn: 'ಸಂಪೂರ್ಣ ಬೀಜದ ಮಾದರಿ' },
+    subtitle: { en: 'Single non-overlapping layer on plain background', kn: 'ಸರಳ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಒಂದೇ ಪದರದಲ್ಲಿ ಹರಡಿದ ಬೀಜಗಳು' },
+    icon: '🌾'
+  },
+  {
+    id: 'individual_seed_closeup',
+    required: false,
+    name: { en: 'Individual Seed Close-Up', kn: 'ಪ್ರತ್ಯೇಕ ಬೀಜದ ಹತ್ತಿರದ ನೋಟ' },
+    subtitle: { en: 'Sharp macro focus (+ optional ruler for size)', kn: 'ಸ್ಪಷ್ಟ ಮ್ಯಾಕ್ರೋ ನೋಟ (+ ಅಗತ್ಯವಿದ್ದರೆ ಅಳತೆಪಟ್ಟಿ)' },
+    icon: '🔍'
+  },
+  {
+    id: 'opposite_or_damaged_closeup',
+    required: false,
+    name: { en: 'Opposite / Damaged Seed', kn: 'ಹಿಂಭಾಗ / ಹಾನಿಗೊಳಗಾದ ಬೀಜ' },
+    subtitle: { en: 'Cracked coats, insect holes, shrivelled or mouldy seeds', kn: 'ಬಿರುಕು, ಕೀಟ ರಂಧ್ರ, ಸುಕ್ಕು ಅಥವಾ ಬೂಷ್ಟು ನೋಟ' },
+    icon: '🔬'
+  },
+  {
+    id: 'seed_packet_or_label',
+    required: false,
+    name: { en: 'Seed Packet / Label', kn: 'ಬೀಜದ ಪ್ಯಾಕೆಟ್ / ಟ್ಯಾಗ್' },
+    subtitle: { en: 'Lot number, dates, variety & certification tag', kn: 'ಲಾಟ್ ಸಂಖ್ಯೆ, ದಿನಾಂಕ, ತಳಿ ಮತ್ತು ಪ್ರಮಾಣಪತ್ರ ಟ್ಯಾಗ್' },
+    icon: '🏷️'
+  }
+];
+
+const SEED_CAPTURE_TIPS = [
+  { en: 'Clean plain background', kn: 'ಶುದ್ಧ ಸರಳ ಹಿನ್ನೆಲೆ' },
+  { en: 'Good natural light', kn: 'ಉತ್ತಮ ನೈಸರ್ಗಿಕ ಬೆಳಕು' },
+  { en: 'Single layer (no overlap)', kn: 'ಒಂದೇ ಪದರ (ಮೇಲೆ ಬೀಳದಂತೆ)' },
+  { en: 'Focused close-up + ruler', kn: 'ಹತ್ತಿರದ ಸ್ಪಷ್ಟ ನೋಟ + ಅಳತೆಪಟ್ಟಿ' }
+];
+
+const FERTILIZER_CAPTURE_SLOTS = [
+  {
+    id: 'front_packaging',
+    required: true,
+    name: { en: 'Front Packaging', kn: 'ಮುಂಭಾಗದ ಪ್ಯಾಕೇಜಿಂಗ್' },
+    subtitle: { en: 'Brand, product name & bag/bottle front', kn: 'ಬ್ರ್ಯಾಂಡ್, ಗೊಬ್ಬರದ ಹೆಸರು ಮತ್ತು ಮುಂಭಾಗ' },
+    icon: '🛍️'
+  },
+  {
+    id: 'nutrient_composition_grade',
+    required: false,
+    name: { en: 'Nutrient Composition & Grade', kn: 'ಪೋಷಕಾಂಶ ವಿವರ ಮತ್ತು ಗ್ರೇಡ್' },
+    subtitle: { en: 'Printed N-P-K numbers & % table', kn: 'ಮುದ್ರಿತ N-P-K ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಶೇಕಡಾವಾರು' },
+    icon: '📊'
+  },
+  {
+    id: 'back_label_instructions',
+    required: false,
+    name: { en: 'Back Label Instructions', kn: 'ಹಿಂಭಾಗದ ಬಳಕೆ ಮಾರ್ಗದರ್ಶಿ' },
+    subtitle: { en: 'Recommended crops & directions', kn: 'ಶಿಫಾರಸು ಬೆಳೆಗಳು ಮತ್ತು ಬಳಸುವ ವಿಧಾನ' },
+    icon: '📋'
+  },
+  {
+    id: 'additional_label_closeup',
+    required: false,
+    name: { en: 'Additional Label Close-Up', kn: 'ಹೆಚ್ಚುವರಿ ಲೇಬಲ್ ನೋಟ' },
+    subtitle: { en: 'Weight/volume, FCO mark or warnings', kn: 'ತೂಕ, FCO ವಿವರ ಅಥವಾ ಎಚ್ಚರಿಕೆಗಳು' },
+    icon: '🔍'
+  }
+];
+
+const FERTILIZER_CAPTURE_TIPS = [
+  { en: 'Sharp focus on printed grade (e.g. 18-46-0)', kn: 'ಮುದ್ರಿತ ಗ್ರೇಡ್ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲಿ' },
+  { en: 'Flat lighting (avoid plastic glare)', kn: 'ಪ್ಲಾಸ್ಟಿಕ್ ಹೊಳಪು ತಪ್ಪಿಸಿ' },
+  { en: 'Include front & back nutrient labels', kn: 'ಮುಂಭಾಗ ಮತ್ತು ಹಿಂಭಾಗದ ಲೇಬಲ್ ಸೇರಿಸಿ' },
+  { en: 'Do not upload unlabelled loose granules', kn: 'ಲೇಬಲ್ ಇಲ್ಲದ ಬರಿ ಹರಳುಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಬೇಡಿ' }
 ];
 
 // Problem type category badges and labels
@@ -559,6 +637,16 @@ export default function SmartScanner() {
     }
   }, [categoryId]);
 
+  useEffect(() => {
+    setActiveSlotId(
+      selectedCategory === 'seed'
+        ? 'entire_seed_sample'
+        : selectedCategory === 'fertilizer'
+        ? 'front_packaging'
+        : 'leaf_close_up'
+    );
+  }, [selectedCategory]);
+
   // Fetch Crops & Scanner Config on Mount
   useEffect(() => {
     // 1. Fetch scanner config
@@ -813,7 +901,15 @@ export default function SmartScanner() {
       leaf_close_up: null,
       leaf_underside: null,
       entire_plant: null,
-      stem_or_fruit: null
+      stem_or_fruit: null,
+      entire_seed_sample: null,
+      individual_seed_closeup: null,
+      opposite_or_damaged_closeup: null,
+      seed_packet_or_label: null,
+      front_packaging: null,
+      nutrient_composition_grade: null,
+      back_label_instructions: null,
+      additional_label_closeup: null
     });
     setAnalysisResult(null);
     setErrorMessage(null);
@@ -833,11 +929,13 @@ export default function SmartScanner() {
     }
 
     const name = language === 'kn'
-      ? analysisResult.diagnosis?.problemName?.kn || analysisResult.identifiedName?.kn || 'ಕೃಷಿ ತಪಾಸಣೆ'
-      : analysisResult.diagnosis?.problemName?.en || analysisResult.identifiedName?.en || 'Crop Diagnosis';
+      ? analysisResult.fertilizerAnalysis?.identifiedName?.kn || analysisResult.seedAnalysis?.identifiedName?.kn || analysisResult.diagnosis?.problemName?.kn || analysisResult.identifiedName?.kn || 'ಕೃಷಿ ತಪಾಸಣೆ'
+      : analysisResult.fertilizerAnalysis?.identifiedName?.en || analysisResult.seedAnalysis?.identifiedName?.en || analysisResult.diagnosis?.problemName?.en || analysisResult.identifiedName?.en || 'Crop Diagnosis';
 
     let summaryText = `${name}. `;
-    if (analysisResult.diagnosis?.diagnosticEvidence) {
+    if (analysisResult.fertilizerAnalysis?.whatIsItUsedFor?.summary) {
+      summaryText += `${language === 'kn' ? analysisResult.fertilizerAnalysis.whatIsItUsedFor.summary.kn : analysisResult.fertilizerAnalysis.whatIsItUsedFor.summary.en}. `;
+    } else if (analysisResult.diagnosis?.diagnosticEvidence) {
       summaryText += `${language === 'kn' ? analysisResult.diagnosis.diagnosticEvidence.kn : analysisResult.diagnosis.diagnosticEvidence.en}. `;
     }
     if (analysisResult.chemicalControls && analysisResult.chemicalControls.length > 0) {
@@ -859,8 +957,8 @@ export default function SmartScanner() {
   const handleCopySummary = () => {
     if (!analysisResult) return;
     const diagName = language === 'kn'
-      ? analysisResult.diagnosis?.problemName?.kn || analysisResult.identifiedName?.kn
-      : analysisResult.diagnosis?.problemName?.en || analysisResult.identifiedName?.en;
+      ? analysisResult.fertilizerAnalysis?.identifiedName?.kn || analysisResult.seedAnalysis?.identifiedName?.kn || analysisResult.diagnosis?.problemName?.kn || analysisResult.identifiedName?.kn
+      : analysisResult.fertilizerAnalysis?.identifiedName?.en || analysisResult.seedAnalysis?.identifiedName?.en || analysisResult.diagnosis?.problemName?.en || analysisResult.identifiedName?.en;
     const sciName = analysisResult.diagnosis?.scientificName || '';
     const conf = Math.round((analysisResult.confidence || 0.85) * 100);
     const summary = `AgroGuide 2.5 Crop Diagnostic Report:\nDiagnosis: ${diagName} (${sciName})\nCategory: ${analysisResult.diagnosis?.problemType || analysisResult.category}\nConfidence: ${conf}%\nDatabase Verified: ${analysisResult.databaseVerification?.verified ? 'YES' : 'NO'}\nProvider: ${analysisResult.provider}`;
@@ -921,7 +1019,7 @@ export default function SmartScanner() {
                 <span>AgroGuide 2.5</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                {language === 'kn' ? 'AI ಸ್ಮಾರ್ಟ್ ಕೃಷಿ & ಬೆಳೆ ರೋಗ ಸ್ಕ್ಯಾನರ್' : 'AI Crop Pest & Disease Smart Scanner'}
+                {language === 'kn' ? 'ಸ್ಮಾರ್ಟ್ ಕೃಷಿ & ಬೆಳೆ ರೋಗ ಸ್ಕ್ಯಾನರ್' : 'Crop Pest & Disease Smart Scanner'}
               </h1>
               <p className="text-sm sm:text-base text-emerald-100 max-w-2xl font-medium">
                 {language === 'kn'
@@ -1152,31 +1250,52 @@ export default function SmartScanner() {
         {/* ========================================================================= */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-6">
 
-          {/* MULTI-PERSPECTIVE CAPTURE TRAY (1 TO 4 PERSPECTIVES) */}
-          {selectedCategory === 'plant' && (
+          {/* MULTI-PERSPECTIVE CAPTURE TRAY (1 TO 4 PERSPECTIVES FOR PLANT, SEED OR FERTILIZER) */}
+          {(selectedCategory === 'plant' || selectedCategory === 'seed' || selectedCategory === 'fertilizer') && (
             <div className="bg-gradient-to-r from-emerald-50/90 via-teal-50/80 to-green-50/90 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">📸</span>
+                    <span className="text-lg">{selectedCategory === 'seed' ? '🌾' : selectedCategory === 'fertilizer' ? '🧪' : '📸'}</span>
                     <h3 className="font-extrabold text-xs sm:text-sm text-emerald-950">
-                      {language === 'kn' ? 'ಬಹು-ಕೋನ ಛಾಯಾಚಿತ್ರ ಸಂಗ್ರಹ (೧ ರಿಂದ ೪ ಕೋನಗಳು)' : 'Multi-Perspective Diagnostic Capture (1 to 4 Angles)'}
+                      {selectedCategory === 'seed'
+                        ? (language === 'kn' ? 'ಬಹು-ಕೋನ ಬೀಜ ಪರೀಕ್ಷಾ ಸಂಗ್ರಹ (೧ ರಿಂದ ೪ ಕೋನಗಳು)' : 'Multi-Perspective Seed Capture (1 to 4 Views)')
+                        : selectedCategory === 'fertilizer'
+                        ? (language === 'kn' ? 'ಬಹು-ಕೋನ ಗೊಬ್ಬರ ಪ್ಯಾಕೇಜಿಂಗ್ ಸಂಗ್ರಹ (೧ ರಿಂದ ೪ ಕೋನಗಳು)' : 'Multi-Perspective Fertilizer Label Capture (1 to 4 Views)')
+                        : (language === 'kn' ? 'ಬಹು-ಕೋನ ಛಾಯಾಚಿತ್ರ ಸಂಗ್ರಹ (೧ ರಿಂದ ೪ ಕೋನಗಳು)' : 'Multi-Perspective Diagnostic Capture (1 to 4 Angles)')}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-200 text-emerald-900">
-                      {Object.values(slotImages).filter(Boolean).length} / 4 {language === 'kn' ? 'ಸಿದ್ಧವಿದೆ' : 'Captured'}
+                      {(selectedCategory === 'seed' ? SEED_CAPTURE_SLOTS : selectedCategory === 'fertilizer' ? FERTILIZER_CAPTURE_SLOTS : MULTI_PERSPECTIVE_SLOTS).filter((s) => Boolean(slotImages[s.id])).length} / 4 {language === 'kn' ? 'ಸಿದ್ಧವಿದೆ' : 'Captured'}
                     </span>
                   </div>
                   <p className="text-[11px] text-emerald-800 font-medium mt-0.5">
-                    {language === 'kn'
-                      ? 'ಎಲೆಯ ಹಿಂಭಾಗ, ಸಸ್ಯದ ಕ್ಯಾನೋಪಿ ಅಥವಾ ಕಾಂಡದ ಫೋಟೋ ಸೇರಿಸುವುದರಿಂದ ನುಸಿ, ವೈರಸ್ ಮತ್ತು ಸೊರಗು ರೋಗಗಳ ಪತ್ತೆ ನಿಖರತೆ ಹೆಚ್ಚುತ್ತದೆ.'
-                      : 'Add leaf underside or whole canopy photos to corroborate physical symptoms and rule out false diagnoses.'}
+                    {selectedCategory === 'seed'
+                      ? (language === 'kn'
+                        ? 'ಬೀಜ ಗುರುತಿಸುವಿಕೆ ಮತ್ತು ಗುಣಮಟ್ಟ ತಪಾಸಣೆಗೆ: ಸರಳ ಹಿನ್ನೆಲೆ, ನೈಸರ್ಗಿಕ ಬೆಳಕು, ಒಂದೇ ಪದರ (ಒಂದರ ಮೇಲೊಂದು ಬೀಳದಂತೆ) ಹಾಗೂ ಪ್ಯಾಕೆಟ್ ಲೇಬಲ್ ಫೋಟೋ ಸೇರಿಸಿ.'
+                        : 'Spread seeds in a single non-overlapping layer on a plain background in natural light; add close-ups and packet/certification tag for best screening.')
+                      : selectedCategory === 'fertilizer'
+                      ? (language === 'kn'
+                        ? 'ಮುಂಭಾಗದ ಪ್ಯಾಕೇಜಿಂಗ್, N-P-K ಗ್ರೇಡ್ ಮತ್ತು ಹಿಂಭಾಗದ ಬೆಳೆ ಮಾರ್ಗದರ್ಶಿ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸುವುದರಿಂದ ನಿಖರ ಗೊಬ್ಬರ ಗುರುತಿಸುವಿಕೆ ಸಾಧ್ಯವಾಗುತ್ತದೆ.'
+                        : 'Add front bag/bottle, printed N-P-K grade table, and back label instructions for accurate nutrient extraction and crop suitability.')
+                      : (language === 'kn'
+                        ? 'ಎಲೆಯ ಹಿಂಭಾಗ, ಸಸ್ಯದ ಕ್ಯಾನೋಪಿ ಅಥವಾ ಕಾಂಡದ ಫೋಟೋ ಸೇರಿಸುವುದರಿಂದ ನುಸಿ, ವೈರಸ್ ಮತ್ತು ಸೊರಗು ರೋಗಗಳ ಪತ್ತೆ ನಿಖರತೆ ಹೆಚ್ಚುತ್ತದೆ.'
+                        : 'Add leaf underside or whole canopy photos to corroborate physical symptoms and rule out false diagnoses.')}
                   </p>
+                  {(selectedCategory === 'seed' || selectedCategory === 'fertilizer') && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {(selectedCategory === 'seed' ? SEED_CAPTURE_TIPS : FERTILIZER_CAPTURE_TIPS).map((tip, i) => (
+                        <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 border border-emerald-200 text-emerald-900">
+                          ✓ {language === 'kn' ? tip.kn : tip.en}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* 4 Perspective Slot Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                {MULTI_PERSPECTIVE_SLOTS.map((slot) => {
+                {(selectedCategory === 'seed' ? SEED_CAPTURE_SLOTS : selectedCategory === 'fertilizer' ? FERTILIZER_CAPTURE_SLOTS : MULTI_PERSPECTIVE_SLOTS).map((slot) => {
                   const isCurrentActive = activeSlotId === slot.id;
                   const hasImage = Boolean(slotImages[slot.id]);
                   return (
@@ -1706,6 +1825,11 @@ export default function SmartScanner() {
             </div>
 
             {/* MAIN DIAGNOSTIC REPORT CARD */}
+            {analysisResult.category === 'SEED' && analysisResult.seedAnalysis ? (
+              <SeedReportSection result={analysisResult} language={language} />
+            ) : analysisResult.category === 'FERTILIZER_PRODUCT' && analysisResult.fertilizerAnalysis ? (
+              <FertilizerReportSection result={analysisResult} imagePreview={imagePreview} language={language} />
+            ) : (
             <div className="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden print:shadow-none print:border-none">
 
               {/* HERO DIAGNOSIS BANNER */}
@@ -1830,6 +1954,15 @@ export default function SmartScanner() {
                               : analysisResult.databaseVerification.matchedCropName.en}
                             {analysisResult.databaseVerification.matchedRecordId && ` • ID: ${analysisResult.databaseVerification.matchedRecordId}`}
                           </p>
+                        )}
+                        {analysisResult.databaseVerification?.cropDiseaseLink && (
+                          <button
+                            onClick={() => navigate(analysisResult.databaseVerification.cropDiseaseLink)}
+                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline"
+                          >
+                            <span>📚</span>
+                            <span>{language === 'kn' ? 'ಬೆಳೆ ರೋಗಗಳ ಜ್ಞಾನ ಭಂಡಾರದಲ್ಲಿ ಪೂರ್ಣ ವಿವರ ನೋಡಿ' : 'View Full Record in Crop Diseases Knowledge Base'}</span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -2195,8 +2328,8 @@ export default function SmartScanner() {
                   </h3>
                   <p className="text-xs text-gray-500">
                     {language === 'kn'
-                      ? 'ಈ ಫಲಿತಾಂಶದ ಬಗ್ಗೆ AI ಕೃಷಿ ಮಿತ್ರನಿಗೆ ನೇರವಾಗಿ ಪ್ರಶ್ನೆ ಕೇಳಲು ಕೆಳಗಿನ ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ:'
-                      : 'Click any suggested inquiry below to ask the AI Farmer Assistant with this scan context:'}
+                      ? 'ಈ ಫಲಿತಾಂಶದ ಬಗ್ಗೆ ಕೃಷಿ ಮಿತ್ರನಿಗೆ ನೇರವಾಗಿ ಪ್ರಶ್ನೆ ಕೇಳಲು ಕೆಳಗಿನ ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ:'
+                      : 'Click any suggested inquiry below to ask the Farmer Assistant with this scan context:'}
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {analysisResult.suggestedQuestions && analysisResult.suggestedQuestions.length > 0 ? (
@@ -2226,6 +2359,7 @@ export default function SmartScanner() {
 
               </div>
             </div>
+            )}
           </div>
         )}
 

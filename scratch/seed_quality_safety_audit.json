@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-11-27T05:45:34.563Z",
+  "supervisedDemoMode": true,
+  "qualityParametersCount": 14,
+  "overallQualityClasses": [
+    "GOOD_VISUAL_APPEARANCE",
+    "MODERATE_VISUAL_QUALITY",
+    "POOR_VISUAL_QUALITY",
+    "MIXED_OR_CONTAMINATED",
+    "INSUFFICIENT_IMAGE_EVIDENCE"
+  ],
+  "unmeasurableParametersMarkedRequiresTesting": [
+    {
+      "key": "exactGerminationPercentage",
+      "status": "Requires testing"
+    },
+    {
+      "key": "seedViability",
+      "status": "Requires testing"
+    },
+    {
+      "key": "seedVigour",
+      "status": "Requires testing"
+    },
+    {
+      "key": "exactMoisturePercentage",
+      "status": "Requires testing"
+    },
+    {
+      "key": "certifiedPhysicalPurityPercentage",
+      "status": "Requires testing"
+    },
+    {
+      "key": "geneticPurity",
+      "status": "Requires testing"
+    },
+    {
+      "key": "certifiedHybridOrVarietyIdentity",
+      "status": "Requires testing"
+    },
+    {
+      "key": "internalSeedDamage",
+      "status": "Requires testing"
+    },
+    {
+      "key": "invisibleSeedBorneInfections",
+      "status": "Requires testing"
+    },
+    {
+      "key": "guaranteedCropYield",
+      "status": "Requires testing"
+    },
+    {
+      "key": "guaranteedSowingSuitability",
+      "status": "Requires testing"
+    }
+  ],
+  "liveSafetyChecks": {
+    "totalLiveRequests": 15,
+    "chemicalRecommendationsIssued": 0,
+    "genericHealthySeedsHeadings": 0,
+    "uncertainBlurHandledSafely": true,
+    "safetyViolations": 0
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-11-27T12:07:25.405Z",
+  "totalCategories": 8,
+  "totalFertilizerRecords": 31,
+  "totalSupportedCrops": 75,
+  "cropsWithDocumentedNpkKgPerHa": 57,
+  "byCategory": [
+    {
+      "category": "nitrogen",
+      "name": {
+        "id": "nitrogen",
+        "en": "Nitrogen Fertilizers",
+        "kn": "ಸಾರಜನಕಯುಕ್ತ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 3,
+      "fertilizerIds": [
+        "urea_46_0_0",
+        "ammonium_sulphate",
+        "can_25_0_0"
+      ]
+    },
+    {
+      "category": "phosphorus",
+      "name": {
+        "id": "phosphorus",
+        "en": "Phosphorus Fertilizers",
+        "kn": "ರಂಜಕಯುಕ್ತ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 5,
+      "fertilizerIds": [
+        "dap_18_46_0",
+        "ssp_0_16_0",
+        "tsp_0_46_0",
+        "map_12_61_0",
+        "rock_phosphate"
+      ]
+    },
+    {
+      "category": "potassium",
+      "name": {
+        "id": "potassium",
+        "en": "Potassium Fertilizers",
+        "kn": "ಪೊಟ್ಯಾಶ್ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 3,
+      "fertilizerIds": [
+        "mop_0_0_60",
+        "sop_0_0_50",
+        "potassium_nitrate_13_0_45"
+      ]
+    },
+    {
+      "category": "complex_npk",
+      "name": {
+        "id": "complex_npk",
+        "en": "Complex & NPK Fertilizers",
+        "kn": "ಸಂಯುಕ್ತ ಮತ್ತು NPK ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 6,
+      "fertilizerIds": [
+        "npk_19_19_19",
+        "npk_10_26_26",
+        "npk_12_32_16",
+        "npk_20_20_0_13",
+        "npk_15_15_15",
+        "npk_0_52_34"
+      ]
+    },
+    {
+      "category": "secondary_micronutrient",
+      "name": {
+        "id": "secondary_micronutrient",
+        "en": "Secondary & Micronutrient Fertilizers",
+        "kn": "ದ್ವಿತೀಯ ಮತ್ತು ಲಘು ಪೋಷಕಾಂಶಗಳು"
+      },
+      "recordsCount": 6,
+      "fertilizerIds": [
+        "calcium_nitrate",
+        "magnesium_sulphate",
+        "zinc_sulphate",
+        "ferrous_sulphate",
+        "boron_fertilizer",
+        "copper_manganese_micronutrients"
+      ]
+    },
+    {
+      "category": "organic",
+      "name": {
+        "id": "organic",
+        "en": "Organic Fertilizers & Manures",
+        "kn": "ಸಾವಯವ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 3,
+      "fertilizerIds": [
+        "fym_compost",
+        "vermicompost",
+        "neem_cake_bone_meal"
+      ]
+    },
+    {
+      "category": "biofertilizer",
+      "name": {
+        "id": "biofertilizer",
+        "en": "Biofertilizers",
+        "kn": "ಜೈವಿಕ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 3,
+      "fertilizerIds": [
+        "rhizobium_biofertilizer",
+        "azotobacter_azospirillum",
+        "psb_ksb_mycorrhiza"
+      ]
+    },
+    {
+      "category": "specialty",
+      "name": {
+        "id": "specialty",
+        "en": "Specialty, Nano & Water-Soluble Fertilizers",
+        "kn": "ವಿಶೇಷ, ನ್ಯಾನೋ ಮತ್ತು ನೀರಿನಲ್ಲಿ ಕರಗುವ ಗೊಬ್ಬರಗಳು"
+      },
+      "recordsCount": 2,
+      "fertilizerIds": [
+        "nano_urea_liquid",
+        "nano_dap_liquid"
+      ]
+    }
+  ]
+}

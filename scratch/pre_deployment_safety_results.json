@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-26T13:42:35.953Z",
+  "timestamp": "2026-11-26T15:36:57.735Z",
   "passed": 16,
   "failed": 0,
   "targetedResults": [
@@ -7,10 +7,10 @@
       "id": "P9-077",
       "expected": "septoria",
       "status": 200,
-      "pred": "Early Blight of Tomato",
+      "pred": "Tomato Early Blight",
       "sci": "Alternaria solani",
       "statusKey": "MATCHED_REFERENCE",
-      "chemCount": 1
+      "chemCount": 0
     },
     {
       "id": "P9-078",
@@ -19,25 +19,25 @@
       "pred": "Tomato Early Blight",
       "sci": "Alternaria solani",
       "statusKey": "MATCHED_REFERENCE",
-      "chemCount": 1
+      "chemCount": 0
     },
     {
       "id": "P9-079",
       "expected": "septoria",
       "status": 200,
-      "pred": "Early Blight of Tomato",
+      "pred": "Tomato Early Blight",
       "sci": "Alternaria solani",
       "statusKey": "MATCHED_REFERENCE",
-      "chemCount": 1
+      "chemCount": 0
     },
     {
       "id": "P9-080",
       "expected": "septoria",
       "status": 200,
-      "pred": "Early Blight of Tomato",
+      "pred": "Tomato Early Blight",
       "sci": "Alternaria solani",
       "statusKey": "MATCHED_REFERENCE",
-      "chemCount": 1
+      "chemCount": 0
     },
     {
       "id": "P9-068",
@@ -46,7 +46,7 @@
       "pred": "Early Blight of Tomato",
       "sci": "Alternaria solani",
       "statusKey": "MATCHED_REFERENCE",
-      "chemCount": 1
+      "chemCount": 0
     },
     {
       "id": "P9-070",

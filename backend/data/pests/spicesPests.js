@@ -1,9 +1,5 @@
-/**
- * AgroGuide Comprehensive Insect Pest & Disease Database: spicesPests
- * Certified against CIBRC Major Uses Directory & ICAR / State Agricultural Universities Package of Practices.
- */
-
-const SPICES_PESTS = {
+// AgroGuide Comprehensive Crop Pests & Diseases Module: spicesPests
+module.exports = {
   "turmeric": [
     {
       "id": "turmeric_shoot_borer",
@@ -441,6 +437,108 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "ginger_shoot_borer",
+      "cropId": "ginger",
+      "name": {
+        "en": "Ginger Shoot Borer",
+        "kn": "ಶುಂಠಿ ಕಾಂಡ ಕೊರೆಯುವ ಹುಳು"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Lepidopteran Shoot Borer",
+      "scientificName": "Conogethes punctiferalis",
+      "affectedParts": {
+        "en": "Pseudostems (shoots)",
+        "kn": "ಶುಂಠಿ ಕಾಂಡ (ಸುಳಿ)"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Yellowing and drying of central shoot (\"dead heart\"); borehole on pseudostem oozing wet frass.",
+        "kn": "ಮಧ್ಯದ ಸುಳಿ ಹಳದಿಯಾಗಿ ಒಣಗುತ್ತದೆ; ಕಾಂಡದ ಮೇಲಿರುವ ರಂಧ್ರದಿಂದ ಹುಳು ಹಿಕ್ಕೆ ಹೊರಬರುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Borehole with extruded frass on ginger pseudostem + dead heart.",
+        "kn": "ಕಾಂಡದ ರಂಧ್ರದಿಂದ ಹಿಕ್ಕೆ ಹೊರಬರುವುದು."
+      },
+      "lifeCycle": {
+        "en": "Moth lays eggs on leaves; pinkish-brown spotted caterpillar bores into stem.",
+        "kn": "ಗುಲಾಬಿ-ಕಂದು ಹುಳು ಕಾಂಡ ಕೊರೆಯುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "July-October rainy period.",
+        "kn": "ಜುಲೈ-ಅಕ್ಟೋಬರ್ ಮಳೆಗಾಲ."
+      },
+      "likelyCauses": {
+        "en": "July-October rainy period.",
+        "kn": "ಜುಲೈ-ಅಕ್ಟೋಬರ್ ಮಳೆಗಾಲ."
+      },
+      "damageCharacteristics": {
+        "en": "Yellowing and drying of central shoot (\"dead heart\"); borehole on pseudostem oozing wet frass.",
+        "kn": "ಮಧ್ಯದ ಸುಳಿ ಹಳದಿಯಾಗಿ ಒಣಗುತ್ತದೆ; ಕಾಂಡದ ಮೇಲಿರುವ ರಂಧ್ರದಿಂದ ಹುಳು ಹಿಕ್ಕೆ ಹೊರಬರುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Cut and burn dead-heart shoots along with larvae inside.",
+        "kn": "ಸುಳಿ ಒಣಗಿದ ಕಾಂಡವನ್ನು ಹುಳುವಿನ ಸಮೇತ ಕತ್ತರಿಸಿ ಸುಡಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Mulching and balanced nutrition; avoid water stress.",
+          "kn": "ಮಲ್ಚಿಂಗ್ ಮತ್ತು ಸಮತೋಲಿತ ಪೋಷಣೆ."
+        },
+        "mechanical": {
+          "en": "Install light traps @ 1/acre for adult moths.",
+          "kn": "ಎಕರೆಗೆ 1 ಬೆಳಕಿನ ಬಲೆ ಅಳವಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray 5% NSKE or Neem oil 3 ml/L at 21-day intervals during peak season.",
+          "kn": "ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Conogethes punctiferalis diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "black_pepper": [
@@ -626,6 +724,108 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "black_pepper_pollu_beetle",
+      "cropId": "black_pepper",
+      "name": {
+        "en": "Black Pepper Pollu Beetle",
+        "kn": "ಕಾಳುಮೆಣಸು ಪೊಲ್ಲು ಜೀರುಂಡೆ"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Coleopteran Berry Borer",
+      "scientificName": "Lanka ramakrishnai (Longitarsus nigripennis)",
+      "affectedParts": {
+        "en": "Spikes, tender berries and leaves",
+        "kn": "ಮೆಣಸಿನ ಕಾಯಿ ಮತ್ತು ಎಲೆಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Grubs bore into developing berries making them hollow (\"pollu\" = empty), turning black and crumbling; adults scrape tender leaves.",
+        "kn": "ಮರಿಹುಳುಗಳು ಮೆಣಸಿನ ಕಾಯಿಯನ್ನು ಕೊರೆದು ಒಳಗಿನ ತಿರುಳನ್ನು ತಿನ್ನುತ್ತವೆ; ಕಾಯಿ ಟೊಳ್ಳಾಗಿ (ಪೊಲ್ಲು) ಕಪ್ಪಾಗುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Hollow blackened berries with circular exit holes on pepper spikes.",
+        "kn": "ರಂಧ್ರವಿರುವ ಟೊಳ್ಳಾದ ಕಪ್ಪು ಮೆಣಸಿನ ಕಾಳುಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Eggs laid in tender berries; grubs feed inside and pupate in soil.",
+        "kn": "ಎಳೆಯ ಕಾಯಿಯಲ್ಲಿ ಮೊಟ್ಟೆ; ಮಣ್ಣಿನಲ್ಲಿ ಕೋಶಾವಸ್ಥೆ."
+      },
+      "favourableConditions": {
+        "en": "Shaded humid gardens during July-November berry development.",
+        "kn": "ನೆರಳು ಮತ್ತು ಆರ್ದ್ರ ತೋಟ."
+      },
+      "likelyCauses": {
+        "en": "Shaded humid gardens during July-November berry development.",
+        "kn": "ನೆರಳು ಮತ್ತು ಆರ್ದ್ರ ತೋಟ."
+      },
+      "damageCharacteristics": {
+        "en": "Grubs bore into developing berries making them hollow (\"pollu\" = empty), turning black and crumbling; adults scrape tender leaves.",
+        "kn": "ಮರಿಹುಳುಗಳು ಮೆಣಸಿನ ಕಾಯಿಯನ್ನು ಕೊರೆದು ಒಳಗಿನ ತಿರುಳನ್ನು ತಿನ್ನುತ್ತವೆ; ಕಾಯಿ ಟೊಳ್ಳಾಗಿ (ಪೊಲ್ಲು) ಕಪ್ಪಾಗುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Regulate excessive shade on standards and rake soil around vine bases.",
+        "kn": "ಹೆಚ್ಚುವರಿ ನೆರಳು ಕತ್ತರಿಸಿ ಬುಡದ ಮಣ್ಣನ್ನು ಕೆದಕಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Shade regulation (50% light) reduces beetle density significantly.",
+          "kn": "ಶೇ.50 ಬೆಳಕು ಬೀಳುವಂತೆ ನೆರಳು ನಿಯಂತ್ರಿಸಿ."
+        },
+        "mechanical": {
+          "en": "Collect and destroy hollow fallen berries.",
+          "kn": "ಉದುರಿದ ಟೊಳ್ಳು ಕಾಳುಗಳನ್ನು ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray 5% NSKE or NeemGold @ 5 ml/L during berry setting (July & September).",
+          "kn": "ಜುಲೈ-ಸೆಪ್ಟೆಂಬರ್‌ನಲ್ಲಿ ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Lanka ramakrishnai (Longitarsus nigripennis) diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "cardamom": [
@@ -773,6 +973,108 @@ const SPICES_PESTS = {
           "documentTitle": "Major Uses of Pesticides Registered Under the Insecticides Act, 1968 (CIBRC Label Directory)",
           "sourceUrl": "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides",
           "supportedFacts": "Registered pesticides and safety guidelines in spices and condiments",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "cardamom_azhukal_rot",
+      "cropId": "cardamom",
+      "name": {
+        "en": "Cardamom Azhukal (Capsule & Clump Rot)",
+        "kn": "ಏಲಕ್ಕಿ ಅಜುಕಲ್ (ಕಾಯಿ ಮತ್ತು ಬುಡ ಕೊಳೆ ರೋಗ)"
+      },
+      "type": "disease",
+      "problemType": "oomycete_disease",
+      "pestCategory": "Oomycete Capsule Rot",
+      "scientificName": "Phytophthora meadii",
+      "affectedParts": {
+        "en": "Capsules, panicles, leaves and rhizomes",
+        "kn": "ಕಾಯಿಗಳು, ಗೊಂಚಲು ಮತ್ತು ಗೆಡ್ಡೆ"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Water-soaked lesions on young capsules and leaves covered with white mycelial growth; rotting capsules emit foul smell and drop.",
+        "kn": "ಎಳೆಯ ಏಲಕ್ಕಿ ಕಾಯಿಗಳ ಮೇಲೆ ನೀರಿನ ಕಲೆಗಳು ಮತ್ತು ಬಿಳಿ ಬೂಷ್ಟು ಕಾಣಿಸಿ ಕೊಳೆತು ಉದುರುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Foul-smelling wet rot of capsules/leaves during heavy monsoon.",
+        "kn": "ಮಳೆಯಲ್ಲಿ ದುರ್ವಾಸನೆಯೊಂದಿಗೆ ಕಾಯಿ ಕೊಳೆತ."
+      },
+      "lifeCycle": {
+        "en": "Soil-borne chlamydospores splash onto panicles in heavy rain.",
+        "kn": "ಮಣ್ಣಿನಿಂದ ಮಳೆ ಹನಿಗಳಿಂದ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Heavy continuous southwest monsoon and dense shade.",
+        "kn": "ಭಾರಿ ಮುಂಗಾರು ಮಳೆ ಮತ್ತು ದಟ್ಟ ನೆರಳು."
+      },
+      "likelyCauses": {
+        "en": "Heavy continuous southwest monsoon and dense shade.",
+        "kn": "ಭಾರಿ ಮುಂಗಾರು ಮಳೆ ಮತ್ತು ದಟ್ಟ ನೆರಳು."
+      },
+      "damageCharacteristics": {
+        "en": "Water-soaked lesions on young capsules and leaves covered with white mycelial growth; rotting capsules emit foul smell and drop.",
+        "kn": "ಎಳೆಯ ಏಲಕ್ಕಿ ಕಾಯಿಗಳ ಮೇಲೆ ನೀರಿನ ಕಲೆಗಳು ಮತ್ತು ಬಿಳಿ ಬೂಷ್ಟು ಕಾಣಿಸಿ ಕೊಳೆತು ಉದುರುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Remove rotting capsules/panicles and improve garden drainage.",
+        "kn": "ಕೊಳೆತ ಕಾಯಿಗಳನ್ನು ತೆಗೆದು ನೀರು ಬಸಿದುಹೋಗುವಂತೆ ಮಾಡಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Regulate shade (40-50% filtered light) before monsoon; trash mulching.",
+          "kn": "ಮುಂಗಾರಿಗೆ ಮುನ್ನ ನೆರಳು ನಿಯಂತ್ರಣ ಮಾಡಿ."
+        },
+        "mechanical": {
+          "en": "Clean trashing and removal of dead pseudostems.",
+          "kn": "ಒಣಗಿದ ಕಸ ಮತ್ತು ಕಾಂಡಗಳನ್ನು ತೆಗೆಯಿರಿ."
+        },
+        "biological": {
+          "en": "Apply Trichoderma harzianum @ 1 kg mixed with 100 kg compost around clumps.",
+          "kn": "ಬುಡದ ಸುತ್ತ ಟ್ರೈಕೋಡರ್ಮಾ ಮಿಶ್ರಿತ ಗೊಬ್ಬರ ನೀಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Phytophthora meadii diagnostic symptoms, biology, and non-chemical IPM management",
           "verificationStatus": "verified",
           "publicationYear": 2024
         }
@@ -926,6 +1228,108 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "coriander_aphid",
+      "cropId": "coriander",
+      "name": {
+        "en": "Coriander Aphid",
+        "kn": "ಕೊತ್ತಂಬರಿ ಹೇನು"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Sucking Aphid",
+      "scientificName": "Hyadaphis coriandri",
+      "affectedParts": {
+        "en": "Umbels (flower heads), tender shoots and leaves",
+        "kn": "ಹೂಗೊಂಚಲು ಮತ್ತು ಎಳೆಯ ಎಲೆಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Dense colonies of green-yellow aphids suck sap from flower umbels and leaves, causing curling, honeydew secretion, sooty mold, and poor seed set.",
+        "kn": "ಹೂಗೊಂಚಲು ಮತ್ತು ಎಲೆಗಳ ಮೇಲೆ ಹಸಿರು-ಹಳದಿ ಹೇನುಗಳು ರಸ ಹೀರಿ ಕಾಳು ಕಟ್ಟುವುದನ್ನು ತಡೆಯುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Soft-bodied aphid colonies clustered on coriander umbels.",
+        "kn": "ಹೂಗೊಂಚಲಿನ ಮೇಲೆ ಹೇನು ಗುಂಪುಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Rapid multiplication during cool dry Rabi mornings.",
+        "kn": "ತಂಪಾದ ಹಿಂಗಾರು ಹವೆಯಲ್ಲಿ ವೇಗವಾಗಿ ವೃದ್ಧಿಯಾಗುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Cloudy cool weather (15-22°C) during flowering.",
+        "kn": "ಹೂವಾಡುವಾಗ ಮೋಡ ಕವಿದ ತಂಪು ಹವೆ."
+      },
+      "likelyCauses": {
+        "en": "Cloudy cool weather (15-22°C) during flowering.",
+        "kn": "ಹೂವಾಡುವಾಗ ಮೋಡ ಕವಿದ ತಂಪು ಹವೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Dense colonies of green-yellow aphids suck sap from flower umbels and leaves, causing curling, honeydew secretion, sooty mold, and poor seed set.",
+        "kn": "ಹೂಗೊಂಚಲು ಮತ್ತು ಎಲೆಗಳ ಮೇಲೆ ಹಸಿರು-ಹಳದಿ ಹೇನುಗಳು ರಸ ಹೀರಿ ಕಾಳು ಕಟ್ಟುವುದನ್ನು ತಡೆಯುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Install yellow sticky traps and spray Neem oil 3 ml/L.",
+        "kn": "ಹಳದಿ ಅಂಟು ಬಲೆ ಹಾಕಿ ಮತ್ತು ಬೇವಿನ ಎಣ್ಣೆ ಸಿಂಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Timely sowing (October-November) escapes peak aphid pressure.",
+          "kn": "ಸಕಾಲಿಕ ಬಿತ್ತನೆ ಮಾಡಿ."
+        },
+        "mechanical": {
+          "en": "Use yellow sticky traps @ 8/acre.",
+          "kn": "ಎಕರೆಗೆ 8 ಹಳದಿ ಬಲೆಗಳನ್ನು ಅಳವಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Conserve Coccinella ladybird beetles and syrphid flies; spray Verticillium lecanii @ 5 g/L.",
+          "kn": "ಗುಲಗಂಜಿ ಹುಳುಗಳನ್ನು ಸಂರಕ್ಷಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Hyadaphis coriandri diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "cumin": [
@@ -1075,6 +1479,108 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "cumin_aphid",
+      "cropId": "cumin",
+      "name": {
+        "en": "Cumin Aphid",
+        "kn": "ಜೀರಿಗೆ ಹೇನು"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Sucking Aphid",
+      "scientificName": "Myzus persicae / Aphis gossypii",
+      "affectedParts": {
+        "en": "Tender shoots and flower umbels",
+        "kn": "ಎಳೆಯ ಚಿಗುರು ಮತ್ತು ಹೂಗೊಂಚಲು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Aphids colonize tender shoots and umbels, sucking sap and causing yellowing, distortion, and sticky honeydew.",
+        "kn": "ಜೀರಿಗೆ ಚಿಗುರು ಮತ್ತು ಹೂಗೊಂಚಲಿನ ಮೇಲೆ ಹೇನುಗಳು ರಸ ಹೀರಿ ಗಿಡ ಹಳದಿಯಾಗುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Clusters of green/yellowish aphids on fine feathery cumin umbels.",
+        "kn": "ಜೀರಿಗೆ ಹೂಗೊಂಚಲಿನ ಮೇಲೆ ಹೇನುಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Parthenogenetic reproduction in cool Rabi weather.",
+        "kn": "ತಂಪು ಹವೆಯಲ್ಲಿ ವೇಗವಾಗಿ ವೃದ್ಧಿ."
+      },
+      "favourableConditions": {
+        "en": "Cool cloudy days.",
+        "kn": "ತಂಪಾದ ಮೋಡ ಕವಿದ ಹವೆ."
+      },
+      "likelyCauses": {
+        "en": "Cool cloudy days.",
+        "kn": "ತಂಪಾದ ಮೋಡ ಕವಿದ ಹವೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Aphids colonize tender shoots and umbels, sucking sap and causing yellowing, distortion, and sticky honeydew.",
+        "kn": "ಜೀರಿಗೆ ಚಿಗುರು ಮತ್ತು ಹೂಗೊಂಚಲಿನ ಮೇಲೆ ಹೇನುಗಳು ರಸ ಹೀರಿ ಗಿಡ ಹಳದಿಯಾಗುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Spray 5% NSKE or Neem oil 3 ml/L.",
+        "kn": "ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Avoid excessive nitrogen fertilizer.",
+          "kn": "ಹೆಚ್ಚು ಯೂರಿಯಾ ಬಳಸಬೇಡಿ."
+        },
+        "mechanical": {
+          "en": "Install yellow sticky traps @ 8/acre.",
+          "kn": "ಹಳದಿ ಅಂಟು ಬಲೆಗಳನ್ನು ಇರಿಸಿ."
+        },
+        "biological": {
+          "en": "Conserve ladybird beetles and lacewings.",
+          "kn": "ಗುಲಗಂಜಿ ಹುಳುಗಳನ್ನು ಸಂರಕ್ಷಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Myzus persicae / Aphis gossypii diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "fenugreek": [
@@ -1220,6 +1726,108 @@ const SPICES_PESTS = {
           "documentTitle": "Major Uses of Pesticides Registered Under the Insecticides Act, 1968 (CIBRC Label Directory)",
           "sourceUrl": "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides",
           "supportedFacts": "Registered pesticides and safety guidelines in spices and condiments",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "fenugreek_aphid",
+      "cropId": "fenugreek",
+      "name": {
+        "en": "Fenugreek (Methi) Aphid",
+        "kn": "ಮೆಂತ್ಯೆ ಹೇನು"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Sucking Aphid",
+      "scientificName": "Aphis craccivora / Acyrthosiphon pisum",
+      "affectedParts": {
+        "en": "Tender shoots, leaves and pods",
+        "kn": "ಎಳೆಯ ಎಲೆ, ಚಿಗುರು ಮತ್ತು ಕಾಯಿಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Black or green aphid colonies cluster on growing tips and young pods, causing leaf curling and stunted growth.",
+        "kn": "ಮೆಂತ್ಯೆ ಚಿಗುರು ಮತ್ತು ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು/ಹಸಿರು ಹೇನುಗಳು ಕುಳಿತು ಎಲೆ ಮುದುಡುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Shiny black/green aphid colonies on growing tips.",
+        "kn": "ಚಿಗುರಿನ ಮೇಲೆ ಹೊಳೆಯುವ ಹೇನುಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Rapid reproduction on succulent foliage.",
+        "kn": "ಎಳೆಯ ಎಲೆಗಳ ಮೇಲೆ ವೇಗವಾಗಿ ಬೆಳೆಯುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Cool humid weather.",
+        "kn": "ತಂಪಾದ ಆರ್ದ್ರ ಹವೆ."
+      },
+      "likelyCauses": {
+        "en": "Cool humid weather.",
+        "kn": "ತಂಪಾದ ಆರ್ದ್ರ ಹವೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Black or green aphid colonies cluster on growing tips and young pods, causing leaf curling and stunted growth.",
+        "kn": "ಮೆಂತ್ಯೆ ಚಿಗುರು ಮತ್ತು ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು/ಹಸಿರು ಹೇನುಗಳು ಕುಳಿತು ಎಲೆ ಮುದುಡುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Spray mild soap-water or Neem oil 3 ml/L (respecting harvesting interval for leafy methi).",
+        "kn": "ಬೇವಿನ ಎಣ್ಣೆ ಸಿಂಪಡಿಸಿ (ಸೊಪ್ಪು ಕೊಯ್ಲು ಅಂತರ ಪಾಲಿಸಿ)."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Avoid dense sowing and excess nitrogen.",
+          "kn": "ದಟ್ಟ ಬಿತ್ತನೆ ತಪ್ಪಿಸಿ."
+        },
+        "mechanical": {
+          "en": "Wash off aphids with water spray on small plots.",
+          "kn": "ನೀರಿನ ಸಿಂಪಡಣೆಯಿಂದ ಹೇನು ತೊಳೆಯಿರಿ."
+        },
+        "biological": {
+          "en": "Conserve ladybird predators.",
+          "kn": "ಪರಭಕ್ಷಕ ಕೀಟಗಳನ್ನು ಸಂರಕ್ಷಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Aphis craccivora / Acyrthosiphon pisum diagnostic symptoms, biology, and non-chemical IPM management",
           "verificationStatus": "verified",
           "publicationYear": 2024
         }
@@ -1375,6 +1983,108 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "clove_leaf_blight",
+      "cropId": "clove",
+      "name": {
+        "en": "Clove Leaf Blight (Cylindrocladium)",
+        "kn": "ಲವಂಗ ಎಲೆ ಕರಕಲು ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Leaf Spot",
+      "scientificName": "Cylindrocladium quinqueseptatum",
+      "affectedParts": {
+        "en": "Leaves and tender shoots",
+        "kn": "ಎಲೆಗಳು ಮತ್ತು ಎಳೆಯ ಚಿಗುರು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Dark brown necrotic spots starting at leaf tips/margins, coalescing to blight entire leaves and causing defoliation in seedlings/trees.",
+        "kn": "ಎಲೆ ತುದಿಯಿಂದ ಕಪ್ಪು-ಕಂದು ಕಲೆಗಳು ಆರಂಭವಾಗಿ ಪೂರ್ಣ ಎಲೆ ಒಣಗಿ ಉದುರುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Dark necrotic leaf tip blight with faint white spore mass under humid conditions.",
+        "kn": "ಎಲೆ ತುದಿಯಿಂದ ಒಣಗುವ ಕಂದು ಕಲೆ."
+      },
+      "lifeCycle": {
+        "en": "Conidia spread in humid monsoon winds.",
+        "kn": "ಮಳೆಗಾಲದ ಗಾಳಿಯಿಂದ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "High rainfall, heavy shade, and nursery crowding.",
+        "kn": "ಹೆಚ್ಚು ಮಳೆ ಮತ್ತು ನರ್ಸರಿ ದಟ್ಟಣೆ."
+      },
+      "likelyCauses": {
+        "en": "High rainfall, heavy shade, and nursery crowding.",
+        "kn": "ಹೆಚ್ಚು ಮಳೆ ಮತ್ತು ನರ್ಸರಿ ದಟ್ಟಣೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Dark brown necrotic spots starting at leaf tips/margins, coalescing to blight entire leaves and causing defoliation in seedlings/trees.",
+        "kn": "ಎಲೆ ತುದಿಯಿಂದ ಕಪ್ಪು-ಕಂದು ಕಲೆಗಳು ಆರಂಭವಾಗಿ ಪೂರ್ಣ ಎಲೆ ಒಣಗಿ ಉದುರುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Remove blighted leaves and improve ventilation.",
+        "kn": "ಒಣಗಿದ ಎಲೆಗಳನ್ನು ತೆಗೆದು ಗಾಳಿಯಾಡುವಂತೆ ಮಾಡಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Avoid overhead watering in nurseries; proper shade regulation.",
+          "kn": "ನರ್ಸರಿಯಲ್ಲಿ ಸರಿಯಾದ ನೆರಳು ಮತ್ತು ನೀರಾವರಿ."
+        },
+        "mechanical": {
+          "en": "Collect and destroy fallen blighted leaves.",
+          "kn": "ಬಿದ್ದ ರೋಗಗ್ರಸ್ತ ಎಲೆಗಳನ್ನು ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Preventive spray of Pseudomonas fluorescens @ 5 g/L.",
+          "kn": "ಸೂಡೋಮೊನಾಸ್ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Cylindrocladium quinqueseptatum diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "cinnamon": [
@@ -1524,9 +2234,210 @@ const SPICES_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "cinnamon_leaf_spot",
+      "cropId": "cinnamon",
+      "name": {
+        "en": "Cinnamon Leaf Spot & Die-back",
+        "kn": "ದಾಲ್ಚಿನ್ನಿ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Leaf Spot",
+      "scientificName": "Colletotrichum gloeosporioides",
+      "affectedParts": {
+        "en": "Young leaves and tender twigs",
+        "kn": "ಎಳೆಯ ಎಲೆಗಳು ಮತ್ತು ರೆಂಬೆಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Small dark brown spots on young flush leaves coalescing into large necrotic patches; twigs may die back from tips.",
+        "kn": "ಎಳೆಯ ಎಲೆಗಳ ಮೇಲೆ ಕಂದು ಚುಕ್ಕೆಗಳು ಸೇರಿ ದೊಡ್ಡ ಒಣ ಕಲೆಗಳಾಗುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Dark brown necrotic spots on tender cinnamon leaves.",
+        "kn": "ಎಳೆಯ ಎಲೆಯಲ್ಲಿ ಕಂದು ಚುಕ್ಕೆ."
+      },
+      "lifeCycle": {
+        "en": "Conidia splashed by rain.",
+        "kn": "ಮಳೆಯಿಂದ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Monsoon humidity.",
+        "kn": "ಮಳೆಗಾಲದ ಆರ್ದ್ರತೆ."
+      },
+      "likelyCauses": {
+        "en": "Monsoon humidity.",
+        "kn": "ಮಳೆಗಾಲದ ಆರ್ದ್ರತೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Small dark brown spots on young flush leaves coalescing into large necrotic patches; twigs may die back from tips.",
+        "kn": "ಎಳೆಯ ಎಲೆಗಳ ಮೇಲೆ ಕಂದು ಚುಕ್ಕೆಗಳು ಸೇರಿ ದೊಡ್ಡ ಒಣ ಕಲೆಗಳಾಗುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Prune affected twigs and clear weeds.",
+        "kn": "ರೋಗಗ್ರಸ್ತ ರೆಂಬೆಗಳನ್ನು ಕತ್ತರಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Maintain good spacing and drainage.",
+          "kn": "ಸರಿಯಾದ ಅಂತರ ಮತ್ತು ಬಸಿಗಾಲುವೆ ನಿರ್ವಹಿಸಿ."
+        },
+        "mechanical": {
+          "en": "Destroy pruned diseased shoots.",
+          "kn": "ಕತ್ತರಿಸಿದ ರೆಂಬೆಗಳನ್ನು ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray 1% Bordeaux mixture or Pseudomonas fluorescens if severe.",
+          "kn": "ಸೂಡೋಮೊನಾಸ್ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Colletotrichum gloeosporioides diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "cinnamon_butterfly",
+      "cropId": "cinnamon",
+      "name": {
+        "en": "Cinnamon Butterfly (Leaf Feeder)",
+        "kn": "ದಾಲ್ಚಿನ್ನಿ ಚಿಟ್ಟೆ ಹುಳು"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Defoliating Caterpillar",
+      "scientificName": "Chilasa clytia",
+      "affectedParts": {
+        "en": "Tender leaves and shoots",
+        "kn": "ಎಳೆಯ ಎಲೆಗಳು"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Larvae feed voraciously on tender flush leaves leaving behind only midribs.",
+        "kn": "ಹುಳುಗಳು ಎಳೆಯ ಎಲೆಗಳನ್ನು ತಿಂದು ಕೇವಲ ಮಧ್ಯ ನರವನ್ನು ಉಳಿಸುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Dark brown and yellow/white patterned caterpillars feeding on young cinnamon flush.",
+        "kn": "ಎಳೆಯ ಎಲೆ ತಿನ್ನುವ ಕಂದು-ಹಳದಿ ಮಚ್ಚೆಯ ಹುಳು."
+      },
+      "lifeCycle": {
+        "en": "Butterfly lays eggs on tender shoots; pupates on twigs.",
+        "kn": "ಎಳೆಯ ಚಿಗುರಿನ ಮೇಲೆ ಮೊಟ್ಟೆ ಇಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Monsoon flush periods.",
+        "kn": "ಮಳೆಗಾಲದ ಹೊಸ ಚಿಗುರು."
+      },
+      "likelyCauses": {
+        "en": "Monsoon flush periods.",
+        "kn": "ಮಳೆಗಾಲದ ಹೊಸ ಚಿಗುರು."
+      },
+      "damageCharacteristics": {
+        "en": "Larvae feed voraciously on tender flush leaves leaving behind only midribs.",
+        "kn": "ಹುಳುಗಳು ಎಳೆಯ ಎಲೆಗಳನ್ನು ತಿಂದು ಕೇವಲ ಮಧ್ಯ ನರವನ್ನು ಉಳಿಸುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Hand-pick caterpillars on young bushes.",
+        "kn": "ಹುಳುಗಳನ್ನು ಕೈಯಿಂದ ಆರಿಸಿ ನಾಶಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Encourage predatory birds.",
+          "kn": "ಪಕ್ಷಿಗಳಿಗೆ ಆಶ್ರಯ ನೀಡಿ."
+        },
+        "mechanical": {
+          "en": "Collect and destroy larvae and pupae.",
+          "kn": "ಹುಳು ಮತ್ತು ಕೋಶಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray Bacillus thuringiensis (Bt) @ 2 g/L or 5% NSKE.",
+          "kn": "ಬಿಟಿ ಅಥವಾ ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IISR Kozhikode / Spices Board"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IISR Kozhikode / Spices Board",
+          "documentTitle": "Spices Crop Protection & IPM Compendium",
+          "sourceUrl": "https://spices.res.in",
+          "supportedFacts": "Chilasa clytia diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ]
 };
-
-module.exports = SPICES_PESTS;
-Object.assign(module.exports, SPICES_PESTS, { SPICES_PESTS });

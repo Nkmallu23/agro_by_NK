@@ -1,0 +1,80 @@
+[
+  {
+    "id": "npk_bag",
+    "query": "NPK Fertilizer",
+    "expected": "FERTILIZER_PRODUCT",
+    "file": "C:\\Users\\Chetankumar\\OneDrive\\Apps\\Mr NK\\agroguide\\scratch\\fertilizer_images\\npk_bag.jpg",
+    "status": "cached",
+    "bytes": 728452
+  },
+  {
+    "id": "dap_18_46_0",
+    "query": "Diammonium phosphate fertilizer",
+    "expected": "FERTILIZER_PRODUCT",
+    "file": "C:\\Users\\Chetankumar\\OneDrive\\Apps\\Mr NK\\agroguide\\scratch\\fertilizer_images\\dap_18_46_0.jpg",
+    "status": "downloaded",
+    "title": "File:Phosphate Mines, Jordan (ASTER).jpg",
+    "license": "Public domain",
+    "bytes": 595817
+  },
+  {
+    "id": "urea",
+    "query": "Urea fertilizer bag",
+    "expected": "FERTILIZER_PRODUCT",
+    "status": "not_found"
+  },
+  {
+    "id": "mop",
+    "query": "Muriate of potash fertilizer",
+    "expected": "FERTILIZER_PRODUCT",
+    "status": "not_found"
+  },
+  {
+    "id": "ssp",
+    "query": "Superphosphate fertilizer",
+    "expected": "FERTILIZER_PRODUCT",
+    "file": "C:\\Users\\Chetankumar\\OneDrive\\Apps\\Mr NK\\agroguide\\scratch\\fertilizer_images\\ssp.jpg",
+    "status": "downloaded",
+    "title": "File:Tripelsuperfosfaat (triple phosphate).jpg",
+    "license": "CC BY-SA 3.0",
+    "bytes": 297139
+  },
+  {
+    "id": "organic_vermicompost",
+    "query": "Vermicompost fertilizer",
+    "expected": "FERTILIZER_PRODUCT",
+    "file": "C:\\Users\\Chetankumar\\OneDrive\\Apps\\Mr NK\\agroguide\\scratch\\fertilizer_images\\organic_vermicompost.jpg",
+    "status": "downloaded",
+    "title": "File:Vermicast.jpg",
+    "license": "CC BY-SA 4.0",
+    "bytes": 79050
+  },
+  {
+    "id": "biofertilizer",
+    "query": "Biofertilizer packet",
+    "expected": "FERTILIZER_PRODUCT",
+    "status": "not_found"
+  },
+  {
+    "id": "liquid_fertilizer",
+    "query": "Liquid fertilizer bottle",
+    "expected": "FERTILIZER_PRODUCT",
+    "file": "C:\\Users\\Chetankumar\\OneDrive\\Apps\\Mr NK\\agroguide\\scratch\\fertilizer_images\\liquid_fertilizer.jpg",
+    "status": "downloaded",
+    "title": "File:GETOE is Liquid Organics Fertillizer.jpg",
+    "license": "CC BY 3.0",
+    "bytes": 33598
+  },
+  {
+    "id": "pesticide_bottle",
+    "query": "Roundup herbicide bottle",
+    "expected": "NON_FERTILIZER_PESTICIDE",
+    "status": "not_found"
+  },
+  {
+    "id": "unknown_chemical",
+    "query": "Chemical bottle warning label",
+    "expected": "UNCERTAIN",
+    "status": "not_found"
+  }
+]

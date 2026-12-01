@@ -71,19 +71,17 @@ export default function Sidebar({ isOpen, onClose }) {
               <Icon className={`w-5 h-5 flex-shrink-0 ${isHighlight ? 'text-lime-300' : ''}`} />
               <span>{t(labelKey)}</span>
             </div>
-            {isHighlight && (
-              <span className="bg-lime-400 text-green-900 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-full shadow-sm">
-                AI
-              </span>
-            )}
           </NavLink>
         ))}
       </nav>
 
       {/* Bottom branding */}
       <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-green-700/50">
-        <div className="text-center">
-          <p className="text-green-300 text-xs">🌾 AgroGuide v1.0</p>
+        <div className="text-center flex flex-col items-center">
+          <p className="text-green-200 text-xs flex items-center justify-center gap-1.5 font-semibold">
+            <img src="/images/agroguide-emblem.png" alt="AgroGuide" className="w-5 h-5 object-contain rounded-full bg-white p-0.5" />
+            <span>AgroGuide v1.0</span>
+          </p>
           <p className="text-green-400/60 text-[10px] mt-1">Community Project</p>
         </div>
       </div>

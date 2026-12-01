@@ -13,6 +13,7 @@ const PROBLEM_TYPES = [
   { id: 'mite', name: { en: 'Mites', kn: 'ನುಸಿ ಬಾಧೆ' }, emoji: '🕷️' },
   { id: 'nematode', name: { en: 'Nematodes', kn: 'ನೆಮಟೋಡ್ / ಜಂತುಹುಳು' }, emoji: '🪱' },
   { id: 'fungal_disease', name: { en: 'Fungal Diseases', kn: 'ಶಿಲೀಂಧ್ರ ರೋಗಗಳು' }, emoji: '🍄' },
+  { id: 'oomycete_disease', name: { en: 'Oomycete Diseases', kn: 'ಓಮೈಸೀಟ್ ರೋಗಗಳು' }, emoji: '🍄' },
   { id: 'bacterial_disease', name: { en: 'Bacterial Diseases', kn: 'ಬ್ಯಾಕ್ಟೀರಿಯಾ ರೋಗಗಳು' }, emoji: '🦠' },
   { id: 'phytoplasma_disease', name: { en: 'Phytoplasma Diseases', kn: 'ಫೈಟೋಪ್ಲಾಸ್ಮಾ ರೋಗಗಳು' }, emoji: '🧬' },
   { id: 'viral_disease', name: { en: 'Viral Diseases', kn: 'ವೈರಸ್ ರೋಗಗಳು' }, emoji: '🧬' },

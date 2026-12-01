@@ -1,0 +1,237 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/Navbar.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=cdc754a2"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=cdc754a2"; const React = __vite__cjsImport3_react.__esModule ? __vite__cjsImport3_react.default : __vite__cjsImport3_react;
+import { Link } from "/node_modules/.vite/deps/react-router-dom.js?v=cdc754a2";
+import { Bars3Icon, UserCircleIcon, ShieldCheckIcon, ViewfinderCircleIcon, SparklesIcon } from "/node_modules/.vite/deps/@heroicons_react_24_outline.js?v=cdc754a2";
+import LanguageSwitcher from "/src/components/LanguageSwitcher.jsx";
+import VoiceButton from "/src/components/VoiceButton.jsx";
+import { useLanguage } from "/src/context/LanguageContext.jsx";
+import { useAuth } from "/src/context/AuthContext.jsx?t=1795700355855";
+export default function Navbar({ onMenuToggle }) {
+  _s();
+  const { t } = useLanguage();
+  const { isAdmin } = useAuth();
+  return /* @__PURE__ */ jsxDEV("nav", { className: "fixed top-0 left-0 right-0 z-50 glass border-b border-green-100 shadow-sm", children: /* @__PURE__ */ jsxDEV("div", { className: "flex items-center justify-between h-16 px-2.5 sm:px-6", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-2 sm:gap-3 min-w-0", children: [
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          onClick: onMenuToggle,
+          className: "md:hidden p-1.5 sm:p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors",
+          "aria-label": "Toggle menu",
+          children: /* @__PURE__ */ jsxDEV(Bars3Icon, { className: "w-6 h-6" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+            lineNumber: 42,
+            columnNumber: 13
+          }, this)
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 37,
+          columnNumber: 11
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV(Link, { to: "/", className: "flex items-center gap-2 group shrink-0", children: [
+        /* @__PURE__ */ jsxDEV("span", { className: "text-2xl group-hover:animate-bounce-gentle", children: "🌾" }, void 0, false, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 46,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("span", { className: "text-xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent hidden sm:inline", children: "AgroGuide" }, void 0, false, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 47,
+          columnNumber: 13
+        }, this),
+        /* @__PURE__ */ jsxDEV("span", { className: "text-sm text-green-600 font-medium hidden lg:inline", children: "ಅಗ್ರೋಗೈಡ್" }, void 0, false, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 50,
+          columnNumber: 13
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+        lineNumber: 45,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+      lineNumber: 36,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-1.5 sm:gap-3 shrink-0", children: [
+      /* @__PURE__ */ jsxDEV(
+        Link,
+        {
+          to: "/assistant",
+          className: "flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200",
+          title: t("nav.aiAssistant"),
+          children: [
+            /* @__PURE__ */ jsxDEV(SparklesIcon, { className: "w-4 h-4 text-emerald-200 animate-pulse" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 63,
+              columnNumber: 13
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { className: "hidden sm:inline", children: t("nav.aiAssistant") }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 64,
+              columnNumber: 13
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { className: "sm:hidden", children: "AI" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 65,
+              columnNumber: 13
+            }, this)
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 58,
+          columnNumber: 11
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV(
+        Link,
+        {
+          to: "/scanner",
+          className: "flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-full text-xs sm:text-sm font-semibold shadow hover:shadow-md hover:scale-105 transition-all duration-200",
+          title: t("nav.smartScanner"),
+          children: [
+            /* @__PURE__ */ jsxDEV(ViewfinderCircleIcon, { className: "w-4 h-4 text-lime-200 animate-pulse" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 73,
+              columnNumber: 13
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { className: "hidden sm:inline", children: t("nav.smartScanner") }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 74,
+              columnNumber: 13
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { className: "sm:hidden", children: "Scan" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+              lineNumber: 75,
+              columnNumber: 13
+            }, this)
+          ]
+        },
+        void 0,
+        true,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 68,
+          columnNumber: 11
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV("div", { className: "hidden sm:block", children: /* @__PURE__ */ jsxDEV(VoiceButton, { text: t("home.welcome"), lang: "kn-IN" }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+        lineNumber: 79,
+        columnNumber: 13
+      }, this) }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+        lineNumber: 78,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV(LanguageSwitcher, {}, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+        lineNumber: 82,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV(
+        Link,
+        {
+          to: "/profile",
+          className: "hidden sm:inline-flex p-2 rounded-lg text-green-700 hover:bg-green-100 transition-colors",
+          title: t("nav.profile"),
+          children: /* @__PURE__ */ jsxDEV(UserCircleIcon, { className: "w-6 h-6" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+            lineNumber: 89,
+            columnNumber: 13
+          }, this)
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 84,
+          columnNumber: 11
+        },
+        this
+      ),
+      isAdmin && /* @__PURE__ */ jsxDEV(
+        Link,
+        {
+          to: "/admin",
+          className: "p-2 rounded-lg text-amber-600 hover:bg-amber-50 transition-colors",
+          title: t("nav.admin"),
+          children: /* @__PURE__ */ jsxDEV(ShieldCheckIcon, { className: "w-6 h-6" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+            lineNumber: 98,
+            columnNumber: 15
+          }, this)
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+          lineNumber: 93,
+          columnNumber: 11
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+      lineNumber: 57,
+      columnNumber: 9
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+    lineNumber: 34,
+    columnNumber: 7
+  }, this) }, void 0, false, {
+    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx",
+    lineNumber: 33,
+    columnNumber: 5
+  }, this);
+}
+_s(Navbar, "3QnymKeuoXoeP4IODICuol13cxE=", false, function() {
+  return [useLanguage, useAuth];
+});
+_c = Navbar;
+var _c;
+$RefreshReg$(_c, "Navbar");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/components/Navbar.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUE7QUFBQTtBQUFBO0FBQUEsYUFBaUI7QUFBQSxNQUVqQjtBQUFBLFFBQUM7QUFBQTtBQUFBLFVBQ0MsSUFBRztBQUFBLFVBQ0gsV0FBVTtBQUFBLFVBQ1YsT0FBT0EsRUFBRSxhQUFhO0FBQUEsVUFFdEIsaUNBQUMsa0JBQWUsV0FBVSxhQUExQjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFtQztBQUFBO0FBQUEsUUFMckM7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLE1BTUE7QUFBQSxNQUVDQyxXQUNDO0FBQUEsUUFBQztBQUFBO0FBQUEsVUFDQyxJQUFHO0FBQUEsVUFDSCxXQUFVO0FBQUEsVUFDVixPQUFPRCxFQUFFLFdBQVc7QUFBQSxVQUVwQixpQ0FBQyxtQkFBZ0IsV0FBVSxhQUEzQjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFvQztBQUFBO0FBQUEsUUFMdEM7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLE1BTUE7QUFBQSxTQTFDSjtBQUFBO0FBQUE7QUFBQTtBQUFBLFdBNENBO0FBQUEsT0FuRUY7QUFBQTtBQUFBO0FBQUE7QUFBQSxTQW9FQSxLQXJFRjtBQUFBO0FBQUE7QUFBQTtBQUFBLFNBc0VBO0FBRUo7QUFBQ0QsR0E3RXVCRixRQUFNO0FBQUEsVUFDZEYsYUFDTUMsT0FBTztBQUFBO0FBQUEsS0FGTEM7QUFBTSxJQUFBSztBQUFBLGFBQUFBLElBQUEiLCJuYW1lcyI6WyJSZWFjdCIsIkxpbmsiLCJCYXJzM0ljb24iLCJVc2VyQ2lyY2xlSWNvbiIsIlNoaWVsZENoZWNrSWNvbiIsIlZpZXdmaW5kZXJDaXJjbGVJY29uIiwiU3BhcmtsZXNJY29uIiwiTGFuZ3VhZ2VTd2l0Y2hlciIsIlZvaWNlQnV0dG9uIiwidXNlTGFuZ3VhZ2UiLCJ1c2VBdXRoIiwiTmF2YmFyIiwib25NZW51VG9nZ2xlIiwiX3MiLCJ0IiwiaXNBZG1pbiIsIl9jIl0sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIk5hdmJhci5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0JztcbmltcG9ydCB7IExpbmsgfSBmcm9tICdyZWFjdC1yb3V0ZXItZG9tJztcbmltcG9ydCB7IEJhcnMzSWNvbiwgVXNlckNpcmNsZUljb24sIFNoaWVsZENoZWNrSWNvbiwgVmlld2ZpbmRlckNpcmNsZUljb24sIFNwYXJrbGVzSWNvbiB9IGZyb20gJ0BoZXJvaWNvbnMvcmVhY3QvMjQvb3V0bGluZSc7XG5pbXBvcnQgTGFuZ3VhZ2VTd2l0Y2hlciBmcm9tICcuL0xhbmd1YWdlU3dpdGNoZXInO1xuaW1wb3J0IFZvaWNlQnV0dG9uIGZyb20gJy4vVm9pY2VCdXR0b24nO1xuaW1wb3J0IHsgdXNlTGFuZ3VhZ2UgfSBmcm9tICcuLi9jb250ZXh0L0xhbmd1YWdlQ29udGV4dCc7XG5pbXBvcnQgeyB1c2VBdXRoIH0gZnJvbSAnLi4vY29udGV4dC9BdXRoQ29udGV4dCc7XG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIE5hdmJhcih7IG9uTWVudVRvZ2dsZSB9KSB7XG4gIGNvbnN0IHsgdCB9ID0gdXNlTGFuZ3VhZ2UoKTtcbiAgY29uc3QgeyBpc0FkbWluIH0gPSB1c2VBdXRoKCk7XG5cbiAgcmV0dXJuIChcbiAgICA8bmF2IGNsYXNzTmFtZT1cImZpeGVkIHRvcC0wIGxlZnQtMCByaWdodC0wIHotNTAgZ2xhc3MgYm9yZGVyLWIgYm9yZGVyLWdyZWVuLTEwMCBzaGFkb3ctc21cIj5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGgtMTYgcHgtMi41IHNtOnB4LTZcIj5cbiAgICAgICAgey8qIExlZnQ6IGhhbWJ1cmdlciArIGxvZ28gKi99XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTIgc206Z2FwLTMgbWluLXctMFwiPlxuICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgIG9uQ2xpY2s9e29uTWVudVRvZ2dsZX1cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cIm1kOmhpZGRlbiBwLTEuNSBzbTpwLTIgcm91bmRlZC1sZyB0ZXh0LWdyZWVuLTcwMCBob3ZlcjpiZy1ncmVlbi0xMDAgdHJhbnNpdGlvbi1jb2xvcnNcIlxuICAgICAgICAgICAgYXJpYS1sYWJlbD1cIlRvZ2dsZSBtZW51XCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICA8QmFyczNJY29uIGNsYXNzTmFtZT1cInctNiBoLTZcIiAvPlxuICAgICAgICAgIDwvYnV0dG9uPlxuXG4gICAgICAgICAgPExpbmsgdG89XCIvXCIgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTIgZ3JvdXAgc2hyaW5rLTBcIj5cbiAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInRleHQtMnhsIGdyb3VwLWhvdmVyOmFuaW1hdGUtYm91bmNlLWdlbnRsZVwiPvCfjL48L3NwYW4+XG4gICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXhsIGZvbnQtYm9sZCBiZy1ncmFkaWVudC10by1yIGZyb20tZ3JlZW4tNzAwIHRvLWVtZXJhbGQtNjAwIGJnLWNsaXAtdGV4dCB0ZXh0LXRyYW5zcGFyZW50IGhpZGRlbiBzbTppbmxpbmVcIj5cbiAgICAgICAgICAgICAgQWdyb0d1aWRlXG4gICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXNtIHRleHQtZ3JlZW4tNjAwIGZvbnQtbWVkaXVtIGhpZGRlbiBsZzppbmxpbmVcIj5cbiAgICAgICAgICAgICAg4LKF4LKX4LON4LKw4LOL4LKX4LOI4LKh4LONXG4gICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgPC9MaW5rPlxuICAgICAgICA8L2Rpdj5cblxuICAgICAgICB7LyogUmlnaHQ6IGFjdGlvbnMgKi99XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEuNSBzbTpnYXAtMyBzaHJpbmstMFwiPlxuICAgICAgICAgIDxMaW5rXG4gICAgICAgICAgICB0bz1cIi9hc3Npc3RhbnRcIlxuICAgICAgICAgICAgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEgcHgtMi41IHNtOnB4LTMgcHktMS41IGJnLWdyYWRpZW50LXRvLXIgZnJvbS1lbWVyYWxkLTYwMCB0by10ZWFsLTYwMCB0ZXh0LXdoaXRlIHJvdW5kZWQtZnVsbCB0ZXh0LXhzIHNtOnRleHQtc20gZm9udC1zZW1pYm9sZCBzaGFkb3cgaG92ZXI6c2hhZG93LW1kIGhvdmVyOnNjYWxlLTEwNSB0cmFuc2l0aW9uLWFsbCBkdXJhdGlvbi0yMDBcIlxuICAgICAgICAgICAgdGl0bGU9e3QoJ25hdi5haUFzc2lzdGFudCcpfVxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxTcGFya2xlc0ljb24gY2xhc3NOYW1lPVwidy00IGgtNCB0ZXh0LWVtZXJhbGQtMjAwIGFuaW1hdGUtcHVsc2VcIiAvPlxuICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiaGlkZGVuIHNtOmlubGluZVwiPnt0KCduYXYuYWlBc3Npc3RhbnQnKX08L3NwYW4+XG4gICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJzbTpoaWRkZW5cIj5BSTwvc3Bhbj5cbiAgICAgICAgICA8L0xpbms+XG5cbiAgICAgICAgICA8TGlua1xuICAgICAgICAgICAgdG89XCIvc2Nhbm5lclwiXG4gICAgICAgICAgICBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMSBweC0yLjUgc206cHgtMyBweS0xLjUgYmctZ3JhZGllbnQtdG8tciBmcm9tLWdyZWVuLTYwMCB0by1lbWVyYWxkLTYwMCB0ZXh0LXdoaXRlIHJvdW5kZWQtZnVsbCB0ZXh0LXhzIHNtOnRleHQtc20gZm9udC1zZW1pYm9sZCBzaGFkb3cgaG92ZXI6c2hhZG93LW1kIGhvdmVyOnNjYWxlLTEwNSB0cmFuc2l0aW9uLWFsbCBkdXJhdGlvbi0yMDBcIlxuICAgICAgICAgICAgdGl0bGU9e3QoJ25hdi5zbWFydFNjYW5uZXInKX1cbiAgICAgICAgICA+XG4gICAgICAgICAgICA8Vmlld2ZpbmRlckNpcmNsZUljb24gY2xhc3NOYW1lPVwidy00IGgtNCB0ZXh0LWxpbWUtMjAwIGFuaW1hdGUtcHVsc2VcIiAvPlxuICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiaGlkZGVuIHNtOmlubGluZVwiPnt0KCduYXYuc21hcnRTY2FubmVyJyl9PC9zcGFuPlxuICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwic206aGlkZGVuXCI+U2Nhbjwvc3Bhbj5cbiAgICAgICAgICA8L0xpbms+XG5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImhpZGRlbiBzbTpibG9ja1wiPlxuICAgICAgICAgICAgPFZvaWNlQnV0dG9uIHRleHQ9e3QoJ2hvbWUud2VsY29tZScpfSBsYW5nPVwia24tSU5cIiAvPlxuICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgPExhbmd1YWdlU3dpdGNoZXIgLz5cblxuICAgICAgICAgIDxMaW5rXG4gICAgICAgICAgICB0bz1cIi9wcm9maWxlXCJcbiAgICAgICAgICAgIGNsYXNzTmFtZT1cImhpZGRlbiBzbTppbmxpbmUtZmxleCBwLTIgcm91bmRlZC1sZyB0ZXh0LWdyZWVuLTcwMCBob3ZlcjpiZy1ncmVlbi0xMDAgdHJhbnNpdGlvbi1jb2xvcnNcIlxuICAgICAgICAgICAgdGl0bGU9e3QoJ25hdi5wcm9maWxlJyl9XG4gICAgICAgICAgPlxuICAgICAgICAgICAgPFVzZXJDaXJjbGVJY29uIGNsYXNzTmFtZT1cInctNiBoLTZcIiAvPlxuICAgICAgICAgIDwvTGluaz5cblxuICAgICAgICAgIHtpc0FkbWluICYmIChcbiAgICAgICAgICAgIDxMaW5rXG4gICAgICAgICAgICAgIHRvPVwiL2FkbWluXCJcbiAgICAgICAgICAgICAgY2xhc3NOYW1lPVwicC0yIHJvdW5kZWQtbGcgdGV4dC1hbWJlci02MDAgaG92ZXI6YmctYW1iZXItNTAgdHJhbnNpdGlvbi1jb2xvcnNcIlxuICAgICAgICAgICAgICB0aXRsZT17dCgnbmF2LmFkbWluJyl9XG4gICAgICAgICAgICA+XG4gICAgICAgICAgICAgIDxTaGllbGRDaGVja0ljb24gY2xhc3NOYW1lPVwidy02IGgtNlwiIC8+XG4gICAgICAgICAgICA8L0xpbms+XG4gICAgICAgICAgKX1cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L2Rpdj5cbiAgICA8L25hdj5cbiAgKTtcbn1cbiJdLCJmaWxlIjoiQzovVXNlcnMvQ2hldGFua3VtYXIvT25lRHJpdmUvQXBwcy9NciBOSy9hZ3JvZ3VpZGUvZnJvbnRlbmQvc3JjL2NvbXBvbmVudHMvTmF2YmFyLmpzeCJ9

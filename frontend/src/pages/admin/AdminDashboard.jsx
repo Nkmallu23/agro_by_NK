@@ -60,9 +60,11 @@ const AdminDashboard = () => {
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="text-center mb-8">
-              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">🔐</span>
-              </div>
+              <img
+                src="/images/agroguide-logo.png"
+                alt="AgroGuide"
+                className="h-16 w-auto mx-auto mb-4 object-contain"
+              />
               <h1 className="text-2xl font-bold text-gray-800">
                 {language === 'kn' ? 'ನಿರ್ವಾಹಕ ಲಾಗಿನ್' : 'Admin Login'}
               </h1>
@@ -137,8 +139,13 @@ const AdminDashboard = () => {
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-green-800 text-white transform transition-transform lg:relative lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="p-6 border-b border-green-700">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <span>🌱</span> AgroGuide
+          <h2 className="text-xl font-bold flex items-center gap-2.5">
+            <img
+              src="/images/agroguide-emblem.png"
+              alt="AgroGuide"
+              className="w-7 h-7 object-contain rounded-full bg-white p-0.5 shrink-0"
+            />
+            <span>AgroGuide</span>
           </h2>
           <p className="text-green-200 text-sm mt-1">{language === 'kn' ? 'ನಿರ್ವಾಹಕ ಫಲಕ' : 'Admin Panel'}</p>
         </div>

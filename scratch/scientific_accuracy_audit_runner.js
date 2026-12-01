@@ -30,7 +30,7 @@ assert(allCropKeys.length === 75, `ALL_CROP_PESTS contains entries for all 75 cr
 console.log('\n--- 2. Scientific Problem Classification Audit ---');
 const validProblemTypes = [
   'insect_pest', 'mite', 'nematode',
-  'fungal_disease', 'bacterial_disease', 'phytoplasma_disease', 'viral_disease',
+  'fungal_disease', 'oomycete_disease', 'bacterial_disease', 'phytoplasma_disease', 'viral_disease',
   'nutrient_deficiency', 'physiological_disorder'
 ];
 

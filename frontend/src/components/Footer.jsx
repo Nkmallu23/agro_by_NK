@@ -11,15 +11,16 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand */}
           <div>
-            <h3 className="text-lg font-bold flex items-center gap-2">
-              <span className="text-2xl">🌾</span>
+            <h3 className="text-lg font-bold flex items-center gap-2.5">
+              <img
+                src="/images/agroguide-emblem.png"
+                alt="AgroGuide"
+                className="w-8 h-8 object-contain rounded-full bg-white p-0.5 shadow-sm shrink-0"
+              />
               {t('footer.title')}
             </h3>
             <p className="mt-2 text-green-200 text-sm leading-relaxed">
               {t('footer.purpose')}
-            </p>
-            <p className="mt-3 text-emerald-300 text-xs font-medium px-3 py-1 bg-green-700/50 rounded-full inline-block">
-              📚 {t('footer.description')}
             </p>
           </div>
 

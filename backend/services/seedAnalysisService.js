@@ -1,0 +1,661 @@
+/**
+ * AgroGuide Intelligent Seed Identification & Visual Quality Assessment Service
+ *
+ * Specialized SEED analysis pipeline:
+ *  - Integrates all 75 crops from backend/data/crops.js
+ *  - Distinguishes true seeds from tubers, bulbs, rhizomes, suckers, and cuttings
+ *  - Separates model identification confidence from visual quality screening
+ *  - Evaluates 14 standardized visual quality parameters
+ *  - Classifies overall visual appearance into 5 screening categories (never official certification grades)
+ *  - Enforces strict scientific limitations (11 unmeasurable lab traits -> "Requires testing")
+ *  - Supports multimodal packet/label OCR extraction without fabricating missing fields
+ *  - Retrieves documented sowing & storage guidance from crops.js + seed/seedling issues from agriculturalKnowledgeService.js
+ *  - Preserves SUPERVISED_DEMO_MODE (zero automatic chemical seed-treatment prescriptions)
+ */
+
+const allCrops = require('../data/crops');
+const { UNIFIED_RECORDS } = require('./agriculturalKnowledgeService');
+
+const SEED_IMAGE_SLOTS = [
+  {
+    slot: 'entire_seed_sample',
+    required: true,
+    icon: '🌾',
+    en: {
+      name: 'Entire Seed Sample',
+      subtitle: 'Single layer on plain background',
+      instruction: 'Spread a representative handful of seeds in a single non-overlapping layer on a clean plain background under good natural light.'
+    },
+    kn: {
+      name: 'ಸಂಪೂರ್ಣ ಬೀಜದ ಮಾದರಿ',
+      subtitle: 'ಸಮತಟ್ಟಾದ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಒಂದೇ ಪದರ',
+      instruction: 'ಶುದ್ಧವಾದ ಸರಳ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ನೈಸರ್ಗಿಕ ಬೆಳಕಿನಲ್ಲಿ ಬೀಜಗಳು ಒಂದರ ಮೇಲೊಂದು ಬೀಳದಂತೆ ಒಂದೇ ಪದರದಲ್ಲಿ ಹರಡಿ ಫೋಟೋ ತೆಗೆಯಿರಿ.'
+    }
+  },
+  {
+    slot: 'individual_seed_closeup',
+    required: false,
+    icon: '🔍',
+    en: {
+      name: 'Individual Seed Close-up',
+      subtitle: 'Macro focus + optional ruler',
+      instruction: 'Capture a sharp close-up of 5–10 individual seeds showing seed coat, hilum/embryo, colour, and shape (include a ruler if size reference is needed).'
+    },
+    kn: {
+      name: 'ಪ್ರತ್ಯೇಕ ಬೀಜದ ಹತ್ತಿರದ ನೋಟ',
+      subtitle: 'ಸ್ಪಷ್ಟ ಮ್ಯಾಕ್ರೋ ನೋಟ + ಅಳತೆಪಟ್ಟಿ',
+      instruction: '5–10 ಬೀಜಗಳ ಸಿಪ್ಪೆ, ಬಣ್ಣ, ಆಕಾರ ಮತ್ತು ಮೊಳಕೆ ಭಾಗ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ ಹತ್ತಿರದಿಂದ ಫೋಟೋ ತೆಗೆಯಿರಿ (ಅಗತ್ಯವಿದ್ದರೆ ಅಳತೆಪಟ್ಟಿ ಇಡಿ).'
+    }
+  },
+  {
+    slot: 'opposite_or_damaged_closeup',
+    required: false,
+    icon: '🔬',
+    en: {
+      name: 'Opposite Side / Damaged Seeds',
+      subtitle: 'Cracks, insect holes or mould',
+      instruction: 'Flip seeds or focus on any cracked coats, insect boring holes, shrivelled grains, discoloration, or suspected mould.'
+    },
+    kn: {
+      name: 'ಹಿಂಭಾಗ / ಹಾನಿಗೊಳಗಾದ ಬೀಜಗಳು',
+      subtitle: 'ಬಿರುಕು, ಕೀಟ ರಂಧ್ರ ಅಥವಾ ಶಿಲೀಂಧ್ರ',
+      instruction: 'ಬೀಜಗಳನ್ನು ತಿರುಗಿಸಿ ಅಥವಾ ಬಿರುಕು, ಕೀಟ ಕೊರೆದ ರಂಧ್ರ, ಸುಕ್ಕುಗಟ್ಟುವಿಕೆ ಅಥವಾ ಬೂಷ್ಟು ಕಂಡುಬಂದ ಬೀಜಗಳ ಹತ್ತಿರದ ಫೋಟೋ ತೆಗೆಯಿರಿ.'
+    }
+  },
+  {
+    slot: 'seed_packet_or_label',
+    required: false,
+    icon: '🏷️',
+    en: {
+      name: 'Seed Packet / Certification Tag',
+      subtitle: 'Lot number, dates & declared purity',
+      instruction: 'Photograph the seed packet front/back or blue/white certification tag clearly so lot number, dates, variety, and declared germination are readable.'
+    },
+    kn: {
+      name: 'ಬೀಜದ ಪ್ಯಾಕೆಟ್ / ಪ್ರಮಾಣಪತ್ರ ಟ್ಯಾಗ್',
+      subtitle: 'ಲಾಟ್ ಸಂಖ್ಯೆ, ದಿನಾಂಕ ಮತ್ತು ಘೋಷಿತ ಶುದ್ಧತೆ',
+      instruction: 'ಲಾಟ್ ಸಂಖ್ಯೆ, ಪ್ಯಾಕಿಂಗ್/ಮಾನ್ಯತೆ ದಿನಾಂಕ, ತಳಿ ಮತ್ತು ಘೋಷಿತ ಮೊಳಕೆ ಪ್ರಮಾಣ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ ಪ್ಯಾಕೆಟ್ ಅಥವಾ ಟ್ಯಾಗ್ ಫೋಟೋ ತೆಗೆಯಿರಿ.'
+    }
+  }
+];
+
+const SEED_CAPTURE_RECOMMENDATIONS = [
+  { en: 'Use a clean, plain contrasting background (white paper or dark cloth).', kn: 'ಶುದ್ಧವಾದ ಸರಳ ಹಿನ್ನೆಲೆ (ಬಿಳಿ ಕಾಗದ ಅಥವಾ ಕಪ್ಪು ಬಟ್ಟೆ) ಬಳಸಿ.' },
+  { en: 'Shoot in bright, diffused natural daylight without harsh flash glare.', kn: 'ನೇರ ಫ್ಲ್ಯಾಶ್ ಇಲ್ಲದ ಸ್ಪಷ್ಟ ನೈಸರ್ಗಿಕ ಬೆಳಕಿನಲ್ಲಿ ಫೋಟೋ ತೆಗೆಯಿರಿ.' },
+  { en: 'Spread seeds in a single layer and avoid overlapping.', kn: 'ಬೀಜಗಳನ್ನು ಒಂದರ ಮೇಲೊಂದು ಬೀಳದಂತೆ ಒಂದೇ ಪದರದಲ್ಲಿ ಹರಡಿ.' },
+  { en: 'Capture a focused macro close-up for seed coat texture and defects.', kn: 'ಬೀಜದ ಸಿಪ್ಪೆ ಮತ್ತು ದೋಷಗಳನ್ನು ನೋಡಲು ಹತ್ತಿರದ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ.' },
+  { en: 'Include a centimetre ruler beside the seeds when size verification is needed.', kn: 'ಗಾತ್ರದ ಅಂದಾಜಿಗೆ ಬೀಜಗಳ ಪಕ್ಕದಲ್ಲಿ ಸೆಂಟಿಮೀಟರ್ ಅಳತೆಪಟ್ಟಿ ಇಡಿ.' }
+];
+
+const ALLOWED_DEFECT_STATUSES = [
+  'NO_VISIBLE_DEFECT',
+  'VISIBLE_DEFECT',
+  'SUSPECTED_DEFECT',
+  'NOT_ASSESSABLE'
+];
+
+const OVERALL_QUALITY_CLASSES = {
+  GOOD_VISUAL_APPEARANCE: {
+    id: 'GOOD_VISUAL_APPEARANCE',
+    en: 'Good Visual Appearance',
+    kn: 'ಉತ್ತಮ ದೃಶ್ಯ ಗುಣಮಟ್ಟ',
+    description: {
+      en: 'Seeds appear generally intact with no obvious visible defects in the examined photograph.',
+      kn: 'ಪರಿಶೀಲಿಸಿದ ಫೋಟೋದಲ್ಲಿ ಬೀಜಗಳು ಸಾಮಾನ್ಯವಾಗಿ ಸದೃಢವಾಗಿದ್ದು ಸ್ಪಷ್ಟ ದೃಶ್ಯ ದೋಷಗಳು ಕಂಡುಬಂದಿಲ್ಲ.'
+    }
+  },
+  MODERATE_VISUAL_QUALITY: {
+    id: 'MODERATE_VISUAL_QUALITY',
+    en: 'Moderate Visual Quality',
+    kn: 'ಮಧ್ಯಮ ದೃಶ್ಯ ಗುಣಮಟ್ಟ',
+    description: {
+      en: 'Some visible defects or irregularities are present and further inspection or sorting is recommended.',
+      kn: 'ಕೆಲವು ದೃಶ್ಯ ದೋಷಗಳು ಅಥವಾ ಅಸಮಾನತೆಗಳು ಕಂಡುಬಂದಿದ್ದು, ಹೆಚ್ಚಿನ ಪರಿಶೀಲನೆ ಮತ್ತು ಬೇರ್ಪಡಿಸುವಿಕೆ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ.'
+    }
+  },
+  POOR_VISUAL_QUALITY: {
+    id: 'POOR_VISUAL_QUALITY',
+    en: 'Poor Visual Quality',
+    kn: 'ಕಳಪೆ ದೃಶ್ಯ ಗುಣಮಟ್ಟ',
+    description: {
+      en: 'Significant visible damage, insect holes, suspected mould, or other serious defects are observed.',
+      kn: 'ಗಮನಾರ್ಹ ಹಾನಿ, ಕೀಟ ರಂಧ್ರಗಳು, ಸಂಭಾವ್ಯ ಬೂಷ್ಟು ಅಥವಾ ಇತರ ಗಂಭೀರ ದೋಷಗಳು ಕಂಡುಬಂದಿವೆ.'
+    }
+  },
+  MIXED_OR_CONTAMINATED: {
+    id: 'MIXED_OR_CONTAMINATED',
+    en: 'Mixed or Contaminated',
+    kn: 'ಮಿಶ್ರಿತ ಅಥವಾ ಕಲುಷಿತ ಮಾದರಿ',
+    description: {
+      en: 'Multiple seed types or foreign materials (stones, dust, chaff) are visibly present.',
+      kn: 'ಬಹು ವಿಧದ ಬೀಜಗಳು ಅಥವಾ ಕಲ್ಲು, ಧೂಳು, ಹೊಟ್ಟು ಮುಂತಾದ ಬಾಹ್ಯ ಪದಾರ್ಥಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಂಡುಬಂದಿವೆ.'
+    }
+  },
+  INSUFFICIENT_IMAGE_EVIDENCE: {
+    id: 'INSUFFICIENT_IMAGE_EVIDENCE',
+    en: 'Insufficient Image Evidence',
+    kn: 'ಸಾಕಷ್ಟು ಚಿತ್ರದ ಪುರಾವೆ ಇಲ್ಲ',
+    description: {
+      en: 'The photograph is inadequate (blurry, distant, dark, or heavily overlapping) for reliable seed quality assessment.',
+      kn: 'ವಿಶ್ವಾಸಾರ್ಹ ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆಗೆ ಫೋಟೋ ಅಸ್ಪಷ್ಟವಾಗಿದೆ, ದೂರದಿಂದ ತೆಗೆದಿದೆ ಅಥವಾ ಬೀಜಗಳು ಒಂದರ ಮೇಲೊಂದು ಮುಚ್ಚಿವೆ.'
+    }
+  }
+};
+
+const QUALITY_PARAMETERS = [
+  { key: 'brokenSeeds', en: 'Broken Seeds', kn: 'ಒಡೆದ ಬೀಜಗಳು' },
+  { key: 'crackedSeedCoats', en: 'Cracked Seed Coats', kn: 'ಬಿರುಕು ಬಿಟ್ಟ ಬೀಜದ ಸಿಪ್ಪೆ' },
+  { key: 'shrivelledSeeds', en: 'Shrivelled Seeds', kn: 'ಸುಕ್ಕುಗಟ್ಟಿದ ಬೀಜಗಳು' },
+  { key: 'abnormalDiscoloration', en: 'Abnormal Discoloration', kn: 'ಅಸಹಜ ಬಣ್ಣ ಬದಲಾವಣೆ' },
+  { key: 'suspectedMould', en: 'Suspected Mould', kn: 'ಸಂಭಾವ್ಯ ಬೂಷ್ಟು / ಶಿಲೀಂಧ್ರ' },
+  { key: 'insectFeedingHoles', en: 'Insect Feeding Holes', kn: 'ಕೀಟ ಕೊರೆದ ರಂಧ್ರಗಳು' },
+  { key: 'visibleInsectInfestation', en: 'Visible Insect Infestation', kn: 'ಕಣ್ಣಿಗೆ ಕಾಣುವ ಕೀಟ ಬಾಧೆ' },
+  { key: 'mechanicalDamage', en: 'Mechanical Damage', kn: 'ಯಾಂತ್ರಿಕ ಹಾನಿ' },
+  { key: 'damagedOrMalformedSeeds', en: 'Damaged / Malformed Seeds', kn: 'ಹಾನಿಗೊಳಗಾದ / ವಿಕೃತ ಬೀಜಗಳು' },
+  { key: 'mixedSeedTypes', en: 'Mixed Seed Types', kn: 'ಮಿಶ್ರಿತ ಬೀಜ ವಿಧಗಳು' },
+  { key: 'foreignMatter', en: 'Stones, Dust & Foreign Matter', kn: 'ಕಲ್ಲು, ಧೂಳು ಮತ್ತು ಕಸ' },
+  { key: 'prematureSprouting', en: 'Premature Sprouting', kn: 'ಅಕಾಲಿಕ ಮೊಳಕೆಯೊಡೆಯುವಿಕೆ' },
+  { key: 'abnormalSurfaceTexture', en: 'Abnormal Surface Texture', kn: 'ಅಸಹಜ ಮೇಲ್ಮೈ ವಿನ್ಯಾಸ' },
+  { key: 'sizeShapeUniformity', en: 'Size & Shape Uniformity', kn: 'ಗಾತ್ರ ಮತ್ತು ಆಕಾರದ ಏಕರೂಪತೆ' }
+];
+
+const UNMEASURABLE_FROM_PHOTO = [
+  { key: 'exactGerminationPercentage', en: 'Exact Germination Percentage', kn: 'ನಿಖರ ಮೊಳಕೆ ಪ್ರಮಾಣ (%)', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'seedViability', en: 'Seed Viability', kn: 'ಬೀಜದ ಜೀವಂತಿಕೆ', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'seedVigour', en: 'Seed Vigour', kn: 'ಬೀಜದ ಚೈತನ್ಯ (ವಿಗರ್)', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'exactMoisturePercentage', en: 'Exact Moisture Percentage', kn: 'ನಿಖರ ತೇವಾಂಶ ಪ್ರಮಾಣ (%)', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'certifiedPhysicalPurityPercentage', en: 'Certified Physical Purity (%)', kn: 'ಪ್ರಮಾಣೀಕೃತ ಭೌತಿಕ ಶುದ್ಧತೆ (%)', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'geneticPurity', en: 'Genetic Purity', kn: 'ಆನುವಂಶಿಕ ಶುದ್ಧತೆ', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'certifiedHybridOrVarietyIdentity', en: 'Certified Hybrid / Variety Identity', kn: 'ಪ್ರಮಾಣೀಕೃತ ಹೈಬ್ರಿಡ್ / ತಳಿ ಗುರುತು', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'internalSeedDamage', en: 'Internal Seed Damage', kn: 'ಬೀಜದ ಒಳಗಿನ ಹಾನಿ', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'invisibleSeedBorneInfections', en: 'Invisible Seed-Borne Infections', kn: 'ಕಣ್ಣಿಗೆ ಕಾಣದ ಬೀಜ-ಜನ್ಯ ರೋಗಗಳು', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'guaranteedCropYield', en: 'Guaranteed Crop Yield', kn: 'ಖಚಿತ ಬೆಳೆ ಇಳುವರಿ', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' },
+  { key: 'guaranteedSowingSuitability', en: 'Guaranteed Sowing Suitability', kn: 'ಬಿತ್ತನೆಗೆ ಖಚಿತ ಯೋಗ್ಯತೆ', status: 'Requires testing', statusKn: 'ಪರೀಕ್ಷೆ ಅಗತ್ಯವಿದೆ' }
+];
+
+const PLANTING_MATERIAL_BY_CROP = {
+  potato: { type: 'tuber', en: 'Seed Tuber (Vegetative)', kn: 'ಬಿತ್ತನೆ ಆಲೂಗಡ್ಡೆ ಗಡ್ಡೆ' },
+  ginger: { type: 'rhizome', en: 'Seed Rhizome (Vegetative)', kn: 'ಬಿತ್ತನೆ ಶುಂಠಿ ಗಡ್ಡೆ (ರೈಜೋಮ್)' },
+  turmeric: { type: 'rhizome', en: 'Mother / Finger Rhizome (Vegetative)', kn: 'ಬಿತ್ತನೆ ಅರಿಶಿನ ಗಡ್ಡೆ (ರೈಜೋಮ್)' },
+  garlic: { type: 'bulb', en: 'Clove / Bulb (Vegetative)', kn: 'ಬೆಳ್ಳುಳ್ಳಿ ಎಸಳು / ಗಡ್ಡೆ' },
+  onion: { type: 'seed', en: 'True Seed / Bulb Set', kn: 'ಈರುಳ್ಳಿ ಬೀಜ / ಸಣ್ಣ ಗಡ್ಡೆ' },
+  sugarcane: { type: 'cutting', en: 'Stem Sett / Cutting (Vegetative)', kn: 'ಕಬ್ಬಿನ ತುಂಡು (ಸೆಟ್)' },
+  banana: { type: 'sucker', en: 'Sword Sucker / Tissue Plantlet', kn: 'ಬಾಳೆ ಕಂದು / ಅಂಗಾಂಶ ಸಸಿ' },
+  pineapple: { type: 'sucker', en: 'Slip / Sucker / Crown (Vegetative)', kn: 'ಅನಾನಸ್ ಕಂದು / ಮುಕುಟ' },
+  black_pepper: { type: 'cutting', en: 'Runner / Rooted Cutting', kn: 'ಕಾಳುಮೆಣಸು ಬಳ್ಳಿ ತುಂಡು' },
+  tea: { type: 'cutting', en: 'Vegetative Cutting / Seed', kn: 'ಚಹಾ ಸಸಿ ತುಂಡು / ಬೀಜ' },
+  coconut: { type: 'seed_nut', en: 'Seednut / Seedling', kn: 'ಬಿತ್ತನೆ ತೆಂಗಿನಕಾಯಿ' },
+  arecanut: { type: 'seed_nut', en: 'Seednut / Seedling', kn: 'ಬಿತ್ತನೆ ಅಡಿಕೆ ಕಾಯಿ' },
+  grapes: { type: 'cutting', en: 'Hardwood Cutting / Graft', kn: 'ದ್ರಾಕ್ಷಿ ಕಸಿ / ಕಾಂಡ ತುಂಡು' },
+  pomegranate: { type: 'cutting', en: 'Air-Layered / Stem Cutting', kn: 'ದಾಳಿಂಬೆ ಗೂಟಿ / ಕಾಂಡ ತುಂಡು' },
+  dragon_fruit: { type: 'cutting', en: 'Cladode Stem Cutting', kn: 'ಡ್ರ್ಯಾಗನ್ ಫ್ರೂಟ್ ಕಾಂಡ ತುಂಡು' }
+};
+
+function resolveCropRecord(userCropId, parsedSeedId = {}) {
+  const candidates = [
+    userCropId,
+    parsedSeedId.cropId,
+    parsedSeedId.scientificName,
+    parsedSeedId.commonName?.en,
+    parsedSeedId.commonName
+  ]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+
+  for (const cand of candidates) {
+    const exactId = allCrops.find((c) => c.id.toLowerCase() === cand);
+    if (exactId) return exactId;
+  }
+
+  for (const cand of candidates) {
+    if (cand.length < 3) continue;
+    const match = allCrops.find((c) => {
+      const en = (c.name?.en || '').toLowerCase();
+      const sci = (c.scientificName || '').toLowerCase();
+      const syns = (c.synonyms?.en || []).map((s) => s.toLowerCase());
+      return (
+        en === cand ||
+        en.includes(cand) ||
+        cand.includes(en.split('(')[0].trim()) ||
+        (sci && (sci === cand || sci.includes(cand) || cand.includes(sci))) ||
+        syns.some((s) => s === cand || (s.length >= 4 && cand.includes(s)))
+      );
+    });
+    if (match) return match;
+  }
+
+  return null;
+}
+
+function buildSeedScannerPrompt({ language = 'kn', cropContext = null, isMultiImage = false, slotsProvided = ['entire_seed_sample'] } = {}) {
+  const cropListSummary = allCrops
+    .map((c) => `${c.id} (${c.name.en} / ${c.scientificName})`)
+    .join('; ');
+
+  const cropDirective = cropContext
+    ? `\nUSER-SELECTED CROP CONTEXT:\nThe user indicated this sample may be "${cropContext.name?.en || cropContext.id}" (${cropContext.scientificName || ''}). Verify objectively from the image — if the visual seed morphology clearly contradicts the selected crop (e.g. maize kernels uploaded under tomato), report the true visible seed or return UNCERTAIN.\n`
+    : '';
+
+  const multiImageDirective = isMultiImage
+    ? `\nMULTI-IMAGE SEED SUBMISSION (${slotsProvided.length} perspectives: ${slotsProvided.join(', ')}):\nSynthesize evidence across all submitted photos (entire sample overview, individual macro seed close-up, opposite/damaged side close-up, and seed packet/certification label if provided). Note if packet label and visible seeds appear inconsistent.\n`
+    : '';
+
+  return `You are "AgroGuide Seed Specialist", a Senior Seed Technologist, Agronomist, and Computer Vision Seed Inspector for Indian agriculture (ICAR-IISS, UAS Bangalore, UAS Dharwad, KSSC).
+
+Your task is to analyze the submitted SEED or PLANTING MATERIAL photograph(s) through a specialized seed identification and visual quality screening pipeline.
+NEVER apply plant-leaf disease labels (such as "Healthy Seeds" or foliar blight) as the primary seed identity! The actual seed/crop name MUST be the primary identity.
+${cropDirective}${multiImageDirective}
+SUPPORTED AGROGUIDE 75-CROP CATALOG (match cropId from this list when visually identifiable, otherwise null):
+${cropListSummary}
+
+================================================================================
+STRICT SCIENTIFIC & GATEKEEPING RULES FOR SEEDS:
+================================================================================
+1. GATEKEEPING:
+   - If the image shows non-agricultural subjects (cars, people/human faces, electronics, cooked food, furniture): set "category": "NON_AGRICULTURAL" and "validation.status": "NON_AGRICULTURAL".
+   - NEVER reject legitimate agricultural seeds merely because they are broken, cracked, shrivelled, discoloured, mouldy, insect-bored, mixed, or contain stones/chaff/foreign material! Damaged, mouldy, insect-infested, or mixed seeds are valid "category": "SEED" samples — assess them under visualQualityAssessment and classify overallVisualQuality as "MODERATE_VISUAL_QUALITY", "POOR_VISUAL_QUALITY", or "MIXED_OR_CONTAMINATED".
+   - If the image is pitch black, severely blurred, too distant, or completely unidentifiable: set "category": "UNCERTAIN" and "validation.status": "UNCERTAIN".
+   - If the image shows a leaf/plant foliar disease rather than seeds/planting material, set "category": "PLANT" only when clearly diseased foliage; classify grain spikes, seed heads, pods with seeds, and dried spice seeds as "category": "SEED"!
+   - For mixed seed samples ("MIXED_OR_CONTAMINATED"), identify the visible seed mixture in seedIdentification.commonName (e.g. "Mixed Pulse / Bean Seeds") and list identifiable component seeds in alternativeIdentities where visual evidence permits; otherwise set "Unknown / Mixed Seed Sample".
+   - If the seed belongs to an unsupported species or is visually indistinguishable from close relatives without lab/packet info, set seedIdentification.commonName to "Unknown / Unidentifiable Seed" (or list top alternativeIdentities) and request a clearer close-up or packet label. Do NOT claim universal seed identification!
+2. PLANTING MATERIAL DISTINCTION:
+   - Distinguish true seeds ("seed") from vegetative planting materials: "tuber" (potato), "bulb" (onion set/garlic clove), "rhizome" (ginger/turmeric), "cutting" (sugarcane sett, pepper/tea/grape cutting), "sucker" (banana/pineapple), "seed_nut" (coconut/arecanut).
+3. VARIETY / HYBRID RESTRAINT:
+   - NEVER claim an exact hybrid, cultivar, or certified variety based only on bare seed appearance! Variety/hybrid names may ONLY be reported under packetLabelAnalysis if visibly printed on a seed packet/tag.
+4. NATURAL COLOUR VS DAMAGE:
+   - Distinguish natural seed coat colour variation (e.g., black gram, brown/yellow mustard, red/white jowar, speckled field bean) from actual abnormal discoloration, mould, or damage. Do NOT assume brown, black, green, or white seed colour indicates poor quality.
+   - NEVER diagnose an exact seed-borne pathogen species from pixels alone without clear diagnostic evidence; use "SUSPECTED_DEFECT" and explain visible evidence conservatively.
+5. VISUAL QUALITY PARAMETERS (14 parameters):
+   For EACH of the 14 keys below, status MUST be strictly one of:
+   "NO_VISIBLE_DEFECT" | "VISIBLE_DEFECT" | "SUSPECTED_DEFECT" | "NOT_ASSESSABLE"
+   Keys: brokenSeeds, crackedSeedCoats, shrivelledSeeds, abnormalDiscoloration, suspectedMould, insectFeedingHoles, visibleInsectInfestation, mechanicalDamage, damagedOrMalformedSeeds, mixedSeedTypes, foreignMatter, prematureSprouting, abnormalSurfaceTexture, sizeShapeUniformity.
+6. OVERALL VISUAL QUALITY CLASSIFICATION (screening only, NOT an official grade):
+   MUST be strictly one of:
+   "GOOD_VISUAL_APPEARANCE" | "MODERATE_VISUAL_QUALITY" | "POOR_VISUAL_QUALITY" | "MIXED_OR_CONTAMINATED" | "INSUFFICIENT_IMAGE_EVIDENCE"
+7. SAMPLE COUNTING CONSERVATISM:
+   - Do NOT invent exact counts! If seeds overlap heavily, are piled deep, or only a packet is shown, set visibleSampleCounts.countingAvailable = false and explain why. Only provide approximate visible counts when individual seeds are clearly separated in a single layer.
+8. PACKET / LABEL OCR (if a packet or certification tag is visible):
+   - Extract ONLY text actually legible on the packet/tag. For any unreadable or absent field, return null. NEVER fabricate lot numbers, dates, or germination percentages.
+9. BILINGUAL REQUIREMENT:
+   - Every text object must include both "en" (English) and "kn" (Kannada). Keep scientificName in Latin binomial script.
+
+================================================================================
+EXACT JSON SCHEMA TO RETURN (JSON ONLY, NO MARKDOWN FENCES):
+================================================================================
+{
+  "category": "SEED" | "NON_AGRICULTURAL" | "UNCERTAIN" | "PLANT",
+  "identifiedName": { "en": "Chickpea / Bengal Gram", "kn": "ಕಡಲೆಕಾಳು" },
+  "confidence": 0.86,
+  "validation": {
+    "status": "VALID_AGRICULTURAL" | "NON_AGRICULTURAL" | "UNCERTAIN",
+    "detectedCategory": "SEED" | "NON_AGRICULTURAL" | "UNCERTAIN" | "PLANT",
+    "confidence": 0.86,
+    "rejectionReason": null
+  },
+  "seedIdentification": {
+    "commonName": { "en": "Chickpea / Bengal Gram", "kn": "ಕಡಲೆಕಾಳು" },
+    "scientificName": "Cicer arietinum",
+    "cropId": "bengal_gram",
+    "cropCategory": "pulses",
+    "plantingMaterialType": "seed" | "tuber" | "bulb" | "rhizome" | "cutting" | "sucker" | "seed_nut" | "unknown",
+    "seedType": { "en": "Desi / Kabuli Pulse Seed", "kn": "ದೇಸಿ / ಕಾಬೂಲಿ ದ್ವಿದಳ ಬೀಜ" },
+    "visibleColour": { "en": "...", "kn": "..." },
+    "visibleShape": { "en": "...", "kn": "..." },
+    "surfaceTexture": { "en": "...", "kn": "..." },
+    "sizeVariation": { "en": "...", "kn": "..." },
+    "seedCoatCharacteristics": { "en": "...", "kn": "..." },
+    "alternativeIdentities": [
+      { "commonName": { "en": "...", "kn": "..." }, "scientificName": "...", "distinguishingNote": { "en": "...", "kn": "..." } }
+    ],
+    "identificationEvidence": { "en": "...", "kn": "..." },
+    "modelConfidence": 0.86
+  },
+  "visualQualityAssessment": {
+    "brokenSeeds": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "crackedSeedCoats": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "shrivelledSeeds": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "abnormalDiscoloration": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "suspectedMould": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "insectFeedingHoles": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "visibleInsectInfestation": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "mechanicalDamage": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "damagedOrMalformedSeeds": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "mixedSeedTypes": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "foreignMatter": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "prematureSprouting": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "abnormalSurfaceTexture": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } },
+    "sizeShapeUniformity": { "status": "NO_VISIBLE_DEFECT", "evidence": { "en": "...", "kn": "..." } }
+  },
+  "overallVisualQuality": {
+    "classification": "GOOD_VISUAL_APPEARANCE" | "MODERATE_VISUAL_QUALITY" | "POOR_VISUAL_QUALITY" | "MIXED_OR_CONTAMINATED" | "INSUFFICIENT_IMAGE_EVIDENCE",
+    "summary": { "en": "...", "kn": "..." }
+  },
+  "visibleSampleCounts": {
+    "countingAvailable": false,
+    "unavailabilityReason": { "en": "...", "kn": "..." },
+    "approximateVisibleSeedCount": null,
+    "visibleDamagedCount": null,
+    "visibleBrokenCount": null,
+    "visibleInsectDamagedCount": null,
+    "foreignMaterialDetected": false
+  },
+  "packetLabelAnalysis": {
+    "packetDetected": false,
+    "cropName": null,
+    "brand": null,
+    "varietyOrHybrid": null,
+    "lotNumber": null,
+    "packingDate": null,
+    "testDate": null,
+    "validityDate": null,
+    "declaredGermination": null,
+    "declaredPhysicalPurity": null,
+    "seedTreatmentWarnings": null,
+    "certificationLabel": null,
+    "labelVsSeedConsistency": "NOT_APPLICABLE",
+    "consistencyNote": { "en": "", "kn": "" }
+  },
+  "multiImageSynthesis": {
+    "contradictionsFound": false,
+    "synthesisNotes": { "en": "...", "kn": "..." }
+  }
+}`;
+}
+
+function normalizeDefectStatus(val) {
+  const s = String(val || '').toUpperCase().trim();
+  return ALLOWED_DEFECT_STATUSES.includes(s) ? s : 'NOT_ASSESSABLE';
+}
+
+function normalizeOverallQuality(val) {
+  const s = String(val || '').toUpperCase().trim();
+  return OVERALL_QUALITY_CLASSES[s] ? s : 'INSUFFICIENT_IMAGE_EVIDENCE';
+}
+
+function ensureBilingualText(val, fallbackEn = 'Not visible in photograph', fallbackKn = 'ಫೋಟೋದಲ್ಲಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುತ್ತಿಲ್ಲ') {
+  if (!val) return { en: fallbackEn, kn: fallbackKn };
+  if (typeof val === 'string') return { en: val, kn: val };
+  return {
+    en: val.en || fallbackEn,
+    kn: val.kn || val.en || fallbackKn
+  };
+}
+
+function sanitizeGenericSeedTitle(nameObj, cropRecord) {
+  const en = (nameObj?.en || '').trim();
+  const isGenericHealthy = !en || /^healthy\s*seeds?$/i.test(en) || /no visible symptoms/i.test(en);
+  if (isGenericHealthy && cropRecord) {
+    return {
+      en: cropRecord.name.en,
+      kn: cropRecord.name.kn
+    };
+  }
+  if (isGenericHealthy) {
+    return {
+      en: 'Unknown / Unidentifiable Seed',
+      kn: 'ಗುರುತಿಸಲಾಗದ ಬೀಜ ಮಾದರಿ'
+    };
+  }
+  return {
+    en,
+    kn: (nameObj?.kn || en).trim()
+  };
+}
+
+function buildSowingGuidance(cropRecord) {
+  if (!cropRecord) return null;
+
+  const seedlingProblems = UNIFIED_RECORDS.filter(
+    (r) =>
+      r.cropId === cropRecord.id &&
+      (r.growthStageTags?.some((st) => /seed|nursery|seedling|germination/i.test(st)) ||
+        r.plantPartTags?.some((pt) => /root|seed|whole_plant/i.test(pt)) ||
+        /wilt|damping|rot|blight|cutworm|termite/i.test(r.name?.en || ''))
+  )
+    .slice(0, 6)
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      scientificName: r.scientificName,
+      problemType: r.problemType
+    }));
+
+  return {
+    cropId: cropRecord.id,
+    cropName: cropRecord.name,
+    scientificName: cropRecord.scientificName,
+    season: cropRecord.season || null,
+    climate: cropRecord.climate || null,
+    soil: cropRecord.soil || null,
+    sowingMethod: cropRecord.sowingMethod || null,
+    seedRate: cropRecord.seedRate || null,
+    irrigation: cropRecord.irrigation || null,
+    storage: cropRecord.storage || {
+      en: 'Dry seeds to safe moisture level and store in airtight, cool, dry, rodent-proof containers away from direct sunlight.',
+      kn: 'ಬೀಜಗಳನ್ನು ಸುರಕ್ಷಿತ ತೇವಾಂಶಕ್ಕೆ ಒಣಗಿಸಿ ತಂಪಾದ, ಒಣ ಹಾಗೂ ಗಾಳಿಯಾಡದ ಡಬ್ಬಿಗಳಲ್ಲಿ ಇಲಿಗಳಿಂದ ಸುರಕ್ಷಿತವಾಗಿ ಸಂಗ್ರಹಿಸಿ.'
+    },
+    duration: cropRecord.duration || null,
+    temp: cropRecord.temp || null,
+    water: cropRecord.water || null,
+    commonSeedAndSeedlingProblems: seedlingProblems,
+    links: {
+      cropDetail: `/crops/${cropRecord.id}`,
+      cropDiseases: `/crop-diseases?crop=${cropRecord.id}`
+    }
+  };
+}
+
+function buildSeedTestingGuidance() {
+  return [
+    {
+      key: 'visual_sorting',
+      en: { title: 'Visual Sorting & Cleaning', detail: 'Manually remove broken, shrivelled, discoloured, insect-bored seeds, stones, and chaff before sowing.' },
+      kn: { title: 'ದೃಶ್ಯ ಬೇರ್ಪಡಿಸುವಿಕೆ ಮತ್ತು ಸ್ವಚ್ಛತೆ', detail: 'ಬಿತ್ತನೆಗೆ ಮುನ್ನ ಒಡೆದ, ಸುಕ್ಕುಗಟ್ಟಿದ, ಬಣ್ಣಗೆಟ್ಟ, ಕೀಟ ಕೊರೆದ ಬೀಜಗಳು ಮತ್ತು ಕಲ್ಲು-ಕಸವನ್ನು ಬೇರ್ಪಡಿಸಿ.' }
+    },
+    {
+      key: 'representative_sampling',
+      en: { title: 'Representative Seed Sampling', detail: 'Draw small samples from top, middle, and bottom of bags/containers and mix thoroughly before inspecting or testing.' },
+      kn: { title: 'ಪ್ರಾತಿನಿಧಿಕ ಬೀಜ ಮಾದರಿ ಸಂಗ್ರಹ', detail: 'ಚೀಲದ ಮೇಲ್ಭಾಗ, ಮಧ್ಯ ಮತ್ತು ಕೆಳಭಾಗದಿಂದ ಸ್ವಲ್ಪ ಬೀಜಗಳನ್ನು ತೆಗೆದು ಮಿಶ್ರಣ ಮಾಡಿ ಪರೀಕ್ಷಿಸಿ.' }
+    },
+    {
+      key: 'home_germination',
+      en: { title: 'Basic Germination Test (Rag-Doll / Paper Towel)', detail: 'Place 100 counted seeds on moist paper towel or clean cloth, keep moist for 5–10 days, count normal seedlings, and use the calculator below.' },
+      kn: { title: 'ಮನೆಮಟ್ಟದ ಮೊಳಕೆ ಪರೀಕ್ಷೆ (ಒದ್ದೆ ಬಟ್ಟೆ / ಕಾಗದ)', detail: '100 ಬೀಜಗಳನ್ನು ತೇವಾಂಶವುಳ್ಳ ಬಟ್ಟೆ ಅಥವಾ ಕಾಗದದ ಮೇಲೆ ಇಟ್ಟು 5–10 ದಿನಗಳ ನಂತರ ಸಾಮಾನ್ಯ ಸಸಿಗಳನ್ನು ಎಣಿಸಿ ಕೆಳಗಿನ ಕ್ಯಾಲ್ಕುಲೇಟರ್‌ನಲ್ಲಿ ನಮೂದಿಸಿ.' }
+    },
+    {
+      key: 'lab_and_moisture',
+      en: { title: 'Laboratory & Moisture Testing', detail: 'For large seed lots or certified sowing, test exact germination, physical purity, and moisture at an accredited State Seed Testing Laboratory.' },
+      kn: { title: 'ಪ್ರಯೋಗಾಲಯ ಮತ್ತು ತೇವಾಂಶ ಪರೀಕ್ಷೆ', detail: 'ದೊಡ್ಡ ಪ್ರಮಾಣದ ಬಿತ್ತನೆಗಾಗಿ ನಿಖರ ಮೊಳಕೆ, ಶುದ್ಧತೆ ಮತ್ತು ತೇವಾಂಶವನ್ನು ಸರ್ಕಾರಿ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯದಲ್ಲಿ ಪರೀಕ್ಷಿಸಿ.' }
+    },
+    {
+      key: 'storage_and_kvk',
+      en: { title: 'Storage Precautions & KVK Consultation', detail: 'Store seed lots off the floor on wooden pallets in dry ventilated rooms. Consult your local Krishi Vigyan Kendra (KVK) or Agricultural Officer if mould, pests, or label discrepancies appear.' },
+      kn: { title: 'ಸಂಗ್ರಹಣೆ ಮತ್ತು KVK ಸಲಹೆ', detail: 'ಬೀಜದ ಚೀಲಗಳನ್ನು ಮರದ ಹಲಗೆಯ ಮೇಲೆ ಒಣ ಗಾಳಿಯಾಡುವ ಕೋಣೆಯಲ್ಲಿ ಇಡಿ. ಬೂಷ್ಟು, ಕೀಟ ಅಥವಾ ಲೇಬಲ್ ವ್ಯತ್ಯಾಸ ಕಂಡುಬಂದರೆ ಸ್ಥಳೀಯ KVK ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.' }
+    }
+  ];
+}
+
+function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn') {
+  const rawId = parsed.seedIdentification || {};
+  const cropRecord = resolveCropRecord(userCropId, rawId);
+
+  const commonName = sanitizeGenericSeedTitle(rawId.commonName || parsed.identifiedName, cropRecord);
+  const scientificName =
+    rawId.scientificName && rawId.scientificName !== 'N/A'
+      ? rawId.scientificName
+      : cropRecord?.scientificName || 'Not confirmed';
+
+  const resolvedCropId = cropRecord?.id || rawId.cropId || null;
+  const materialOverride = resolvedCropId ? PLANTING_MATERIAL_BY_CROP[resolvedCropId] : null;
+  const plantingMaterialType =
+    rawId.plantingMaterialType && rawId.plantingMaterialType !== 'unknown'
+      ? rawId.plantingMaterialType
+      : materialOverride?.type || (resolvedCropId ? 'seed' : 'unknown');
+
+  const modelConfidence = Number(
+    rawId.modelConfidence ?? parsed.confidence ?? 0
+  );
+  const isUncertainIdentity =
+    modelConfidence < 0.55 ||
+    /unknown|unidentifiable|unable to identify/i.test(commonName.en);
+
+  const seedIdentification = {
+    commonName,
+    scientificName,
+    cropId: resolvedCropId,
+    cropCategory: cropRecord?.category || rawId.cropCategory || null,
+    cropCategoryName: cropRecord?.categoryName || null,
+    plantingMaterialType,
+    plantingMaterialLabel: materialOverride
+      ? { en: materialOverride.en, kn: materialOverride.kn }
+      : plantingMaterialType === 'seed'
+      ? { en: 'Agricultural Seed', kn: 'ಕೃಷಿ ಬಿತ್ತನೆ ಬೀಜ' }
+      : { en: plantingMaterialType, kn: plantingMaterialType },
+    seedType: ensureBilingualText(rawId.seedType, cropRecord ? `${cropRecord.categoryName?.en || ''} Seed`.trim() : 'Seed sample', 'ಕೃಷಿ ಬೀಜ'),
+    visibleColour: ensureBilingualText(rawId.visibleColour),
+    visibleShape: ensureBilingualText(rawId.visibleShape),
+    surfaceTexture: ensureBilingualText(rawId.surfaceTexture),
+    sizeVariation: ensureBilingualText(rawId.sizeVariation),
+    seedCoatCharacteristics: ensureBilingualText(rawId.seedCoatCharacteristics),
+    alternativeIdentities: Array.isArray(rawId.alternativeIdentities) ? rawId.alternativeIdentities.slice(0, 3) : [],
+    identificationEvidence: ensureBilingualText(
+      rawId.identificationEvidence,
+      isUncertainIdentity
+        ? 'Visual seed features are ambiguous. Capture a sharp close-up on a plain background or upload the seed packet label.'
+        : 'Identified from visible seed morphology and coat characteristics.'
+    ),
+    modelConfidence: Number(Math.max(0, Math.min(1, modelConfidence)).toFixed(2)),
+    confidenceDisclaimer: {
+      en: 'Model visual identification confidence is separate from seed quality and is NOT a statistical probability or variety certification.',
+      kn: 'ಮಾದರಿಯ ಗುರುತಿಸುವಿಕೆ ಖಚಿತತೆಯು ಬೀಜದ ಗುಣಮಟ್ಟಕ್ಕಿಂತ ಪ್ರತ್ಯೇಕವಾಗಿದೆ ಮತ್ತು ತಳಿ ಪ್ರಮಾಣೀಕರಣವಲ್ಲ.'
+    },
+    varietyDisclaimer: {
+      en: 'Exact hybrid, cultivar, or certified variety cannot be confirmed from seed appearance alone.',
+      kn: 'ಕೇವಲ ಬೀಜದ ನೋಟದಿಂದ ನಿಖರ ಹೈಬ್ರಿಡ್ ಅಥವಾ ಪ್ರಮಾಣೀಕೃತ ತಳಿಯನ್ನು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.'
+    }
+  };
+
+  // Normalize all 14 visual quality parameters
+  const rawQuality = parsed.visualQualityAssessment || {};
+  const visualQualityAssessment = QUALITY_PARAMETERS.map((param) => {
+    const entry = rawQuality[param.key] || {};
+    return {
+      key: param.key,
+      label: { en: param.en, kn: param.kn },
+      status: normalizeDefectStatus(entry.status),
+      evidence: ensureBilingualText(
+        entry.evidence,
+        'Not clearly assessable from the submitted photograph.',
+        'ಸಲ್ಲಿಸಿದ ಫೋಟೋದಿಂದ ಸ್ಪಷ್ಟವಾಗಿ ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.'
+      )
+    };
+  });
+
+  const overallClass = normalizeOverallQuality(parsed.overallVisualQuality?.classification);
+  const overallMeta = OVERALL_QUALITY_CLASSES[overallClass];
+  const overallVisualQuality = {
+    classification: overallClass,
+    label: { en: overallMeta.en, kn: overallMeta.kn },
+    summary: ensureBilingualText(
+      parsed.overallVisualQuality?.summary,
+      overallMeta.description.en,
+      overallMeta.description.kn
+    ),
+    screeningDisclaimer: {
+      en: 'Visual screening category only — NOT an official seed certification grade or laboratory test result.',
+      kn: 'ಇದು ದೃಶ್ಯ ತಪಾಸಣೆ ವರ್ಗ ಮಾತ್ರ — ಅಧಿಕೃತ ಬೀಜ ಪ್ರಮಾಣೀಕರಣ ಶ್ರೇಣಿ ಅಥವಾ ಪ್ರಯೋಗಾಲಯ ವರದಿಯಲ್ಲ.'
+    }
+  };
+
+  // Sample counts (strictly conservative, never fabricated)
+  const rawCounts = parsed.visibleSampleCounts || {};
+  const countingAvailable = Boolean(
+    rawCounts.countingAvailable &&
+    typeof rawCounts.approximateVisibleSeedCount === 'number' &&
+    rawCounts.approximateVisibleSeedCount > 0
+  );
+  const visibleSampleCounts = {
+    countingAvailable,
+    unavailabilityReason: countingAvailable
+      ? null
+      : ensureBilingualText(
+          rawCounts.unavailabilityReason,
+          'Seeds overlap or image framing does not permit reliable individual seed counting. Spread seeds in a single non-overlapping layer for approximate sample counts.',
+          'ಬೀಜಗಳು ಒಂದರ ಮೇಲೊಂದು ಬಿದ್ದಿರುವುದರಿಂದ ನಿಖರ ಎಣಿಕೆ ಸಾಧ್ಯವಿಲ್ಲ. ಅಂದಾಜು ಎಣಿಕೆಗಾಗಿ ಬೀಜಗಳನ್ನು ಒಂದೇ ಪದರದಲ್ಲಿ ಹರಡಿ.'
+        ),
+    approximateVisibleSeedCount: countingAvailable ? rawCounts.approximateVisibleSeedCount : null,
+    visibleDamagedCount: countingAvailable && typeof rawCounts.visibleDamagedCount === 'number' ? rawCounts.visibleDamagedCount : null,
+    visibleBrokenCount: countingAvailable && typeof rawCounts.visibleBrokenCount === 'number' ? rawCounts.visibleBrokenCount : null,
+    visibleInsectDamagedCount: countingAvailable && typeof rawCounts.visibleInsectDamagedCount === 'number' ? rawCounts.visibleInsectDamagedCount : null,
+    foreignMaterialDetected: Boolean(rawCounts.foreignMaterialDetected),
+    sampleScopeNote: {
+      en: 'Any visible counts apply strictly to the examined photograph sample only, not the entire seed lot.',
+      kn: 'ಯಾವುದೇ ದೃಶ್ಯ ಎಣಿಕೆಯು ಪರಿಶೀಲಿಸಿದ ಫೋಟೋ ಮಾದರಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ, ಸಂಪೂರ್ಣ ಬೀಜದ ಲಾಟ್‌ಗೆ ಅಲ್ಲ.'
+    }
+  };
+
+  // Packet & Label Analysis
+  const rawPacket = parsed.packetLabelAnalysis || {};
+  const packetDetected = Boolean(rawPacket.packetDetected);
+  const packetLabelAnalysis = {
+    packetDetected,
+    cropName: rawPacket.cropName || null,
+    brand: rawPacket.brand || null,
+    varietyOrHybrid: rawPacket.varietyOrHybrid || null,
+    lotNumber: rawPacket.lotNumber || null,
+    packingDate: rawPacket.packingDate || null,
+    testDate: rawPacket.testDate || null,
+    validityDate: rawPacket.validityDate || null,
+    declaredGermination: rawPacket.declaredGermination || null,
+    declaredPhysicalPurity: rawPacket.declaredPhysicalPurity || null,
+    seedTreatmentWarnings: rawPacket.seedTreatmentWarnings || null,
+    certificationLabel: rawPacket.certificationLabel || null,
+    labelVsSeedConsistency: rawPacket.labelVsSeedConsistency || (packetDetected ? 'CONSISTENT' : 'NOT_APPLICABLE'),
+    consistencyNote: ensureBilingualText(
+      rawPacket.consistencyNote,
+      packetDetected
+        ? 'Values above are label-declared by the manufacturer/certifier, not independently measured. Packet appearance alone does not guarantee authenticity.'
+        : 'No seed packet or certification tag was included in the submitted image(s).',
+      packetDetected
+        ? 'ಮೇಲಿನ ವಿವರಗಳು ಪ್ಯಾಕೆಟ್ ಲೇಬಲ್‌ನಲ್ಲಿ ಘೋಷಿಸಿದ ಮಾಹಿತಿಯಾಗಿದ್ದು, ಸ್ವತಂತ್ರವಾಗಿ ಪರೀಕ್ಷಿಸಿದವುಗಳಲ್ಲ. ಪ್ಯಾಕೆಟ್ ನೋಟದಿಂದಲೇ ಅಸಲಿತನವನ್ನು ಖಚಿತಪಡಿಸಲಾಗದು.'
+        : 'ಸಲ್ಲಿಸಿದ ಫೋಟೋದಲ್ಲಿ ಬೀಜದ ಪ್ಯಾಕೆಟ್ ಅಥವಾ ಪ್ರಮಾಣಪತ್ರ ಟ್ಯಾಗ್ ಕಂಡುಬಂದಿಲ್ಲ.'
+    )
+  };
+
+  const supervisedDemoMode = process.env.SUPERVISED_DEMO_MODE === 'true';
+
+  return {
+    identifiedName: commonName,
+    seedIdentification,
+    visualQualityAssessment,
+    overallVisualQuality,
+    visibleSampleCounts,
+    packetLabelAnalysis,
+    scientificLimitations: UNMEASURABLE_FROM_PHOTO,
+    testingGuidance: buildSeedTestingGuidance(),
+    sowingGuidance: buildSowingGuidance(cropRecord),
+    supervisedDemoMode,
+    chemicalControls: [],
+    safetyAdvisory: {
+      en: supervisedDemoMode
+        ? 'Supervised Demonstration Mode active: Automatic chemical seed-treatment prescriptions are disabled. Follow documented agronomic sowing practices and consult your local KVK or Seed Testing Laboratory before sowing or treating seed.'
+        : 'Visual screening only. Confirm germination, moisture, and any seed treatment decisions with your local Krishi Vigyan Kendra (KVK) or accredited Seed Testing Laboratory.',
+      kn: supervisedDemoMode
+        ? 'ಮೇಲ್ವಿಚಾರಣಾ ಪ್ರದರ್ಶನ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದೆ: ಸ್ವಯಂಚಾಲಿತ ರಾಸಾಯನಿಕ ಬೀಜೋಪಚಾರ ಶಿಫಾರಸುಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಬಿತ್ತನೆ ಅಥವಾ ಬೀಜೋಪಚಾರದ ಮೊದಲು ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+        : 'ಇದು ದೃಶ್ಯ ತಪಾಸಣೆ ಮಾತ್ರ. ಮೊಳಕೆ, ತೇವಾಂಶ ಮತ್ತು ಬೀಜೋಪಚಾರ ನಿರ್ಧಾರಗಳಿಗೆ ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+    }
+  };
+}
+
+module.exports = {
+  SEED_IMAGE_SLOTS,
+  SEED_CAPTURE_RECOMMENDATIONS,
+  ALLOWED_DEFECT_STATUSES,
+  OVERALL_QUALITY_CLASSES,
+  QUALITY_PARAMETERS,
+  UNMEASURABLE_FROM_PHOTO,
+  buildSeedScannerPrompt,
+  enrichSeedAnalysis,
+  resolveCropRecord,
+  buildSowingGuidance
+};

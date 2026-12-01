@@ -1,9 +1,5 @@
-/**
- * AgroGuide Comprehensive Insect Pest & Disease Database: cerealsMilletsPests
- * Certified against CIBRC Major Uses Directory & ICAR / State Agricultural Universities Package of Practices.
- */
-
-const CEREALSMILLETS_PESTS = {
+// AgroGuide Comprehensive Crop Pests & Diseases Module: cerealsMilletsPests
+module.exports = {
   "rice": [
     {
       "id": "rice_stem_borer",
@@ -964,6 +960,108 @@ const CEREALSMILLETS_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "maize_common_rust",
+      "cropId": "maize",
+      "name": {
+        "en": "Maize Common Rust",
+        "kn": "ಮೆಕ್ಕೆಜೋಳ ತುಕ್ಕು ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Rust",
+      "scientificName": "Puccinia sorghi",
+      "affectedParts": {
+        "en": "Upper and lower leaf surfaces",
+        "kn": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗ ಮತ್ತು ಕೆಳಭಾಗ"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Small, circular to elongate cinnamon-brown powdery pustules (uredinia) erupting on both leaf surfaces; pustules turn black as teliospores form.",
+        "kn": "ಎಲೆಗಳ ಎರಡೂ ಬದಿಯಲ್ಲಿ ದುಂಡಗಿನ ಅಥವಾ ಉದ್ದನೆಯ ಕಂದು ಬಣ್ಣದ ಪುಡಿಯಂತಹ ತುಕ್ಕು ಗುಳ್ಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Cinnamon-brown raised pustules rupturing leaf epidermis on both sides, unlike Southern Rust (smaller orange pustules mostly on upper surface).",
+        "kn": "ಎಲೆಗಳ ಎರಡೂ ಬದಿಯಲ್ಲಿ ಕಂದು ತುಕ್ಕು ಗುಳ್ಳೆಗಳು ಎದ್ದು ಕಾಣುತ್ತವೆ."
+      },
+      "lifeCycle": {
+        "en": "Airborne urediniospores blow across regions; Oxalis spp. serves as alternate host.",
+        "kn": "ಗಾಳಿಯ ಮೂಲಕ ಬೀಜಕಗಳು ಹರಡುತ್ತವೆ."
+      },
+      "favourableConditions": {
+        "en": "Cool to moderate temperatures (16-23°C) with high relative humidity (>95%) and heavy dew.",
+        "kn": "ತಂಪಾದ ವಾತಾವರಣ (16-23°C) ಮತ್ತು ಹೆಚ್ಚಿನ ಆರ್ದ್ರತೆ."
+      },
+      "likelyCauses": {
+        "en": "Cool to moderate temperatures (16-23°C) with high relative humidity (>95%) and heavy dew.",
+        "kn": "ತಂಪಾದ ವಾತಾವರಣ (16-23°C) ಮತ್ತು ಹೆಚ್ಚಿನ ಆರ್ದ್ರತೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Small, circular to elongate cinnamon-brown powdery pustules (uredinia) erupting on both leaf surfaces; pustules turn black as teliospores form.",
+        "kn": "ಎಲೆಗಳ ಎರಡೂ ಬದಿಯಲ್ಲಿ ದುಂಡಗಿನ ಅಥವಾ ಉದ್ದನೆಯ ಕಂದು ಬಣ್ಣದ ಪುಡಿಯಂತಹ ತುಕ್ಕು ಗುಳ್ಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Grow resistant hybrids; inspect lower leaves early and consult KVK if severity exceeds 10% leaf area.",
+        "kn": "ರೋಗ ನಿರೋಧಕ ತಳಿಗಳನ್ನು ಬೆಳೆಯಿರಿ; ತೀವ್ರತೆ ಹೆಚ್ಚಿದ್ದರೆ KVK ಸಲಹೆ ಪಡೆಯಿರಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Plant resistant maize hybrids; avoid late-season staggered planting.",
+          "kn": "ನಿರೋಧಕ ಮೆಕ್ಕೆಜೋಳ ತಳಿಗಳನ್ನು ಬಳಸಿ."
+        },
+        "mechanical": {
+          "en": "Remove heavily infected volunteer maize plants and Oxalis weeds.",
+          "kn": "ರೋಗಗ್ರಸ್ತ ಸ್ವಯಂಸೇವಕ ಗಿಡಗಳನ್ನು ತೆಗೆದುಹಾಕಿ."
+        },
+        "biological": {
+          "en": "Apply Trichoderma viride or Pseudomonas fluorescens preventive foliar spray.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ ಅಥವಾ ಸೂಡೋಮೊನಾಸ್ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Puccinia sorghi diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "jowar": [
@@ -1112,6 +1210,108 @@ const CEREALSMILLETS_PESTS = {
           "publicationYear": 2023
         }
       ]
+    },
+    {
+      "id": "jowar_grain_smut",
+      "cropId": "jowar",
+      "name": {
+        "en": "Sorghum Grain Smut",
+        "kn": "ಜೋಳದ ಕಾಳು ಕಾಡಿಗೆ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Smut",
+      "scientificName": "Sporisorium sorghi",
+      "affectedParts": {
+        "en": "Developing grains in earhead (panicle)",
+        "kn": "ತೆನೆಯ ಕಾಳುಗಳು"
+      },
+      "growthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "susceptibleGrowthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "symptoms": {
+        "en": "Individual grains in the panicle are replaced by oval, dirty-grey smut sori filled with black powdery spores.",
+        "kn": "ಜೋಳದ ತೆನೆಯಲ್ಲಿ ಕಾಳುಗಳ ಬದಲಾಗಿ ಕಪ್ಪು ಪುಡಿ ತುಂಬಿದ ಬೂದು ಬಣ್ಣದ ಚೀಲಗಳು (ಕಾಡಿಗೆ) ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Only individual grains convert into cylindrical grey sacs, whereas Head Smut converts the entire panicle into a large gall.",
+        "kn": "ಪ್ರತ್ಯೇಕ ಕಾಳುಗಳು ಮಾತ್ರ ಕಪ್ಪು ಪುಡಿಯ ಚೀಲಗಳಾಗಿ ಬದಲಾಗುತ್ತವೆ."
+      },
+      "lifeCycle": {
+        "en": "Externally seed-borne teliospores infect seedlings at germination and grow systemically to the panicle.",
+        "kn": "ಬೀಜದ ಮೇಲಿರುವ ಬೀಜಕಗಳಿಂದ ಮೊಳಕೆಯ ಹಂತದಲ್ಲಿ ಸೋಂಕು ಉಂಟಾಗುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Cool, moist soil during seed germination (20-25°C).",
+        "kn": "ಬಿತ್ತನೆ ಸಮಯದಲ್ಲಿ ತಂಪಾದ ಮತ್ತು ತೇವಾಂಶವಿರುವ ಮಣ್ಣು."
+      },
+      "likelyCauses": {
+        "en": "Cool, moist soil during seed germination (20-25°C).",
+        "kn": "ಬಿತ್ತನೆ ಸಮಯದಲ್ಲಿ ತಂಪಾದ ಮತ್ತು ತೇವಾಂಶವಿರುವ ಮಣ್ಣು."
+      },
+      "damageCharacteristics": {
+        "en": "Individual grains in the panicle are replaced by oval, dirty-grey smut sori filled with black powdery spores.",
+        "kn": "ಜೋಳದ ತೆನೆಯಲ್ಲಿ ಕಾಳುಗಳ ಬದಲಾಗಿ ಕಪ್ಪು ಪುಡಿ ತುಂಬಿದ ಬೂದು ಬಣ್ಣದ ಚೀಲಗಳು (ಕಾಡಿಗೆ) ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Rogue out smutted earheads in polythene bags before spores burst; burn safely.",
+        "kn": "ಕಾಡಿಗೆ ತೆನೆಗಳನ್ನು ಪ್ಲಾಸ್ಟಿಕ್ ಚೀಲದಲ್ಲಿ ಕತ್ತರಿಸಿ ಸುಟ್ಟು ನಾಶಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Use certified disease-free seed; practice 2-year crop rotation with pulses.",
+          "kn": "ಪ್ರಮಾಣಿತ ರೋಗಮುಕ್ತ ಬೀಜ ಬಳಸಿ."
+        },
+        "mechanical": {
+          "en": "Carefully bag and destroy smutted heads prior to threshing.",
+          "kn": "ಒಕ್ಕಣೆಗೆ ಮುನ್ನ ಕಾಡಿಗೆ ತೆನೆಗಳನ್ನು ಬೇರ್ಪಡಿಸಿ ಸುಡಿ."
+        },
+        "biological": {
+          "en": "Seed biopriming with Trichoderma harzianum @ 10 g/kg seed.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ 10 ಗ್ರಾಂ/ಕೆಜಿ ಬೀಜೋಪಚಾರ ಮಾಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Sporisorium sorghi diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "bajra": [
@@ -1249,6 +1449,108 @@ const CEREALSMILLETS_PESTS = {
           "supportedFacts": "Atherigona approximata biology and damage symptoms in pearl millet",
           "verificationStatus": "verified",
           "publicationYear": 2023
+        }
+      ]
+    },
+    {
+      "id": "bajra_downy_mildew",
+      "cropId": "bajra",
+      "name": {
+        "en": "Pearl Millet Downy Mildew (Green Ear)",
+        "kn": "ಸಜ್ಜೆ ಹಸಿರು ತೆನೆ ರೋಗ (ತುಪ್ಪಳ ರೋಗ)"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Oomycete / Downy Mildew",
+      "scientificName": "Sclerospora graminicola",
+      "affectedParts": {
+        "en": "Leaves and earhead (floral parts)",
+        "kn": "ಎಲೆಗಳು ಮತ್ತು ತೆನೆ"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Chlorotic streaks starting at leaf base turning necrotic; white downy growth on leaf underside in humid mornings; earheads transform into twisted green leafy structures (green ear).",
+        "kn": "ಎಲೆಗಳ ಬುಡದಿಂದ ಹಳದಿ ಗೆರೆಗಳು, ಹಿಂಭಾಗದಲ್ಲಿ ಬಿಳಿ ತುಪ್ಪಳ ಮತ್ತು ತೆನೆಯು ಹಸಿರು ಎಲೆಗಳಂತೆ ಮಾರ್ಪಡುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Diagnostic transformation of floral spikelets into green leaf-like structures (phyllody/green ear) with white abaxial downy sporulation.",
+        "kn": "ತೆನೆಯು ಹಸಿರು ಎಲೆಯಂತೆ ಬದಲಾಗುವುದು ಇದರ ಮುಖ್ಯ ಗುರುತು."
+      },
+      "lifeCycle": {
+        "en": "Soil-borne oospores and seed-borne mycelium initiate primary infection; sporangia spread secondary disease.",
+        "kn": "ಮಣ್ಣು ಮತ್ತು ಬೀಜದ ಮೂಲಕ ಪ್ರಾಥಮಿಕ ಸೋಂಕು ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "High humidity (>85%), cloudy drizzling weather, and 20-28°C temperatures.",
+        "kn": "ಹೆಚ್ಚಿನ ಆರ್ದ್ರತೆ ಮತ್ತು ಮೋಡ ಕವಿದ ವಾತಾವರಣ."
+      },
+      "likelyCauses": {
+        "en": "High humidity (>85%), cloudy drizzling weather, and 20-28°C temperatures.",
+        "kn": "ಹೆಚ್ಚಿನ ಆರ್ದ್ರತೆ ಮತ್ತು ಮೋಡ ಕವಿದ ವಾತಾವರಣ."
+      },
+      "damageCharacteristics": {
+        "en": "Chlorotic streaks starting at leaf base turning necrotic; white downy growth on leaf underside in humid mornings; earheads transform into twisted green leafy structures (green ear).",
+        "kn": "ಎಲೆಗಳ ಬುಡದಿಂದ ಹಳದಿ ಗೆರೆಗಳು, ಹಿಂಭಾಗದಲ್ಲಿ ಬಿಳಿ ತುಪ್ಪಳ ಮತ್ತು ತೆನೆಯು ಹಸಿರು ಎಲೆಗಳಂತೆ ಮಾರ್ಪಡುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Rogue out infected seedlings within 20-25 days of sowing.",
+        "kn": "ಬಿತ್ತನೆಯ 20-25 ದಿನಗಳಲ್ಲಿ ರೋಗಗ್ರಸ್ತ ಸಸಿಗಳನ್ನು ಕಿತ್ತು ನಾಶಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Cultivate resistant hybrids (e.g., HHB-67 Improved, ICMH-356); deep summer ploughing.",
+          "kn": "ನಿರೋಧಕ ಸಜ್ಜೆ ತಳಿಗಳನ್ನು ಬೆಳೆಯಿರಿ."
+        },
+        "mechanical": {
+          "en": "Uproot and burn green-ear affected plants before oospore shedding.",
+          "kn": "ಹಸಿರು ತೆನೆ ಪೀಡಿತ ಗಿಡಗಳನ್ನು ಕಿತ್ತು ಸುಡಿ."
+        },
+        "biological": {
+          "en": "Seed treatment with Pseudomonas fluorescens @ 10 g/kg seed.",
+          "kn": "ಸೂಡೋಮೊನಾಸ್ ಬೀಜೋಪಚಾರ ಮಾಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Sclerospora graminicola diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
         }
       ]
     }
@@ -1392,6 +1694,108 @@ const CEREALSMILLETS_PESTS = {
           "publicationYear": 2023
         }
       ]
+    },
+    {
+      "id": "wheat_leaf_rust",
+      "cropId": "wheat",
+      "name": {
+        "en": "Wheat Leaf Rust (Brown Rust)",
+        "kn": "ಗೋಧಿ ಎಲೆ ತುಕ್ಕು ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Rust",
+      "scientificName": "Puccinia triticina",
+      "affectedParts": {
+        "en": "Leaf blades and leaf sheaths",
+        "kn": "ಎಲೆಗಳು ಮತ್ತು ಎಲೆ ಹೊದಿಕೆ"
+      },
+      "growthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "susceptibleGrowthStages": [
+        "vegetative",
+        "flowering",
+        "fruiting"
+      ],
+      "symptoms": {
+        "en": "Small, round-to-oval orange-brown uredinial pustules scattered irregularly on upper leaf surface; leaves dry prematurely.",
+        "kn": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಕಿತ್ತಳೆ-ಕಂದು ಬಣ್ಣದ ಸಣ್ಣ ಗುಳ್ಳೆಗಳು ಚದುರಿದಂತೆ ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Distinguished from Stripe Rust (yellow pustules arranged in linear stripes) and Stem Rust (dark brick-red pustules tearing epidermis).",
+        "kn": "ಸಾಲುಗಳಿಲ್ಲದ ಕಿತ್ತಳೆ-ಕಂದು ಗುಳ್ಳೆಗಳು ಇದನ್ನು ಹಳದಿ ತುಕ್ಕು ರೋಗದಿಂದ ಪ್ರತ್ಯೇಕಿಸುತ್ತವೆ."
+      },
+      "lifeCycle": {
+        "en": "Wind-borne urediniospores travel long distances across wheat belts.",
+        "kn": "ಗಾಳಿಯ ಮೂಲಕ ಬೀಜಕಗಳು ಹರಡುತ್ತವೆ."
+      },
+      "favourableConditions": {
+        "en": "Temperatures 15-25°C with overnight dew formation.",
+        "kn": "15-25°C ಉಷ್ಣಾಂಶ ಮತ್ತು ರಾತ್ರಿಯ ಇಬ್ಬನಿ."
+      },
+      "likelyCauses": {
+        "en": "Temperatures 15-25°C with overnight dew formation.",
+        "kn": "15-25°C ಉಷ್ಣಾಂಶ ಮತ್ತು ರಾತ್ರಿಯ ಇಬ್ಬನಿ."
+      },
+      "damageCharacteristics": {
+        "en": "Small, round-to-oval orange-brown uredinial pustules scattered irregularly on upper leaf surface; leaves dry prematurely.",
+        "kn": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಕಿತ್ತಳೆ-ಕಂದು ಬಣ್ಣದ ಸಣ್ಣ ಗುಳ್ಳೆಗಳು ಚದುರಿದಂತೆ ಕಾಣಿಸುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Monitor flag leaf closely; consult KVK for approved triazole/strobilurin guidance if threshold reached.",
+        "kn": "ಧ್ವಜ ಎಲೆಯನ್ನು ಗಮನಿಸಿ; ತೀವ್ರತೆ ಇದ್ದರೆ KVK ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Sow rust-resistant wheat varieties (e.g., HD-2967, UAS-304); timely sowing.",
+          "kn": "ತುಕ್ಕು ನಿರೋಧಕ ಗೋಧಿ ತಳಿಗಳನ್ನು ಬಿತ್ತನೆ ಮಾಡಿ."
+        },
+        "mechanical": {
+          "en": "Eliminate volunteer wheat plants during off-season.",
+          "kn": "ಬೇಸಿಗೆಯಲ್ಲಿ ಸ್ವಯಂಸೇವಕ ಗೋಧಿ ಗಿಡಗಳನ್ನು ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Balanced NPK nutrition avoiding excessive late nitrogen.",
+          "kn": "ಸಮತೋಲಿತ NPK ಗೊಬ್ಬರ ಬಳಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Puccinia triticina diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "foxtail_millet": [
@@ -1529,6 +1933,106 @@ const CEREALSMILLETS_PESTS = {
           "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (FOXTAIL_MILLET)",
           "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
           "supportedFacts": "Uromyces setariae-italicae symptoms and Mancozeb recommendation",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "foxtail_millet_shoot_fly",
+      "cropId": "foxtail_millet",
+      "name": {
+        "en": "Foxtail Millet Shoot Fly",
+        "kn": "ನವಣೆ ಸುಳಿ ನೊಣ"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Dipteran Shoot Fly",
+      "scientificName": "Atherigona atripalpis",
+      "affectedParts": {
+        "en": "Central shoot / seedling whorl",
+        "kn": "ಸಸಿಗಳ ಕೇಂದ್ರ ಸುಳಿ"
+      },
+      "growthStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "susceptibleGrowthStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "symptoms": {
+        "en": "Maggot bores into central shoot of young seedlings (1-4 weeks old), causing drying and wilting of central leaf (\"dead heart\") with foul smell.",
+        "kn": "ಎಳೆಯ ಸಸಿಗಳ ಕೇಂದ್ರ ಸುಳಿಯನ್ನು ಹುಳು ಕೊರೆದು ಒಣಗಿಸುತ್ತದೆ (ಸುಳಿ ಒಣಗುವಿಕೆ / ಡೆಡ್ ಹಾರ್ಟ್)."
+      },
+      "identification": {
+        "en": "Central leaf pulls out easily and base shows rotting with tiny white legless maggot inside.",
+        "kn": "ಒಣಗಿದ ಸುಳಿಯನ್ನು ಎಳೆದರೆ ಸುಲಭವಾಗಿ ಬರುತ್ತದೆ ಮತ್ತು ಬುಡ ಕೊಳೆತಿರುತ್ತದೆ."
+      },
+      "lifeCycle": {
+        "en": "Adult fly lays cigar-shaped white eggs under leaves; maggots feed inside growing point and pupate in soil.",
+        "kn": "ನೊಣಗಳು ಎಲೆಯ ಕೆಳಭಾಗದಲ್ಲಿ ಮೊಟ್ಟೆ ಇಡುತ್ತವೆ; ಮರಿಹುಳು ಸುಳಿ ತಿನ್ನುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Delayed monsoon sowing and continuous dry spells.",
+        "kn": "ತಡವಾದ ಬಿತ್ತನೆ ಮತ್ತು ಶುಷ್ಕ ವಾತಾವರಣ."
+      },
+      "likelyCauses": {
+        "en": "Delayed monsoon sowing and continuous dry spells.",
+        "kn": "ತಡವಾದ ಬಿತ್ತನೆ ಮತ್ತು ಶುಷ್ಕ ವಾತಾವರಣ."
+      },
+      "damageCharacteristics": {
+        "en": "Maggot bores into central shoot of young seedlings (1-4 weeks old), causing drying and wilting of central leaf (\"dead heart\") with foul smell.",
+        "kn": "ಎಳೆಯ ಸಸಿಗಳ ಕೇಂದ್ರ ಸುಳಿಯನ್ನು ಹುಳು ಕೊರೆದು ಒಣಗಿಸುತ್ತದೆ (ಸುಳಿ ಒಣಗುವಿಕೆ / ಡೆಡ್ ಹಾರ್ಟ್)."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Sow early with onset of monsoon; pull out and destroy dead-heart seedlings.",
+        "kn": "ಮುಂಗಾರು ಆರಂಭದಲ್ಲೇ ಬಿತ್ತನೆ ಮಾಡಿ; ಸುಳಿ ಒಣಗಿದ ಸಸಿಗಳನ್ನು ಕಿತ್ತು ನಾಶಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Early synchronous sowing across village; higher seed rate (thinning damaged plants later).",
+          "kn": "ಸಕಾಲಿಕ ಬಿತ್ತನೆ ಮತ್ತು ಸ್ವಲ್ಪ ಹೆಚ್ಚಿನ ಬೀಜ ಪ್ರಮಾಣ."
+        },
+        "mechanical": {
+          "en": "Use fish-meal baited sticky traps @ 5/acre to monitor and trap adult flies.",
+          "kn": "ಎಕರೆಗೆ 5 ಮೀನು ಆಹಾರದ ಬಲೆಗಳನ್ನು ಅಳವಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray 5% Neem Seed Kernel Extract (NSKE) at 7 and 14 days after emergence.",
+          "kn": "ಮೊಳಕೆಯೊಡೆದ 7 ಮತ್ತು 14 ದಿನಕ್ಕೆ ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Atherigona atripalpis diagnostic symptoms, biology, and non-chemical IPM management",
           "verificationStatus": "verified",
           "publicationYear": 2024
         }
@@ -1672,6 +2176,108 @@ const CEREALSMILLETS_PESTS = {
           "publicationYear": 2023
         }
       ]
+    },
+    {
+      "id": "little_millet_smut",
+      "cropId": "little_millet",
+      "name": {
+        "en": "Little Millet Grain Smut",
+        "kn": "ಸಾಮೆ ಕಾಡಿಗೆ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Smut",
+      "scientificName": "Macalpinomyces sharmae",
+      "affectedParts": {
+        "en": "Panicle spikelets and grains",
+        "kn": "ತೆನೆ ಮತ್ತು ಕಾಳುಗಳು"
+      },
+      "growthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "susceptibleGrowthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "symptoms": {
+        "en": "Affected ovaries swell into small grey-green sori that rupture to release dark brown to black spore masses.",
+        "kn": "ತೆನೆಯಲ್ಲಿ ಕಾಳುಗಳು ಬೂದು-ಹಸಿರು ಚೀಲಗಳಾಗಿ ಉಬ್ಬಿ ಒಡೆದು ಕಪ್ಪು ಪುಡಿ ಹೊರಬರುತ್ತದೆ."
+      },
+      "identification": {
+        "en": "Localized smut sori in spikelets without distorting vegetative leaves.",
+        "kn": "ತೆನೆಯ ಕಾಳುಗಳಲ್ಲಿ ಮಾತ್ರ ಕಪ್ಪು ಚೀಲಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Seed- and soil-borne teliospores infect emerging shoots.",
+        "kn": "ಬೀಜ ಮತ್ತು ಮಣ್ಣಿನ ಮೂಲಕ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Warm humid flowering window.",
+        "kn": "ಹೂವಾಡುವ ಸಮಯದಲ್ಲಿ ಬೆಚ್ಚಗಿನ ಆರ್ದ್ರತೆ."
+      },
+      "likelyCauses": {
+        "en": "Warm humid flowering window.",
+        "kn": "ಹೂವಾಡುವ ಸಮಯದಲ್ಲಿ ಬೆಚ್ಚಗಿನ ಆರ್ದ್ರತೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Affected ovaries swell into small grey-green sori that rupture to release dark brown to black spore masses.",
+        "kn": "ತೆನೆಯಲ್ಲಿ ಕಾಳುಗಳು ಬೂದು-ಹಸಿರು ಚೀಲಗಳಾಗಿ ಉಬ್ಬಿ ಒಡೆದು ಕಪ್ಪು ಪುಡಿ ಹೊರಬರುತ್ತದೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Collect and destroy smutted panicles before threshing.",
+        "kn": "ಕಾಡಿಗೆ ತೆನೆಗಳನ್ನು ಕತ್ತರಿಸಿ ನಾಶಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Use clean seed from disease-free plots; rotate with pulses.",
+          "kn": "ರೋಗಮುಕ್ತ ಬೀಜ ಮತ್ತು ಬೆಳೆ ಪರಿವರ್ತನೆ ಬಳಸಿ."
+        },
+        "mechanical": {
+          "en": "Hand-pick infected earheads in polythene bags.",
+          "kn": "ಸೋಂಕಿತ ತೆನೆಗಳನ್ನು ಕೈಯಿಂದ ಆರಿಸಿ ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Seed treatment with Trichoderma viride @ 5 g/kg seed.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ ಬೀಜೋಪಚಾರ ಮಾಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Macalpinomyces sharmae diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "barnyard_millet": [
@@ -1807,6 +2413,108 @@ const CEREALSMILLETS_PESTS = {
           "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (BARNYARD_MILLET)",
           "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
           "supportedFacts": "Atherigona biseta shoot fly damage on Echinochloa frumentacea",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "barnyard_millet_smut",
+      "cropId": "barnyard_millet",
+      "name": {
+        "en": "Barnyard Millet Head Smut",
+        "kn": "ಊದಲು ಕಾಡಿಗೆ ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Smut",
+      "scientificName": "Ustilago panici-frumentacei",
+      "affectedParts": {
+        "en": "Panicle and developing spikelets",
+        "kn": "ತೆನೆ ಮತ್ತು ಕಾಳುಗಳು"
+      },
+      "growthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "susceptibleGrowthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "symptoms": {
+        "en": "Infected spikelets turn into swollen gall-like sori 2-3 times normal grain size, filled with black powdery spores.",
+        "kn": "ತೆನೆಯ ಕಾಳುಗಳು ಸಾಮಾನ್ಯಕ್ಕಿಂತ 2-3 ಪಟ್ಟು ದೊಡ್ಡದಾದ ಕಪ್ಪು ಪುಡಿ ತುಂಬಿದ ಗಂಟುಗಳಾಗುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Swollen smut sori replacing grains in panicle branches.",
+        "kn": "ತೆನೆಯಲ್ಲಿ ಉಬ್ಬಿದ ಕಪ್ಪು ಗಂಟುಗಳು."
+      },
+      "lifeCycle": {
+        "en": "Externally seed-borne spores infect seedlings during emergence.",
+        "kn": "ಬೀಜದ ಮೇಲಿನ ಬೀಜಕಗಳಿಂದ ಸೋಂಕು ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Warm moist sowing conditions.",
+        "kn": "ತೇವಾಂಶಯುಕ್ತ ಬಿತ್ತನೆ ವಾತಾವರಣ."
+      },
+      "likelyCauses": {
+        "en": "Warm moist sowing conditions.",
+        "kn": "ತೇವಾಂಶಯುಕ್ತ ಬಿತ್ತನೆ ವಾತಾವರಣ."
+      },
+      "damageCharacteristics": {
+        "en": "Infected spikelets turn into swollen gall-like sori 2-3 times normal grain size, filled with black powdery spores.",
+        "kn": "ತೆನೆಯ ಕಾಳುಗಳು ಸಾಮಾನ್ಯಕ್ಕಿಂತ 2-3 ಪಟ್ಟು ದೊಡ್ಡದಾದ ಕಪ್ಪು ಪುಡಿ ತುಂಬಿದ ಗಂಟುಗಳಾಗುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Remove and burn affected panicles before spore dispersal.",
+        "kn": "ಬೀಜಕ ಹರಡುವ ಮುನ್ನ ರೋಗಗ್ರಸ್ತ ತೆನೆಗಳನ್ನು ಸುಡಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Use healthy seed and follow 2-year crop rotation.",
+          "kn": "ಆರೋಗ್ಯಕರ ಬೀಜ ಮತ್ತು ಬೆಳೆ ಪರಿವರ್ತನೆ ಅನುಸರಿಸಿ."
+        },
+        "mechanical": {
+          "en": "Rogue out smutted plants prior to harvest.",
+          "kn": "ಕೊಯ್ಲಿಗೆ ಮುನ್ನ ರೋಗಗ್ರಸ್ತ ಗಿಡಗಳನ್ನು ತೆಗೆಯಿರಿ."
+        },
+        "biological": {
+          "en": "Treat seeds with Trichoderma viride @ 4 g/kg before sowing.",
+          "kn": "ಟ್ರೈಕೋಡರ್ಮಾ 4 ಗ್ರಾಂ/ಕೆಜಿ ಬೀಜೋಪಚಾರ ಮಾಡಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Ustilago panici-frumentacei diagnostic symptoms, biology, and non-chemical IPM management",
           "verificationStatus": "verified",
           "publicationYear": 2024
         }
@@ -1950,9 +2658,106 @@ const CEREALSMILLETS_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "kodo_millet_shoot_fly",
+      "cropId": "kodo_millet",
+      "name": {
+        "en": "Kodo Millet Shoot Fly",
+        "kn": "ಹಾರಕ ಸುಳಿ ನೊಣ"
+      },
+      "type": "pest",
+      "problemType": "insect_pest",
+      "pestCategory": "Dipteran Shoot Fly",
+      "scientificName": "Atherigona simplex",
+      "affectedParts": {
+        "en": "Seedling central shoot and tillers",
+        "kn": "ಸಸಿಗಳ ಸುಳಿ ಮತ್ತು ಕವಲುಗಳು"
+      },
+      "growthStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "susceptibleGrowthStages": [
+        "seedling",
+        "vegetative"
+      ],
+      "symptoms": {
+        "en": "Central shoot withers and dies (\"dead heart\") in 1-3 week old seedlings; induces excessive side tillering.",
+        "kn": "1-3 ವಾರದ ಸಸಿಗಳಲ್ಲಿ ಕೇಂದ್ರ ಸುಳಿ ಒಣಗಿ ಸಾಯುತ್ತದೆ ಮತ್ತು ಪಕ್ಕದ ಕವಲುಗಳು ಹೆಚ್ಚಾಗುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Dead heart in young kodo millet seedlings with white maggot at shoot base.",
+        "kn": "ಎಳೆಯ ಸಸಿಯಲ್ಲಿ ಸುಳಿ ಒಣಗುವಿಕೆ ಮತ್ತು ಬುಡದಲ್ಲಿ ಬಿಳಿ ಹುಳು."
+      },
+      "lifeCycle": {
+        "en": "Egg -> Maggot (feeds 8-10 days) -> Puparium in shoot/soil -> Adult fly.",
+        "kn": "ಮೊಟ್ಟೆ -> ಮರಿಹುಳು -> ಕೋಶಾವಸ್ಥೆ -> ನೊಣ."
+      },
+      "favourableConditions": {
+        "en": "Late sowing in July-August.",
+        "kn": "ಜುಲೈ-ಆಗಸ್ಟ್ ತಡ ಬಿತ್ತನೆ."
+      },
+      "likelyCauses": {
+        "en": "Late sowing in July-August.",
+        "kn": "ಜುಲೈ-ಆಗಸ್ಟ್ ತಡ ಬಿತ್ತನೆ."
+      },
+      "damageCharacteristics": {
+        "en": "Central shoot withers and dies (\"dead heart\") in 1-3 week old seedlings; induces excessive side tillering.",
+        "kn": "1-3 ವಾರದ ಸಸಿಗಳಲ್ಲಿ ಕೇಂದ್ರ ಸುಳಿ ಒಣಗಿ ಸಾಯುತ್ತದೆ ಮತ್ತು ಪಕ್ಕದ ಕವಲುಗಳು ಹೆಚ್ಚಾಗುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Remove dead-heart seedlings and spray 5% NSKE.",
+        "kn": "ಸುಳಿ ಒಣಗಿದ ಸಸಿಗಳನ್ನು ಕಿತ್ತು ಶೇ.5 ಬೇವಿನ ಕಷಾಯ ಸಿಂಪಡಿಸಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Timely sowing at monsoon onset; intercrop with pulses.",
+          "kn": "ಸಕಾಲಿಕ ಬಿತ್ತನೆ ಮತ್ತು ದ್ವಿದಳ ಧಾನ್ಯಗಳೊಂದಿಗೆ ಮಿಶ್ರಬೆಳೆ."
+        },
+        "mechanical": {
+          "en": "Install fish-meal traps @ 5/acre during seedling stage.",
+          "kn": "ಎಕರೆಗೆ 5 ಬಲೆಗಳನ್ನು ಇರಿಸಿ."
+        },
+        "biological": {
+          "en": "Botanical spray of Neem oil 3 ml/L.",
+          "kn": "ಬೇವಿನ ಎಣ್ಣೆ 3 ಮಿ.ಲೀ/ಲೀ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIMR / UAS Bengaluru"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIMR / UAS Bengaluru",
+          "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+          "sourceUrl": "https://uasbangalore.edu.in",
+          "supportedFacts": "Atherigona simplex diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ]
 };
-
-module.exports = CEREALSMILLETS_PESTS;
-Object.assign(module.exports, CEREALSMILLETS_PESTS, { CEREALSMILLETS_PESTS });

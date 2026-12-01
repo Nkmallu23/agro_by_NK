@@ -4,6 +4,8 @@ const diseases = require('../data/diseases');
 const crops = require('../data/crops');
 const organicData = require('../data/organic');
 const pesticides = require('../data/pesticides');
+const { searchForAssistant } = require('../services/agriculturalKnowledgeService');
+const { searchFertilizersForAssistant } = require('../services/fertilizerAnalysisService');
 
 const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 
@@ -443,16 +445,36 @@ router.post('/chat', async (req, res) => {
       }
     }
 
-    // Get the latest user query
+    // Get the latest user query & retrieve verified AgroGuide knowledge records
     const latestUserMsg = [...messages].reverse().find(m => m.role === 'user');
     const userQuery = latestUserMsg ? latestUserMsg.content.trim() : '';
+    const matchedKnowledge = searchForAssistant(userQuery, 3);
+    const matchedFertilizers = searchFertilizersForAssistant(userQuery, 2);
+    const verifiedRecordsMeta = matchedKnowledge.map((r) => ({
+      id: r.id,
+      cropId: r.cropId,
+      cropName: r.cropName,
+      name: r.name,
+      scientificName: r.scientificName,
+      problemType: r.problemType,
+      cropDiseaseLink: `/crop-diseases?crop=${r.cropId}&q=${encodeURIComponent(r.id)}`
+    }));
 
     const apiKey = getGeminiApiKey();
 
     // 2. If API Key is present, try Google Gemini
     if (apiKey) {
       try {
-        const systemPrompt = buildGeminiSystemPrompt(language, cropContext);
+        let systemPrompt = buildGeminiSystemPrompt(language, cropContext);
+        if (matchedKnowledge.length > 0 || matchedFertilizers.length > 0) {
+          const kbContext = matchedKnowledge.map((r) =>
+            `- [${r.cropName?.en} / ${r.cropName?.kn}] ${r.name?.en} (${r.scientificName}): Symptoms: ${r.symptoms?.en}. IPM Cultural: ${r.ipm?.cultural?.en || 'N/A'}. Biological: ${r.ipm?.biological?.en || 'N/A'}.`
+          ).join('\n');
+          const fertContext = matchedFertilizers.map((f) =>
+            `- [FERTILIZER] ${f.name.en} (${f.grade}): Uses: ${f.primaryUses.en}. Methods: ${f.applicationMethods.join(', ')}. Restrictions: ${f.restrictions.en}`
+          ).join('\n');
+          systemPrompt += `\n\nVERIFIED AGROGUIDE DATABASE RECORDS FOR THIS QUERY:\n${[kbContext, fertContext].filter(Boolean).join('\n')}\nDistinguish verified AgroGuide database facts from general AI guidance, and never invent chemical approvals.`;
+        }
 
         // Format conversation history for Gemini API
         // Gemini expects roles: 'user' and 'model'
@@ -515,7 +537,8 @@ router.post('/chat', async (req, res) => {
                 summary: parsed.summary || '',
                 verifiedFacts: Array.isArray(parsed.verifiedFacts) ? parsed.verifiedFacts : [],
                 suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
-                suggestedFollowUps: Array.isArray(parsed.suggestedFollowUps) ? parsed.suggestedFollowUps : []
+                suggestedFollowUps: Array.isArray(parsed.suggestedFollowUps) ? parsed.suggestedFollowUps : [],
+                verifiedRecords: verifiedRecordsMeta
               }
             });
           }
@@ -531,6 +554,13 @@ router.post('/chat', async (req, res) => {
 
     // 3. Fallback to AgroGuide Local Agricultural Advisory Engine
     const fallbackResponse = generateLocalAssistantReply(userQuery, language, cropContext);
+    fallbackResponse.verifiedRecords = verifiedRecordsMeta;
+    fallbackResponse.verifiedFertilizers = matchedFertilizers.map((f) => ({
+      fertilizerId: f.fertilizerId,
+      name: f.name,
+      grade: f.grade,
+      primaryUses: f.primaryUses
+    }));
     return res.json({
       success: true,
       isLiveAI: false,

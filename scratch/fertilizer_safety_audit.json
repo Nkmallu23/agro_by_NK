@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-11-27T12:07:25.419Z",
+  "supervisedDemoMode": true,
+  "liveChemicalControlsIssued": 0,
+  "pesticideDifferentiationEnforced": true,
+  "unlabelledGranulesRejectedAsUncertain": true,
+  "conflictingFrontBackLabelsFlagged": true,
+  "unsupportedDosageBlockedWithSoilTestNotice": true,
+  "noBlindAllCropsSuitable": true
+}

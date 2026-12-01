@@ -1,9 +1,5 @@
-/**
- * AgroGuide Comprehensive Insect Pest & Disease Database: oilseedsPests
- * Certified against CIBRC Major Uses Directory & ICAR / State Agricultural Universities Package of Practices.
- */
-
-const OILSEEDS_PESTS = {
+// AgroGuide Comprehensive Crop Pests & Diseases Module: oilseedsPests
+module.exports = {
   "groundnut": [
     {
       "id": "groundnut_tobacco_caterpillar",
@@ -2004,6 +2000,108 @@ const OILSEEDS_PESTS = {
           "publicationYear": 2024
         }
       ]
+    },
+    {
+      "id": "castor_gray_mold",
+      "cropId": "castor",
+      "name": {
+        "en": "Castor Gray Mold (Botrytis Capsule Rot)",
+        "kn": "ಹರಳು ಬೂದು ಬೂಷ್ಟು (ಕಾಯಿ ಕೊಳೆ) ರೋಗ"
+      },
+      "type": "disease",
+      "problemType": "fungal_disease",
+      "pestCategory": "Fungal Capsule Rot",
+      "scientificName": "Amphobotrys ricini (Botrytis ricini)",
+      "affectedParts": {
+        "en": "Inflorescence spikes and developing capsules",
+        "kn": "ಹೂಗೊಂಚಲು ಮತ್ತು ಕಾಯಿಗಳು"
+      },
+      "growthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "susceptibleGrowthStages": [
+        "flowering",
+        "fruiting",
+        "maturity"
+      ],
+      "symptoms": {
+        "en": "Water-soaked lesions on flowers and capsules covered with dense bluish-grey woolly fungal growth; capsules rot and drop.",
+        "kn": "ಹೂವು ಮತ್ತು ಕಾಯಿಗಳ ಮೇಲೆ ನೀರಿನ ಕಲೆಗಳು ಹಾಗೂ ಬೂದು-ನೀಲಿ ಬೂಷ್ಟು ಬೆಳೆದು ಕಾಯಿಗಳು ಕೊಳೆತು ಉದುರುತ್ತವೆ."
+      },
+      "identification": {
+        "en": "Characteristic dense fuzzy grey-olive mold enveloping entire castor racemes during cyclonic rains.",
+        "kn": "ಮಳೆಯ ಸಮಯದಲ್ಲಿ ಹರಳು ಗೊಂಚಲನ್ನು ಆವರಿಸುವ ದಟ್ಟ ಬೂದು ಬೂಷ್ಟು."
+      },
+      "lifeCycle": {
+        "en": "Survives on plant debris and spreads rapidly via wind-blown conidia in rain.",
+        "kn": "ಮಳೆ ಮತ್ತು ಗಾಳಿಯಿಂದ ವೇಗವಾಗಿ ಹರಡುತ್ತದೆ."
+      },
+      "favourableConditions": {
+        "en": "Continuous rainy, cloudy, humid weather (>90% RH) during spike emergence.",
+        "kn": "ಕಾಯಿ ಕಟ್ಟುವಾಗ ನಿರಂತರ ಮಳೆ ಮತ್ತು ಮೋಡ."
+      },
+      "likelyCauses": {
+        "en": "Continuous rainy, cloudy, humid weather (>90% RH) during spike emergence.",
+        "kn": "ಕಾಯಿ ಕಟ್ಟುವಾಗ ನಿರಂತರ ಮಳೆ ಮತ್ತು ಮೋಡ."
+      },
+      "damageCharacteristics": {
+        "en": "Water-soaked lesions on flowers and capsules covered with dense bluish-grey woolly fungal growth; capsules rot and drop.",
+        "kn": "ಹೂವು ಮತ್ತು ಕಾಯಿಗಳ ಮೇಲೆ ನೀರಿನ ಕಲೆಗಳು ಹಾಗೂ ಬೂದು-ನೀಲಿ ಬೂಷ್ಟು ಬೆಳೆದು ಕಾಯಿಗಳು ಕೊಳೆತು ಉದುರುತ್ತವೆ."
+      },
+      "season": {
+        "en": "Kharif and Rabi",
+        "kn": "ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು"
+      },
+      "severity": "medium",
+      "immediateAction": {
+        "en": "Drain excess rainwater; harvest mature unaffected spikes promptly.",
+        "kn": "ಹೆಚ್ಚುವರಿ ಮಳೆ ನೀರು ಬಸಿದುಹೋಗುವಂತೆ ಮಾಡಿ."
+      },
+      "ipm": {
+        "cultural": {
+          "en": "Adjust sowing so flowering escapes peak cyclonic rains; wider spacing (90x60 cm).",
+          "kn": "ಸೂಕ್ತ ಬಿತ್ತನೆ ಸಮಯ ಮತ್ತು ಅಂತರ ಪಾಲಿಸಿ."
+        },
+        "mechanical": {
+          "en": "Prune and destroy infected spikes early to check spread.",
+          "kn": "ರೋಗಗ್ರಸ್ತ ಗೊಂಚಲುಗಳನ್ನು ಕತ್ತರಿಸಿ ನಾಶಪಡಿಸಿ."
+        },
+        "biological": {
+          "en": "Spray Trichoderma viride @ 5 g/L prior to forecast wet spells.",
+          "kn": "ಮಳೆಗೆ ಮುನ್ನ ಟ್ರೈಕೋಡರ್ಮಾ ಸಿಂಪಡಿಸಿ."
+        }
+      },
+      "chemicalControl": [],
+      "verifiedPesticides": [],
+      "organicSolutions": [
+        {
+          "name": "Neem Seed Kernel Extract (NSKE 5%) / Botanical",
+          "dosage": "50 ml/L or per KVK guidance",
+          "preparation": "Prepare fresh botanical decoction and spray during cool hours.",
+          "frequency": "Every 10-14 days as preventative measure"
+        }
+      ],
+      "preventionMeasures": [
+        "Use certified disease-free seed/planting material",
+        "Practice crop rotation and field sanitation"
+      ],
+      "references": [
+        "ICAR-IIOR Hyderabad / UAS Raichur"
+      ],
+      "verificationStatus": "verified",
+      "lastVerifiedDate": "2026-11",
+      "sourceReferences": [
+        {
+          "institution": "ICAR-IIOR Hyderabad / UAS Raichur",
+          "documentTitle": "Oilseeds Integrated Pest & Disease Management",
+          "sourceUrl": "https://icar-iior.org.in",
+          "supportedFacts": "Amphobotrys ricini (Botrytis ricini) diagnostic symptoms, biology, and non-chemical IPM management",
+          "verificationStatus": "verified",
+          "publicationYear": 2024
+        }
+      ]
     }
   ],
   "safflower": [
@@ -2303,6 +2401,3 @@ const OILSEEDS_PESTS = {
     }
   ]
 };
-
-module.exports = OILSEEDS_PESTS;
-Object.assign(module.exports, OILSEEDS_PESTS, { OILSEEDS_PESTS });

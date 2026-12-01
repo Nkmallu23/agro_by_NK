@@ -1,0 +1,974 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/CropDisease.jsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=cdc754a2"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=cdc754a2"; const React = __vite__cjsImport3_react.__esModule ? __vite__cjsImport3_react.default : __vite__cjsImport3_react; const useState = __vite__cjsImport3_react["useState"]; const useEffect = __vite__cjsImport3_react["useEffect"]; const useMemo = __vite__cjsImport3_react["useMemo"];
+import { Link, useSearchParams } from "/node_modules/.vite/deps/react-router-dom.js?v=cdc754a2";
+import { useLanguage } from "/src/context/LanguageContext.jsx";
+import { apiFetch } from "/src/config/api.js";
+import Card from "/src/components/Card.jsx";
+import SearchBar from "/src/components/SearchBar.jsx";
+import VoiceButton from "/src/components/VoiceButton.jsx";
+import LoadingSpinner from "/src/components/LoadingSpinner.jsx";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ShieldCheckIcon,
+  BeakerIcon,
+  BookOpenIcon,
+  FunnelIcon,
+  XMarkIcon
+} from "/node_modules/.vite/deps/@heroicons_react_24_outline.js?v=cdc754a2";
+const PROBLEM_TYPE_OPTIONS = [
+  { id: "all", en: "All Problem Types", kn: "ಎಲ್ಲಾ ಸಮಸ್ಯೆ ವಿಧಗಳು" },
+  { id: "diseases", en: "All Diseases", kn: "ಎಲ್ಲಾ ರೋಗಗಳು" },
+  { id: "pests", en: "All Insect & Mite Pests", kn: "ಎಲ್ಲಾ ಕೀಟ ಮತ್ತು ನುಸಿಗಳು" },
+  { id: "disorders", en: "Nutrient & Abiotic Disorders", kn: "ಪೋಷಕಾಂಶ ಮತ್ತು ಪರಿಸರ ಅಸ್ವಸ್ಥತೆಗಳು" },
+  { id: "fungal_disease", en: "Fungal Diseases", kn: "ಶಿಲೀಂಧ್ರ ರೋಗಗಳು" },
+  { id: "bacterial_disease", en: "Bacterial Diseases", kn: "ಬ್ಯಾಕ್ಟೀರಿಯಾ ರೋಗಗಳು" },
+  { id: "viral_disease", en: "Viral Diseases", kn: "ವೈರಸ್ ರೋಗಗಳು" },
+  { id: "phytoplasma_disease", en: "Phytoplasma Diseases", kn: "ಫೈಟೋಪ್ಲಾಸ್ಮಾ ರೋಗಗಳು" },
+  { id: "insect_pest", en: "Insect Pests", kn: "ಕೀಟ ಬಾಧೆಗಳು" },
+  { id: "mite", en: "Mite Pests", kn: "ನುಸಿ ಬಾಧೆಗಳು" },
+  { id: "nutrient_deficiency", en: "Nutrient Deficiencies", kn: "ಪೋಷಕಾಂಶ ಕೊರತೆ" },
+  { id: "physiological_disorder", en: "Physiological / Waterlogging Stress", kn: "ಶಾರೀರಿಕ / ನೀರು ನಿಲ್ಲುವ ಒತ್ತಡ" }
+];
+const PLANT_PART_OPTIONS = [
+  { id: "all", en: "All Plant Parts", kn: "ಸಸ್ಯದ ಎಲ್ಲಾ ಭಾಗಗಳು" },
+  { id: "leaf", en: "Leaf / Foliage", kn: "ಎಲೆ / ಚಿಗುರು" },
+  { id: "stem", en: "Stem / Branch / Collar", kn: "ಕಾಂಡ / ಕೊಂಬೆ / ಬುಡ" },
+  { id: "root", en: "Root / Tuber / Rhizome", kn: "ಬೇರು / ಗಡ್ಡೆ" },
+  { id: "flower", en: "Flower / Panicle / Bud", kn: "ಹೂವು / ತೆನೆ / ಮೊಗ್ಗು" },
+  { id: "fruit", en: "Fruit / Pod / Grain", kn: "ಹಣ್ಣು / ಕಾಯಿ / ಕಾಳು" },
+  { id: "whole_plant", en: "Whole Plant / Canopy", kn: "ಸಂಪೂರ್ಣ ಸಸ್ಯ" }
+];
+const CROP_CATEGORY_OPTIONS = [
+  { id: "all", en: "All Crop Categories", kn: "ಎಲ್ಲಾ ಬೆಳೆ ವರ್ಗಗಳು" },
+  { id: "cereals", en: "Cereals", kn: "ಧಾನ್ಯಗಳು" },
+  { id: "millets", en: "Millets", kn: "ಸಿರಿಧಾನ್ಯಗಳು" },
+  { id: "pulses", en: "Pulses & Legumes", kn: "ದ್ವಿದಳ ಧಾನ್ಯಗಳು" },
+  { id: "oilseeds", en: "Oilseeds", kn: "ಎಣ್ಣೆಕಾಳುಗಳು" },
+  { id: "vegetables", en: "Vegetables", kn: "ತರಕಾರಿಗಳು" },
+  { id: "fruits", en: "Fruits", kn: "ಹಣ್ಣುಗಳು" },
+  { id: "commercial", en: "Commercial & Plantation", kn: "ವಾಣಿಜ್ಯ ಮತ್ತು ತೋಟಗಾರಿಕೆ" },
+  { id: "spices", en: "Spices & Medicinal", kn: "ಮಸಾಲೆ ಮತ್ತು ಔಷಧೀಯ" }
+];
+export default function CropDisease() {
+  _s();
+  const { language } = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isKn = language === "kn";
+  const [stats, setStats] = useState(null);
+  const [crops, setCrops] = useState([]);
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCropId, setSelectedCropId] = useState(searchParams.get("crop") || "all");
+  const [selectedProblemType, setSelectedProblemType] = useState("all");
+  const [selectedPlantPart, setSelectedPlantPart] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, totalPages: 1, limit: 12 });
+  const [expandedIds, setExpandedIds] = useState({});
+  useEffect(() => {
+    let active = true;
+    Promise.all(
+      [
+        apiFetch("/api/diseases/stats").then((r) => r.json()),
+        apiFetch("/api/diseases/crops").then((r) => r.json())
+      ]
+    ).then(([statsJson, cropsJson]) => {
+      if (!active) return;
+      if (statsJson?.success) setStats(statsJson.stats);
+      if (cropsJson?.success && Array.isArray(cropsJson.crops)) setCrops(cropsJson.crops);
+    }).catch((err) => {
+      console.warn("Failed to fetch knowledge metadata:", err);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const filteredCrops = useMemo(() => {
+    if (selectedCategory === "all") return crops;
+    return crops.filter((c) => c.category === selectedCategory);
+  }, [crops, selectedCategory]);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: "12",
+      includeUniversal: "true"
+    });
+    if (selectedCropId && selectedCropId !== "all") params.set("cropId", selectedCropId);
+    if (selectedCategory && selectedCategory !== "all") params.set("cropCategory", selectedCategory);
+    if (selectedProblemType && selectedProblemType !== "all") params.set("problemType", selectedProblemType);
+    if (selectedPlantPart && selectedPlantPart !== "all") params.set("plantPart", selectedPlantPart);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    apiFetch(`/api/diseases?${params.toString()}`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }).then((json) => {
+      if (!active) return;
+      setRecords(Array.isArray(json.data) ? json.data : []);
+      setPagination({
+        total: json.total || 0,
+        totalPages: json.totalPages || 1,
+        limit: json.limit || 12
+      });
+      setLoading(false);
+    }).catch((err) => {
+      if (!active) return;
+      setError(err.message || "Failed to load agricultural knowledge records.");
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedCropId, selectedCategory, selectedProblemType, selectedPlantPart, searchQuery, page]);
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("all");
+    setSelectedCropId("all");
+    setSelectedProblemType("all");
+    setSelectedPlantPart("all");
+    setPage(1);
+    setSearchParams({});
+  };
+  const hasActiveFilters = searchQuery.trim() !== "" || selectedCategory !== "all" || selectedCropId !== "all" || selectedProblemType !== "all" || selectedPlantPart !== "all";
+  return /* @__PURE__ */ jsxDEV("div", { className: "space-y-6 animate-fade-in", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "bg-gradient-to-r from-green-800 via-emerald-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "flex flex-col md:flex-row md:items-center justify-between gap-4", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "space-y-2", children: [
+          /* @__PURE__ */ jsxDEV("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-bold", children: [
+            /* @__PURE__ */ jsxDEV(BookOpenIcon, { className: "w-4 h-4" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 189,
+              columnNumber: 15
+            }, this),
+            /* @__PURE__ */ jsxDEV("span", { children: isKn ? "ಏಕೀಕೃತ ಕೃಷಿ ಜ್ಞಾನ ಭಂಡಾರ" : "Unified Crop Protection Knowledge Base" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 190,
+              columnNumber: 15
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 188,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("h1", { className: "text-2xl sm:text-3xl font-extrabold", children: isKn ? "ಬೆಳೆ ರೋಗಗಳು, ಕೀಟ ಬಾಧೆ ಮತ್ತು ಅಸ್ವಸ್ಥತೆಗಳ ಮಾರ್ಗದರ್ಶಿ" : "Crop Diseases, Pests & Disorders Directory" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 192,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { className: "text-sm text-emerald-100 max-w-3xl", children: isKn ? "ಎಲ್ಲಾ ಬೆಳೆಗಳ ರೋಗಗಳು, ಕೀಟ ಬಾಧೆಗಳು, ಪೋಷಕಾಂಶ ಕೊರತೆ ಹಾಗೂ ICAR/CIBRC ಸಮಗ್ರ ನಿರ್ವಹಣಾ (IPM) ಮಾಹಿತಿಯನ್ನು ಹುಡುಕಿ." : "Explore verified plant diseases, insect & mite pests, nutrient deficiencies, differential identification, and ICAR/IPM management across all supported crops." }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 195,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 187,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          Link,
+          {
+            to: "/scanner",
+            className: "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow transition-colors shrink-0",
+            children: [
+              /* @__PURE__ */ jsxDEV("span", { children: "📸" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 205,
+                columnNumber: 13
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { children: isKn ? "AI ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್ ತೆರೆಯಿರಿ" : "Open AI Smart Scanner" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 206,
+                columnNumber: 13
+              }, this)
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 201,
+            columnNumber: 11
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 186,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xs text-emerald-200 font-semibold", children: isKn ? "ಒಟ್ಟು ಬೆಂಬಲಿತ ಬೆಳೆಗಳು" : "Supported Crops" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 213,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-black mt-0.5", children: stats ? stats.totalSupportedCrops : "—" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 216,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 212,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xs text-emerald-200 font-semibold", children: isKn ? "ದೃಢೀಕೃತ ರೋಗ ದಾಖಲೆಗಳು" : "Disease Records" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 221,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-black mt-0.5", children: stats ? stats.totalDiseases : "—" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 224,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 220,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xs text-emerald-200 font-semibold", children: isKn ? "ಕೀಟ ಮತ್ತು ನುಸಿ ದಾಖಲೆಗಳು" : "Insect & Mite Pests" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 229,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-black mt-0.5", children: stats ? stats.totalPests : "—" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 232,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 228,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "text-xs text-emerald-200 font-semibold", children: isKn ? "ಪೋಷಕಾಂಶ ಮತ್ತು ಶಾರೀರಿಕ" : "Crop Disorders" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 237,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "text-2xl font-black mt-0.5", children: stats ? stats.totalDisorders : "—" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 240,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 236,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 211,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 185,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV(Card, { className: "p-4 sm:p-6 space-y-4", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "flex flex-col lg:flex-row gap-3", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "flex-1", children: /* @__PURE__ */ jsxDEV(
+          SearchBar,
+          {
+            value: searchQuery,
+            onChange: (val) => {
+              setSearchQuery(val);
+              setPage(1);
+            },
+            placeholder: isKn ? "ಬೆಳೆ (ಭತ್ತ, ಟೊಮೇಟೊ), ರೋಗ, ಕೀಟ, ವೈಜ್ಞಾನಿಕ ಹೆಸರು ಅಥವಾ ಲಕ್ಷಣ ಹುಡುಕಿ..." : "Search crop (Rice, ಭತ್ತ), disease, pest, scientific name, symptoms, or plant part..."
+          },
+          void 0,
+          false,
+          {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 251,
+            columnNumber: 13
+          },
+          this
+        ) }, void 0, false, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 250,
+          columnNumber: 11
+        }, this),
+        hasActiveFilters && /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            onClick: handleClearFilters,
+            className: "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors",
+            children: [
+              /* @__PURE__ */ jsxDEV(XMarkIcon, { className: "w-4 h-4" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 269,
+                columnNumber: 15
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { children: isKn ? "ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ" : "Clear Filters" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 270,
+                columnNumber: 15
+              }, this)
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 265,
+            columnNumber: 11
+          },
+          this
+        )
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 249,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1", children: [
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-[11px] font-bold text-gray-600 mb-1", children: isKn ? "ಬೆಳೆ ವರ್ಗ" : "Crop Category" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 278,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV(
+            "select",
+            {
+              value: selectedCategory,
+              onChange: (e) => {
+                setSelectedCategory(e.target.value);
+                setSelectedCropId("all");
+                setPage(1);
+              },
+              className: "w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500",
+              children: CROP_CATEGORY_OPTIONS.map(
+                (opt) => /* @__PURE__ */ jsxDEV("option", { value: opt.id, children: isKn ? opt.kn : opt.en }, opt.id, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 291,
+                  columnNumber: 15
+                }, this)
+              )
+            },
+            void 0,
+            false,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 281,
+              columnNumber: 13
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 277,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-[11px] font-bold text-gray-600 mb-1", children: isKn ? `ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ (${filteredCrops.length})` : `Select Crop (${filteredCrops.length})` }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 300,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV(
+            "select",
+            {
+              value: selectedCropId,
+              onChange: (e) => {
+                setSelectedCropId(e.target.value);
+                setPage(1);
+              },
+              className: "w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500",
+              children: [
+                /* @__PURE__ */ jsxDEV("option", { value: "all", children: isKn ? "ಎಲ್ಲಾ ಬೆಳೆಗಳು" : "All Supported Crops" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 311,
+                  columnNumber: 15
+                }, this),
+                filteredCrops.map(
+                  (c) => /* @__PURE__ */ jsxDEV("option", { value: c.id, children: [
+                    c.emoji,
+                    " ",
+                    isKn ? `${c.name?.kn} (${c.name?.en})` : `${c.name?.en} (${c.totalRecords})`
+                  ] }, c.id, true, {
+                    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                    lineNumber: 313,
+                    columnNumber: 15
+                  }, this)
+                )
+              ]
+            },
+            void 0,
+            true,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 303,
+              columnNumber: 13
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 299,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-[11px] font-bold text-gray-600 mb-1", children: isKn ? "ಸಮಸ್ಯೆಯ ವಿಧ" : "Problem Classification" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 322,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV(
+            "select",
+            {
+              value: selectedProblemType,
+              onChange: (e) => {
+                setSelectedProblemType(e.target.value);
+                setPage(1);
+              },
+              className: "w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500",
+              children: PROBLEM_TYPE_OPTIONS.map(
+                (opt) => /* @__PURE__ */ jsxDEV("option", { value: opt.id, children: isKn ? opt.kn : opt.en }, opt.id, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 334,
+                  columnNumber: 15
+                }, this)
+              )
+            },
+            void 0,
+            false,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 325,
+              columnNumber: 13
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 321,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("label", { className: "block text-[11px] font-bold text-gray-600 mb-1", children: isKn ? "ಬಾಧಿತ ಸಸ್ಯದ ಭಾಗ" : "Affected Plant Part" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 343,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV(
+            "select",
+            {
+              value: selectedPlantPart,
+              onChange: (e) => {
+                setSelectedPlantPart(e.target.value);
+                setPage(1);
+              },
+              className: "w-full px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500",
+              children: PLANT_PART_OPTIONS.map(
+                (opt) => /* @__PURE__ */ jsxDEV("option", { value: opt.id, children: isKn ? opt.kn : opt.en }, opt.id, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 355,
+                  columnNumber: 15
+                }, this)
+              )
+            },
+            void 0,
+            false,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 346,
+              columnNumber: 13
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 342,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 275,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs text-gray-600", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-1.5 font-semibold", children: [
+          /* @__PURE__ */ jsxDEV(FunnelIcon, { className: "w-4 h-4 text-emerald-600" }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 366,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("span", { children: isKn ? `ಒಟ್ಟು ${pagination.total} ದಾಖಲೆಗಳು ಲಭ್ಯವಿವೆ (ಪುಟ ${page} / ${pagination.totalPages})` : `Showing ${records.length} of ${pagination.total} verified records (Page ${page} of ${pagination.totalPages})` }, void 0, false, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 367,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 365,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("span", { className: "text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 font-medium", children: isKn ? "ಶೈಕ್ಷಣಿಕ ಉಲ್ಲೇಖ ಮಾತ್ರ — ರಾಸಾಯನಿಕ ಸಿಂಪಡಣೆಗೆ ಮುನ್ನ KVK ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ." : "Educational reference only — consult your local KVK officer before chemical treatment." }, void 0, false, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 373,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 364,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 248,
+      columnNumber: 7
+    }, this),
+    loading ? /* @__PURE__ */ jsxDEV("div", { className: "py-12 flex justify-center", children: /* @__PURE__ */ jsxDEV(LoadingSpinner, {}, void 0, false, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 384,
+      columnNumber: 11
+    }, this) }, void 0, false, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 383,
+      columnNumber: 7
+    }, this) : error ? /* @__PURE__ */ jsxDEV(Card, { className: "p-6 text-center text-red-700 bg-red-50 border border-red-200", children: /* @__PURE__ */ jsxDEV("p", { className: "font-bold text-sm", children: error }, void 0, false, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 388,
+      columnNumber: 11
+    }, this) }, void 0, false, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 387,
+      columnNumber: 7
+    }, this) : records.length === 0 ? /* @__PURE__ */ jsxDEV(Card, { className: "p-8 text-center space-y-3", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "text-4xl", children: "🌾" }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 392,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("h3", { className: "font-bold text-gray-800", children: isKn ? "ಹೊಂದಾಣಿಕೆಯ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ" : "No matching disease or pest records found" }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 393,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "text-xs text-gray-500", children: isKn ? "ದಯವಿಟ್ಟು ಹುಡುಕಾಟದ ಪದ ಅಥವಾ ಫಿಲ್ಟರ್ ಬದಲಿಸಿ." : "Try adjusting your search keywords or clearing filters." }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 396,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 391,
+      columnNumber: 7
+    }, this) : /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-5", children: records.map((item) => {
+      const isExpanded = Boolean(expandedIds[item.id]);
+      const probTitle = isKn ? item.name?.kn || item.name?.en : item.name?.en;
+      const cropTitle = isKn ? item.cropName?.kn || item.cropName?.en : item.cropName?.en;
+      const symText = isKn ? item.symptoms?.kn || item.symptoms?.en : item.symptoms?.en;
+      const catLabel = isKn ? item.problemCategoryLabel?.kn : item.problemCategoryLabel?.en;
+      return /* @__PURE__ */ jsxDEV(Card, { className: "p-5 flex flex-col justify-between space-y-4 border border-emerald-100 hover:border-emerald-300 transition-all", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "space-y-3", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-start justify-between gap-3", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "flex items-start gap-3 min-w-0", children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl shrink-0", children: item.problemCategoryLabel?.icon || item.cropEmoji || "🌿" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 415,
+                columnNumber: 23
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { className: "min-w-0", children: [
+                /* @__PURE__ */ jsxDEV("div", { className: "flex flex-wrap items-center gap-1.5 mb-1", children: [
+                  /* @__PURE__ */ jsxDEV("span", { className: "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold", children: [
+                    item.cropEmoji,
+                    " ",
+                    cropTitle
+                  ] }, void 0, true, {
+                    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                    lineNumber: 420,
+                    columnNumber: 27
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("span", { className: "px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold", children: catLabel }, void 0, false, {
+                    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                    lineNumber: 423,
+                    columnNumber: 27
+                  }, this),
+                  item.severity && /* @__PURE__ */ jsxDEV("span", { className: "px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold capitalize", children: isKn ? `ತೀವ್ರತೆ: ${item.severity}` : `Profile Severity: ${item.severity}` }, void 0, false, {
+                    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                    lineNumber: 427,
+                    columnNumber: 25
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 419,
+                  columnNumber: 25
+                }, this),
+                /* @__PURE__ */ jsxDEV("h3", { className: "text-base sm:text-lg font-extrabold text-gray-900 leading-snug", children: probTitle }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 432,
+                  columnNumber: 25
+                }, this),
+                item.scientificName && item.scientificName !== "Not specified" && /* @__PURE__ */ jsxDEV("p", { className: "text-xs text-emerald-700 italic font-medium", children: item.scientificName }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 436,
+                  columnNumber: 23
+                }, this)
+              ] }, void 0, true, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 418,
+                columnNumber: 23
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 414,
+              columnNumber: 21
+            }, this),
+            /* @__PURE__ */ jsxDEV(VoiceButton, { text: `${probTitle}. ${symText}`, lang: isKn ? "kn-IN" : "en-IN" }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 441,
+              columnNumber: 21
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 413,
+            columnNumber: 19
+          }, this),
+          /* @__PURE__ */ jsxDEV("p", { className: "text-xs sm:text-sm text-gray-700 leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100", children: [
+            /* @__PURE__ */ jsxDEV("span", { className: "font-bold text-gray-900", children: isKn ? "ಮುಖ್ಯ ಲಕ್ಷಣಗಳು: " : "Key Symptoms: " }, void 0, false, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 446,
+              columnNumber: 21
+            }, this),
+            symText || (isKn ? "ದೃಶ್ಯ ಲಕ್ಷಣಗಳ ವಿವರ ಲಭ್ಯವಿಲ್ಲ." : "Symptom summary unavailable.")
+          ] }, void 0, true, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 445,
+            columnNumber: 19
+          }, this),
+          isExpanded && /* @__PURE__ */ jsxDEV("div", { className: "space-y-3 pt-2 border-t border-gray-200 text-xs text-gray-700 animate-fade-in", children: [
+            item.affectedParts?.en && /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("span", { className: "font-bold text-gray-900", children: isKn ? "ಬಾಧಿತ ಭಾಗಗಳು: " : "Affected Plant Parts: " }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 455,
+                columnNumber: 27
+              }, this),
+              /* @__PURE__ */ jsxDEV("span", { children: isKn ? item.affectedParts.kn || item.affectedParts.en : item.affectedParts.en }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 456,
+                columnNumber: 27
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 454,
+              columnNumber: 19
+            }, this),
+            (item.likelyCauses?.en || item.favourableConditions?.en) && /* @__PURE__ */ jsxDEV("div", { className: "p-3 rounded-xl bg-amber-50/50 border border-amber-100 space-y-1", children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "font-bold text-amber-950", children: isKn ? "ಕಾರಣಗಳು ಮತ್ತು ಅನುಕೂಲಕರ ಪರಿಸ್ಥಿತಿಗಳು" : "Causes & Favorable Conditions" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 462,
+                columnNumber: 27
+              }, this),
+              item.likelyCauses?.en && /* @__PURE__ */ jsxDEV("p", { children: isKn ? item.likelyCauses.kn || item.likelyCauses.en : item.likelyCauses.en }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 464,
+                columnNumber: 21
+              }, this),
+              item.favourableConditions?.en && /* @__PURE__ */ jsxDEV("p", { className: "text-gray-600", children: isKn ? item.favourableConditions.kn || item.favourableConditions.en : item.favourableConditions.en }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 467,
+                columnNumber: 21
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 461,
+              columnNumber: 19
+            }, this),
+            item.differentialGuidance?.en && /* @__PURE__ */ jsxDEV("div", { className: "p-3 rounded-xl bg-blue-50/50 border border-blue-100", children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "font-bold text-blue-950", children: isKn ? "ವ್ಯತ್ಯಾಸ ಗುರುತಿಸುವಿಕೆ (Differential ID)" : "Differential Identification Guidance" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 474,
+                columnNumber: 27
+              }, this),
+              /* @__PURE__ */ jsxDEV("p", { className: "mt-0.5", children: isKn ? item.differentialGuidance.kn || item.differentialGuidance.en : item.differentialGuidance.en }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 475,
+                columnNumber: 27
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 473,
+              columnNumber: 19
+            }, this),
+            item.similarProblems?.length > 0 && /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("span", { className: "font-bold text-gray-900", children: isKn ? "ಹೋಲುವ ಇತರ ಸಮಸ್ಯೆಗಳು: " : "Similar-Looking Crop Problems: " }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 481,
+                columnNumber: 27
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { className: "flex flex-wrap gap-1.5 mt-1", children: item.similarProblems.map(
+                (sim) => /* @__PURE__ */ jsxDEV("span", { className: "px-2 py-0.5 rounded-lg bg-gray-100 text-gray-700 text-[11px] font-medium", children: isKn ? sim.name?.kn || sim.name?.en : sim.name?.en }, sim.id, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 484,
+                  columnNumber: 23
+                }, this)
+              ) }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 482,
+                columnNumber: 27
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 480,
+              columnNumber: 19
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5", children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "font-bold text-emerald-950", children: isKn ? "ತಡೆಗಟ್ಟುವಿಕೆ, ಜೈವಿಕ ಮತ್ತು ಸಮಗ್ರ ನಿರ್ವಹಣೆ (IPM)" : "Prevention, Organic & Integrated Pest Management (IPM)" }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 494,
+                columnNumber: 25
+              }, this),
+              item.ipm?.cultural?.en && /* @__PURE__ */ jsxDEV("p", { children: [
+                /* @__PURE__ */ jsxDEV("span", { className: "font-semibold", children: isKn ? "ಬೇಸಾಯ ಕ್ರಮ: " : "Cultural: " }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 498,
+                  columnNumber: 24
+                }, this),
+                isKn ? item.ipm.cultural.kn || item.ipm.cultural.en : item.ipm.cultural.en
+              ] }, void 0, true, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 498,
+                columnNumber: 21
+              }, this),
+              item.ipm?.mechanical?.en && /* @__PURE__ */ jsxDEV("p", { children: [
+                /* @__PURE__ */ jsxDEV("span", { className: "font-semibold", children: isKn ? "ಯಾಂತ್ರಿಕ: " : "Mechanical: " }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 501,
+                  columnNumber: 24
+                }, this),
+                isKn ? item.ipm.mechanical.kn || item.ipm.mechanical.en : item.ipm.mechanical.en
+              ] }, void 0, true, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 501,
+                columnNumber: 21
+              }, this),
+              item.ipm?.biological?.en && /* @__PURE__ */ jsxDEV("p", { children: [
+                /* @__PURE__ */ jsxDEV("span", { className: "font-semibold", children: isKn ? "ಜೈವಿಕ: " : "Biological: " }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 504,
+                  columnNumber: 24
+                }, this),
+                isKn ? item.ipm.biological.kn || item.ipm.biological.en : item.ipm.biological.en
+              ] }, void 0, true, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 504,
+                columnNumber: 21
+              }, this),
+              item.preventionMeasures?.length > 0 && /* @__PURE__ */ jsxDEV("ul", { className: "list-disc pl-4 space-y-0.5", children: item.preventionMeasures.map((pm, i) => /* @__PURE__ */ jsxDEV("li", { children: pm }, i, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 508,
+                columnNumber: 69
+              }, this)) }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 507,
+                columnNumber: 21
+              }, this)
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 493,
+              columnNumber: 23
+            }, this),
+            item.sourceReferences?.length > 0 && /* @__PURE__ */ jsxDEV("div", { className: "text-[11px] text-gray-500", children: [
+              /* @__PURE__ */ jsxDEV("span", { className: "font-bold text-gray-700", children: isKn ? "ಕೃಷಿ ಉಲ್ಲೇಖ ಮೂಲಗಳು: " : "Agricultural References: " }, void 0, false, {
+                fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                lineNumber: 516,
+                columnNumber: 27
+              }, this),
+              item.sourceReferences.map((s) => s.institution || s.documentTitle).filter(Boolean).join(" • ")
+            ] }, void 0, true, {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 515,
+              columnNumber: 19
+            }, this)
+          ] }, void 0, true, {
+            fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+            lineNumber: 452,
+            columnNumber: 17
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 411,
+          columnNumber: 17
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100", children: [
+          /* @__PURE__ */ jsxDEV(
+            "button",
+            {
+              onClick: () => toggleExpand(item.id),
+              className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors",
+              children: [
+                isExpanded ? /* @__PURE__ */ jsxDEV(ChevronUpIcon, { className: "w-4 h-4" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 530,
+                  columnNumber: 35
+                }, this) : /* @__PURE__ */ jsxDEV(ChevronDownIcon, { className: "w-4 h-4" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 530,
+                  columnNumber: 75
+                }, this),
+                /* @__PURE__ */ jsxDEV("span", { children: isExpanded ? isKn ? "ವಿವರ ಮರೆಮಾಡಿ" : "Hide Details" : isKn ? "ವಿವರ ನೋಡಿ" : "View Details" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 531,
+                  columnNumber: 21
+                }, this)
+              ]
+            },
+            void 0,
+            true,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 526,
+              columnNumber: 19
+            },
+            this
+          ),
+          /* @__PURE__ */ jsxDEV(
+            Link,
+            {
+              to: item.pesticideAdvisoryUrl,
+              className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs font-semibold transition-colors",
+              title: isKn ? "ಶೈಕ್ಷಣಿಕ ಕೀಟನಾಶಕ ಸಲಹೆ ನೋಡಿ" : "View educational Pesticide Advisory",
+              children: [
+                /* @__PURE__ */ jsxDEV(BeakerIcon, { className: "w-4 h-4 text-emerald-600" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 539,
+                  columnNumber: 21
+                }, this),
+                /* @__PURE__ */ jsxDEV("span", { children: isKn ? "ಕೀಟನಾಶಕ ಸಲಹೆ ನೋಡಿ" : "View Pesticide Advisory" }, void 0, false, {
+                  fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+                  lineNumber: 540,
+                  columnNumber: 21
+                }, this)
+              ]
+            },
+            void 0,
+            true,
+            {
+              fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+              lineNumber: 534,
+              columnNumber: 19
+            },
+            this
+          )
+        ] }, void 0, true, {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 525,
+          columnNumber: 17
+        }, this)
+      ] }, item.id, true, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 410,
+        columnNumber: 13
+      }, this);
+    }) }, void 0, false, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 401,
+      columnNumber: 7
+    }, this),
+    pagination.totalPages > 1 && /* @__PURE__ */ jsxDEV("div", { className: "flex items-center justify-center gap-3 pt-2", children: [
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          disabled: page <= 1,
+          onClick: () => setPage((p) => Math.max(1, p - 1)),
+          className: "px-4 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold text-gray-700 disabled:opacity-40 hover:bg-gray-50",
+          children: isKn ? "ಹಿಂದಿನದು" : "Previous"
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 552,
+          columnNumber: 11
+        },
+        this
+      ),
+      /* @__PURE__ */ jsxDEV("span", { className: "text-xs font-bold text-gray-700", children: isKn ? `ಪುಟ ${page} / ${pagination.totalPages}` : `Page ${page} of ${pagination.totalPages}` }, void 0, false, {
+        fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+        lineNumber: 559,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ jsxDEV(
+        "button",
+        {
+          disabled: page >= pagination.totalPages,
+          onClick: () => setPage((p) => Math.min(pagination.totalPages, p + 1)),
+          className: "px-4 py-2 rounded-xl bg-white border border-gray-300 text-xs font-bold text-gray-700 disabled:opacity-40 hover:bg-gray-50",
+          children: isKn ? "ಮುಂದಿನದು" : "Next"
+        },
+        void 0,
+        false,
+        {
+          fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+          lineNumber: 562,
+          columnNumber: 11
+        },
+        this
+      )
+    ] }, void 0, true, {
+      fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+      lineNumber: 551,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx",
+    lineNumber: 183,
+    columnNumber: 5
+  }, this);
+}
+_s(CropDisease, "9a0zVzyCMOKhPRM4ycIV1pL1MB8=", false, function() {
+  return [useLanguage, useSearchParams];
+});
+_c = CropDisease;
+var _c;
+$RefreshReg$(_c, "CropDisease");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/Chetankumar/OneDrive/Apps/Mr NK/agroguide/frontend/src/pages/CropDisease.jsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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QUFBLFVBQ2hELFdBQVU7QUFBQSxVQUVUbEgsaUJBQU8sYUFBYTtBQUFBO0FBQUEsUUFMdkI7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLE1BTUE7QUFBQSxNQUNBLHVCQUFDLFVBQUssV0FBVSxtQ0FDYkEsaUJBQU8sT0FBT3NCLElBQUksTUFBTUUsV0FBV0csVUFBVSxLQUFLLFFBQVFMLElBQUksT0FBT0UsV0FBV0csVUFBVSxNQUQ3RjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBRUE7QUFBQSxNQUNBO0FBQUEsUUFBQztBQUFBO0FBQUEsVUFDQyxVQUFVTCxRQUFRRSxXQUFXRztBQUFBQSxVQUM3QixTQUFTLE1BQU1KLFFBQVEsQ0FBQzJGLE1BQU1DLEtBQUtFLElBQUk3RixXQUFXRyxZQUFZdUYsSUFBSSxDQUFDLENBQUM7QUFBQSxVQUNwRSxXQUFVO0FBQUEsVUFFVGxILGlCQUFPLGFBQWE7QUFBQTtBQUFBLFFBTHZCO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQSxNQU1BO0FBQUEsU0FqQkY7QUFBQTtBQUFBO0FBQUE7QUFBQSxXQWtCQTtBQUFBLE9BbFlKO0FBQUE7QUFBQTtBQUFBO0FBQUEsU0FvWUE7QUFFSjtBQUFDSixHQWxmdUJELGFBQVc7QUFBQSxVQUNabkIsYUFDbUJELGVBQWU7QUFBQTtBQUFBLEtBRmpDb0I7QUFBVyxJQUFBMkg7QUFBQSxhQUFBQSxJQUFBIiwibmFtZXMiOlsiUmVhY3QiLCJ1c2VTdGF0ZSIsInVzZUVmZmVjdCIsInVzZU1lbW8iLCJMaW5rIiwidXNlU2VhcmNoUGFyYW1zIiwidXNlTGFuZ3VhZ2UiLCJhcGlGZXRjaCIsIkNhcmQiLCJTZWFyY2hCYXIiLCJWb2ljZUJ1dHRvbiIsIkxvYWRpbmdTcGlubmVyIiwiQ2hldnJvbkRvd25JY29uIiwiQ2hldnJvblVwSWNvbiIsIlNoaWVsZENoZWNrSWNvbiIsIkJlYWtlckljb24iLCJCb29rT3Blbkljb24iLCJGdW5uZWxJY29uIiwiWE1hcmtJY29uIiwiUFJPQkxFTV9UWVBFX09QVElPTlMiLCJpZCIsImVuIiwia24iLCJQTEFOVF9QQVJUX09QVElPTlMiLCJDUk9QX0NBVEVHT1JZX09QVElPTlMiLCJDcm9wRGlzZWFzZSIsIl9zIiwibGFuZ3VhZ2UiLCJzZWFyY2hQYXJhbXMiLCJzZXRTZWFyY2hQYXJhbXMiLCJpc0tuIiwic3RhdHMiLCJzZXRTdGF0cyIsImNyb3BzIiwic2V0Q3JvcHMiLCJyZWNvcmRzIiwic2V0UmVjb3JkcyIsImxvYWRpbmciLCJzZXRMb2FkaW5nIiwiZXJyb3IiLCJzZXRFcnJvciIsInNlYXJjaFF1ZXJ5Iiwic2V0U2VhcmNoUXVlcnkiLCJnZXQiLCJzZWxlY3RlZENhdGVnb3J5Iiwic2V0U2VsZWN0ZWRDYXRlZ29yeSIsInNlbGVjdGVkQ3JvcElkIiwic2V0U2VsZWN0ZWRDcm9wSWQiLCJzZWxlY3RlZFByb2JsZW1UeXBlIiwic2V0U2VsZWN0ZWRQcm9ibGVtVHlwZSIsInNlbGVjdGVkUGxhbnRQYXJ0Iiwic2V0U2VsZWN0ZWRQbGFudFBhcnQiLCJwYWdlIiwic2V0UGFnZSIsInBhZ2luYXRpb24iLCJzZXRQYWdpbmF0aW9uIiwidG90YWwiLCJ0b3RhbFBhZ2VzIiwibGltaXQiLCJleHBhbmRlZElkcyIsInNldEV4cGFuZGVkSWRzIiwiYWN0aXZlIiwiUHJvbWlzZSIsImFsbCIsInRoZW4iLCJyIiwianNvbiIsInN0YXRzSnNvbiIsImNyb3BzSnNvbiIsInN1Y2Nlc3MiLCJBcnJheSIsImlzQXJyYXkiLCJjYXRjaCIsImVyciIsImNvbnNvbGUiLCJ3YXJuIiwiZmlsdGVyZWRDcm9wcyIsImZpbHRlciIsImMiLCJjYXRlZ29yeSIsInBhcmFtcyIsIlVSTFNlYXJjaFBhcmFtcyIsIlN0cmluZyIsImluY2x1ZGVVbml2ZXJzYWwiLCJzZXQiLCJ0cmltIiwidG9TdHJpbmciLCJyZXMiLCJvayIsIkVycm9yIiwic3RhdHVzIiwiZGF0YSIsIm1lc3NhZ2UiLCJ0b2dnbGVFeHBhbmQiLCJwcmV2IiwiaGFuZGxlQ2xlYXJGaWx0ZXJzIiwiaGFzQWN0aXZlRmlsdGVycyIsInRvdGFsU3VwcG9ydGVkQ3JvcHMiLCJ0b3RhbERpc2Vhc2VzIiwidG90YWxQZXN0cyIsInRvdGFsRGlzb3JkZXJzIiwidmFsIiwiZSIsInRhcmdldCIsInZhbHVlIiwibWFwIiwib3B0IiwibGVuZ3RoIiwiZW1vamkiLCJuYW1lIiwidG90YWxSZWNvcmRzIiwiaXRlbSIsImlzRXhwYW5kZWQiLCJCb29sZWFuIiwicHJvYlRpdGxlIiwiY3JvcFRpdGxlIiwiY3JvcE5hbWUiLCJzeW1UZXh0Iiwic3ltcHRvbXMiLCJjYXRMYWJlbCIsInByb2JsZW1DYXRlZ29yeUxhYmVsIiwiaWNvbiIsImNyb3BFbW9qaSIsInNldmVyaXR5Iiwic2NpZW50aWZpY05hbWUiLCJhZmZlY3RlZFBhcnRzIiwibGlrZWx5Q2F1c2VzIiwiZmF2b3VyYWJsZUNvbmRpdGlvbnMiLCJkaWZmZXJlbnRpYWxHdWlkYW5jZSIsInNpbWlsYXJQcm9ibGVtcyIsInNpbSIsImlwbSIsImN1bHR1cmFsIiwibWVjaGFuaWNhbCIsImJpb2xvZ2ljYWwiLCJwcmV2ZW50aW9uTWVhc3VyZXMiLCJwbSIsImkiLCJzb3VyY2VSZWZlcmVuY2VzIiwicyIsImluc3RpdHV0aW9uIiwiZG9jdW1lbnRUaXRsZSIsImpvaW4iLCJwZXN0aWNpZGVBZHZpc29yeVVybCIsInAiLCJNYXRoIiwibWF4IiwibWluIiwiX2MiXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiQ3JvcERpc2Vhc2UuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBSZWFjdCwgeyB1c2VTdGF0ZSwgdXNlRWZmZWN0LCB1c2VNZW1vIH0gZnJvbSAncmVhY3QnO1xuaW1wb3J0IHsgTGluaywgdXNlU2VhcmNoUGFyYW1zIH0gZnJvbSAncmVhY3Qtcm91dGVyLWRvbSc7XG5pbXBvcnQgeyB1c2VMYW5ndWFnZSB9IGZyb20gJy4uL2NvbnRleHQvTGFuZ3VhZ2VDb250ZXh0JztcbmltcG9ydCB7IGFwaUZldGNoIH0gZnJvbSAnLi4vY29uZmlnL2FwaSc7XG5pbXBvcnQgQ2FyZCBmcm9tICcuLi9jb21wb25lbnRzL0NhcmQnO1xuaW1wb3J0IFNlYXJjaEJhciBmcm9tICcuLi9jb21wb25lbnRzL1NlYXJjaEJhcic7XG5pbXBvcnQgVm9pY2VCdXR0b24gZnJvbSAnLi4vY29tcG9uZW50cy9Wb2ljZUJ1dHRvbic7XG5pbXBvcnQgTG9hZGluZ1NwaW5uZXIgZnJvbSAnLi4vY29tcG9uZW50cy9Mb2FkaW5nU3Bpbm5lcic7XG5pbXBvcnQge1xuICBDaGV2cm9uRG93bkljb24sXG4gIENoZXZyb25VcEljb24sXG4gIFNoaWVsZENoZWNrSWNvbixcbiAgQmVha2VySWNvbixcbiAgQm9va09wZW5JY29uLFxuICBGdW5uZWxJY29uLFxuICBYTWFya0ljb25cbn0gZnJvbSAnQGhlcm9pY29ucy9yZWFjdC8yNC9vdXRsaW5lJztcblxuY29uc3QgUFJPQkxFTV9UWVBFX09QVElPTlMgPSBbXG4gIHsgaWQ6ICdhbGwnLCBlbjogJ0FsbCBQcm9ibGVtIFR5cGVzJywga246ICfgso7gsrLgs43gsrLgsr4g4LK44LKu4LK44LON4LKv4LOGIOCyteCyv+Cyp+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ2Rpc2Vhc2VzJywgZW46ICdBbGwgRGlzZWFzZXMnLCBrbjogJ+CyjuCysuCzjeCysuCyviDgsrDgs4vgspfgspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdwZXN0cycsIGVuOiAnQWxsIEluc2VjdCAmIE1pdGUgUGVzdHMnLCBrbjogJ+CyjuCysuCzjeCysuCyviDgspXgs4Dgsp8g4LKu4LKk4LON4LKk4LOBIOCyqOCzgeCyuOCyv+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ2Rpc29yZGVycycsIGVuOiAnTnV0cmllbnQgJiBBYmlvdGljIERpc29yZGVycycsIGtuOiAn4LKq4LOL4LK34LKV4LK+4LKC4LK2IOCyruCypOCzjeCypOCzgSDgsqrgsrDgsr/gsrjgsrAg4LKF4LK44LON4LK14LK44LON4LKl4LKk4LOG4LKX4LKz4LOBJyB9LFxuICB7IGlkOiAnZnVuZ2FsX2Rpc2Vhc2UnLCBlbjogJ0Z1bmdhbCBEaXNlYXNlcycsIGtuOiAn4LK24LK/4LKy4LOA4LKC4LKn4LON4LKwIOCysOCzi+Cyl+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ2JhY3RlcmlhbF9kaXNlYXNlJywgZW46ICdCYWN0ZXJpYWwgRGlzZWFzZXMnLCBrbjogJ+CyrOCzjeCyr+CyvuCyleCzjeCyn+CzgOCysOCyv+Cyr+CyviDgsrDgs4vgspfgspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICd2aXJhbF9kaXNlYXNlJywgZW46ICdWaXJhbCBEaXNlYXNlcycsIGtuOiAn4LK14LOI4LKw4LK44LONIOCysOCzi+Cyl+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ3BoeXRvcGxhc21hX2Rpc2Vhc2UnLCBlbjogJ1BoeXRvcGxhc21hIERpc2Vhc2VzJywga246ICfgsqvgs4jgsp/gs4vgsqrgs43gsrLgsr7gsrjgs43gsq7gsr4g4LKw4LOL4LKX4LKX4LKz4LOBJyB9LFxuICB7IGlkOiAnaW5zZWN0X3Blc3QnLCBlbjogJ0luc2VjdCBQZXN0cycsIGtuOiAn4LKV4LOA4LKfIOCyrOCyvuCyp+CzhuCyl+Cys+CzgScgfSxcbiAgeyBpZDogJ21pdGUnLCBlbjogJ01pdGUgUGVzdHMnLCBrbjogJ+CyqOCzgeCyuOCyvyDgsqzgsr7gsqfgs4bgspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdudXRyaWVudF9kZWZpY2llbmN5JywgZW46ICdOdXRyaWVudCBEZWZpY2llbmNpZXMnLCBrbjogJ+CyquCzi+Cyt+CyleCyvuCyguCytiDgspXgs4rgsrDgsqTgs4YnIH0sXG4gIHsgaWQ6ICdwaHlzaW9sb2dpY2FsX2Rpc29yZGVyJywgZW46ICdQaHlzaW9sb2dpY2FsIC8gV2F0ZXJsb2dnaW5nIFN0cmVzcycsIGtuOiAn4LK24LK+4LKw4LOA4LKw4LK/4LKVIC8g4LKo4LOA4LKw4LOBIOCyqOCyv+CysuCzjeCysuCzgeCytSDgspLgsqTgs43gsqTgsqEnIH1cbl07XG5cbmNvbnN0IFBMQU5UX1BBUlRfT1BUSU9OUyA9IFtcbiAgeyBpZDogJ2FsbCcsIGVuOiAnQWxsIFBsYW50IFBhcnRzJywga246ICfgsrjgsrjgs43gsq/gsqYg4LKO4LKy4LON4LKy4LK+IOCyreCyvuCyl+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ2xlYWYnLCBlbjogJ0xlYWYgLyBGb2xpYWdlJywga246ICfgso7gsrLgs4YgLyDgsprgsr/gspfgs4HgsrDgs4EnIH0sXG4gIHsgaWQ6ICdzdGVtJywgZW46ICdTdGVtIC8gQnJhbmNoIC8gQ29sbGFyJywga246ICfgspXgsr7gsoLgsqEgLyDgspXgs4rgsoLgsqzgs4YgLyDgsqzgs4HgsqEnIH0sXG4gIHsgaWQ6ICdyb290JywgZW46ICdSb290IC8gVHViZXIgLyBSaGl6b21lJywga246ICfgsqzgs4fgsrDgs4EgLyDgspfgsqHgs43gsqHgs4YnIH0sXG4gIHsgaWQ6ICdmbG93ZXInLCBlbjogJ0Zsb3dlciAvIFBhbmljbGUgLyBCdWQnLCBrbjogJ+CyueCzguCyteCzgSAvIOCypOCzhuCyqOCzhiAvIOCyruCziuCyl+CzjeCyl+CzgScgfSxcbiAgeyBpZDogJ2ZydWl0JywgZW46ICdGcnVpdCAvIFBvZCAvIEdyYWluJywga246ICfgsrngsqPgs43gsqPgs4EgLyDgspXgsr7gsq/gsr8gLyDgspXgsr7gsrPgs4EnIH0sXG4gIHsgaWQ6ICd3aG9sZV9wbGFudCcsIGVuOiAnV2hvbGUgUGxhbnQgLyBDYW5vcHknLCBrbjogJ+CyuOCyguCyquCzguCysOCzjeCyoyDgsrjgsrjgs43gsq8nIH1cbl07XG5cbmNvbnN0IENST1BfQ0FURUdPUllfT1BUSU9OUyA9IFtcbiAgeyBpZDogJ2FsbCcsIGVuOiAnQWxsIENyb3AgQ2F0ZWdvcmllcycsIGtuOiAn4LKO4LKy4LON4LKy4LK+IOCyrOCzhuCys+CzhiDgsrXgsrDgs43gspfgspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdjZXJlYWxzJywgZW46ICdDZXJlYWxzJywga246ICfgsqfgsr7gsqjgs43gsq/gspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdtaWxsZXRzJywgZW46ICdNaWxsZXRzJywga246ICfgsrjgsr/gsrDgsr/gsqfgsr7gsqjgs43gsq/gspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdwdWxzZXMnLCBlbjogJ1B1bHNlcyAmIExlZ3VtZXMnLCBrbjogJ+CypuCzjeCyteCyv+CypuCysyDgsqfgsr7gsqjgs43gsq/gspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdvaWxzZWVkcycsIGVuOiAnT2lsc2VlZHMnLCBrbjogJ+CyjuCyo+CzjeCyo+CzhuCyleCyvuCys+CzgeCyl+Cys+CzgScgfSxcbiAgeyBpZDogJ3ZlZ2V0YWJsZXMnLCBlbjogJ1ZlZ2V0YWJsZXMnLCBrbjogJ+CypOCysOCyleCyvuCysOCyv+Cyl+Cys+CzgScgfSxcbiAgeyBpZDogJ2ZydWl0cycsIGVuOiAnRnJ1aXRzJywga246ICfgsrngsqPgs43gsqPgs4HgspfgsrPgs4EnIH0sXG4gIHsgaWQ6ICdjb21tZXJjaWFsJywgZW46ICdDb21tZXJjaWFsICYgUGxhbnRhdGlvbicsIGtuOiAn4LK14LK+4LKj4LK/4LKc4LON4LKvIOCyruCypOCzjeCypOCzgSDgsqTgs4vgsp/gspfgsr7gsrDgsr/gspXgs4YnIH0sXG4gIHsgaWQ6ICdzcGljZXMnLCBlbjogJ1NwaWNlcyAmIE1lZGljaW5hbCcsIGtuOiAn4LKu4LK44LK+4LKy4LOGIOCyruCypOCzjeCypOCzgSDgspTgsrfgsqfgs4Dgsq8nIH1cbl07XG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIENyb3BEaXNlYXNlKCkge1xuICBjb25zdCB7IGxhbmd1YWdlIH0gPSB1c2VMYW5ndWFnZSgpO1xuICBjb25zdCBbc2VhcmNoUGFyYW1zLCBzZXRTZWFyY2hQYXJhbXNdID0gdXNlU2VhcmNoUGFyYW1zKCk7XG4gIGNvbnN0IGlzS24gPSBsYW5ndWFnZSA9PT0gJ2tuJztcblxuICBjb25zdCBbc3RhdHMsIHNldFN0YXRzXSA9IHVzZVN0YXRlKG51bGwpO1xuICBjb25zdCBbY3JvcHMsIHNldENyb3BzXSA9IHVzZVN0YXRlKFtdKTtcbiAgY29uc3QgW3JlY29yZHMsIHNldFJlY29yZHNdID0gdXNlU3RhdGUoW10pO1xuICBjb25zdCBbbG9hZGluZywgc2V0TG9hZGluZ10gPSB1c2VTdGF0ZSh0cnVlKTtcbiAgY29uc3QgW2Vycm9yLCBzZXRFcnJvcl0gPSB1c2VTdGF0ZShudWxsKTtcblxuICAvLyBGaWx0ZXJzIHN5bmNlZCB3aXRoIFVSTCBxdWVyeSBwYXJhbXNcbiAgY29uc3QgW3NlYXJjaFF1ZXJ5LCBzZXRTZWFyY2hRdWVyeV0gPSB1c2VTdGF0ZShzZWFyY2hQYXJhbXMuZ2V0KCdxJykgfHwgJycpO1xuICBjb25zdCBbc2VsZWN0ZWRDYXRlZ29yeSwgc2V0U2VsZWN0ZWRDYXRlZ29yeV0gPSB1c2VTdGF0ZSgnYWxsJyk7XG4gIGNvbnN0IFtzZWxlY3RlZENyb3BJZCwgc2V0U2VsZWN0ZWRDcm9wSWRdID0gdXNlU3RhdGUoc2VhcmNoUGFyYW1zLmdldCgnY3JvcCcpIHx8ICdhbGwnKTtcbiAgY29uc3QgW3NlbGVjdGVkUHJvYmxlbVR5cGUsIHNldFNlbGVjdGVkUHJvYmxlbVR5cGVdID0gdXNlU3RhdGUoJ2FsbCcpO1xuICBjb25zdCBbc2VsZWN0ZWRQbGFudFBhcnQsIHNldFNlbGVjdGVkUGxhbnRQYXJ0XSA9IHVzZVN0YXRlKCdhbGwnKTtcbiAgY29uc3QgW3BhZ2UsIHNldFBhZ2VdID0gdXNlU3RhdGUoMSk7XG4gIGNvbnN0IFtwYWdpbmF0aW9uLCBzZXRQYWdpbmF0aW9uXSA9IHVzZVN0YXRlKHsgdG90YWw6IDAsIHRvdGFsUGFnZXM6IDEsIGxpbWl0OiAxMiB9KTtcbiAgY29uc3QgW2V4cGFuZGVkSWRzLCBzZXRFeHBhbmRlZElkc10gPSB1c2VTdGF0ZSh7fSk7XG5cbiAgLy8gTG9hZCBkeW5hbWljIHN0YXRzIGFuZCBhbGwgNzUgY3JvcHMgb25jZSBvbiBtb3VudFxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGxldCBhY3RpdmUgPSB0cnVlO1xuICAgIFByb21pc2UuYWxsKFtcbiAgICAgIGFwaUZldGNoKCcvYXBpL2Rpc2Vhc2VzL3N0YXRzJykudGhlbigocikgPT4gci5qc29uKCkpLFxuICAgICAgYXBpRmV0Y2goJy9hcGkvZGlzZWFzZXMvY3JvcHMnKS50aGVuKChyKSA9PiByLmpzb24oKSlcbiAgICBdKVxuICAgICAgLnRoZW4oKFtzdGF0c0pzb24sIGNyb3BzSnNvbl0pID0+IHtcbiAgICAgICAgaWYgKCFhY3RpdmUpIHJldHVybjtcbiAgICAgICAgaWYgKHN0YXRzSnNvbj8uc3VjY2Vzcykgc2V0U3RhdHMoc3RhdHNKc29uLnN0YXRzKTtcbiAgICAgICAgaWYgKGNyb3BzSnNvbj8uc3VjY2VzcyAmJiBBcnJheS5pc0FycmF5KGNyb3BzSnNvbi5jcm9wcykpIHNldENyb3BzKGNyb3BzSnNvbi5jcm9wcyk7XG4gICAgICB9KVxuICAgICAgLmNhdGNoKChlcnIpID0+IHtcbiAgICAgICAgY29uc29sZS53YXJuKCdGYWlsZWQgdG8gZmV0Y2gga25vd2xlZGdlIG1ldGFkYXRhOicsIGVycik7XG4gICAgICB9KTtcbiAgICByZXR1cm4gKCkgPT4geyBhY3RpdmUgPSBmYWxzZTsgfTtcbiAgfSwgW10pO1xuXG4gIC8vIEZpbHRlciBjcm9wIGRyb3Bkb3duIG9wdGlvbnMgYnkgc2VsZWN0ZWQgY3JvcCBjYXRlZ29yeVxuICBjb25zdCBmaWx0ZXJlZENyb3BzID0gdXNlTWVtbygoKSA9PiB7XG4gICAgaWYgKHNlbGVjdGVkQ2F0ZWdvcnkgPT09ICdhbGwnKSByZXR1cm4gY3JvcHM7XG4gICAgcmV0dXJuIGNyb3BzLmZpbHRlcigoYykgPT4gYy5jYXRlZ29yeSA9PT0gc2VsZWN0ZWRDYXRlZ29yeSk7XG4gIH0sIFtjcm9wcywgc2VsZWN0ZWRDYXRlZ29yeV0pO1xuXG4gIC8vIEZldGNoIGZpbHRlcmVkICYgcGFnaW5hdGVkIHByb2JsZW1zIGZyb20gc2hhcmVkIGJhY2tlbmQgQVBJXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgbGV0IGFjdGl2ZSA9IHRydWU7XG4gICAgc2V0TG9hZGluZyh0cnVlKTtcbiAgICBzZXRFcnJvcihudWxsKTtcblxuICAgIGNvbnN0IHBhcmFtcyA9IG5ldyBVUkxTZWFyY2hQYXJhbXMoe1xuICAgICAgcGFnZTogU3RyaW5nKHBhZ2UpLFxuICAgICAgbGltaXQ6ICcxMicsXG4gICAgICBpbmNsdWRlVW5pdmVyc2FsOiAndHJ1ZSdcbiAgICB9KTtcbiAgICBpZiAoc2VsZWN0ZWRDcm9wSWQgJiYgc2VsZWN0ZWRDcm9wSWQgIT09ICdhbGwnKSBwYXJhbXMuc2V0KCdjcm9wSWQnLCBzZWxlY3RlZENyb3BJZCk7XG4gICAgaWYgKHNlbGVjdGVkQ2F0ZWdvcnkgJiYgc2VsZWN0ZWRDYXRlZ29yeSAhPT0gJ2FsbCcpIHBhcmFtcy5zZXQoJ2Nyb3BDYXRlZ29yeScsIHNlbGVjdGVkQ2F0ZWdvcnkpO1xuICAgIGlmIChzZWxlY3RlZFByb2JsZW1UeXBlICYmIHNlbGVjdGVkUHJvYmxlbVR5cGUgIT09ICdhbGwnKSBwYXJhbXMuc2V0KCdwcm9ibGVtVHlwZScsIHNlbGVjdGVkUHJvYmxlbVR5cGUpO1xuICAgIGlmIChzZWxlY3RlZFBsYW50UGFydCAmJiBzZWxlY3RlZFBsYW50UGFydCAhPT0gJ2FsbCcpIHBhcmFtcy5zZXQoJ3BsYW50UGFydCcsIHNlbGVjdGVkUGxhbnRQYXJ0KTtcbiAgICBpZiAoc2VhcmNoUXVlcnkudHJpbSgpKSBwYXJhbXMuc2V0KCdxJywgc2VhcmNoUXVlcnkudHJpbSgpKTtcblxuICAgIGFwaUZldGNoKGAvYXBpL2Rpc2Vhc2VzPyR7cGFyYW1zLnRvU3RyaW5nKCl9YClcbiAgICAgIC50aGVuKChyZXMpID0+IHtcbiAgICAgICAgaWYgKCFyZXMub2spIHRocm93IG5ldyBFcnJvcihgSFRUUCAke3Jlcy5zdGF0dXN9YCk7XG4gICAgICAgIHJldHVybiByZXMuanNvbigpO1xuICAgICAgfSlcbiAgICAgIC50aGVuKChqc29uKSA9PiB7XG4gICAgICAgIGlmICghYWN0aXZlKSByZXR1cm47XG4gICAgICAgIHNldFJlY29yZHMoQXJyYXkuaXNBcnJheShqc29uLmRhdGEpID8ganNvbi5kYXRhIDogW10pO1xuICAgICAgICBzZXRQYWdpbmF0aW9uKHtcbiAgICAgICAgICB0b3RhbDoganNvbi50b3RhbCB8fCAwLFxuICAgICAgICAgIHRvdGFsUGFnZXM6IGpzb24udG90YWxQYWdlcyB8fCAxLFxuICAgICAgICAgIGxpbWl0OiBqc29uLmxpbWl0IHx8IDEyXG4gICAgICAgIH0pO1xuICAgICAgICBzZXRMb2FkaW5nKGZhbHNlKTtcbiAgICAgIH0pXG4gICAgICAuY2F0Y2goKGVycikgPT4ge1xuICAgICAgICBpZiAoIWFjdGl2ZSkgcmV0dXJuO1xuICAgICAgICBzZXRFcnJvcihlcnIubWVzc2FnZSB8fCAnRmFpbGVkIHRvIGxvYWQgYWdyaWN1bHR1cmFsIGtub3dsZWRnZSByZWNvcmRzLicpO1xuICAgICAgICBzZXRMb2FkaW5nKGZhbHNlKTtcbiAgICAgIH0pO1xuXG4gICAgcmV0dXJuICgpID0+IHsgYWN0aXZlID0gZmFsc2U7IH07XG4gIH0sIFtzZWxlY3RlZENyb3BJZCwgc2VsZWN0ZWRDYXRlZ29yeSwgc2VsZWN0ZWRQcm9ibGVtVHlwZSwgc2VsZWN0ZWRQbGFudFBhcnQsIHNlYXJjaFF1ZXJ5LCBwYWdlXSk7XG5cbiAgY29uc3QgdG9nZ2xlRXhwYW5kID0gKGlkKSA9PiB7XG4gICAgc2V0RXhwYW5kZWRJZHMoKHByZXYpID0+ICh7IC4uLnByZXYsIFtpZF06ICFwcmV2W2lkXSB9KSk7XG4gIH07XG5cbiAgY29uc3QgaGFuZGxlQ2xlYXJGaWx0ZXJzID0gKCkgPT4ge1xuICAgIHNldFNlYXJjaFF1ZXJ5KCcnKTtcbiAgICBzZXRTZWxlY3RlZENhdGVnb3J5KCdhbGwnKTtcbiAgICBzZXRTZWxlY3RlZENyb3BJZCgnYWxsJyk7XG4gICAgc2V0U2VsZWN0ZWRQcm9ibGVtVHlwZSgnYWxsJyk7XG4gICAgc2V0U2VsZWN0ZWRQbGFudFBhcnQoJ2FsbCcpO1xuICAgIHNldFBhZ2UoMSk7XG4gICAgc2V0U2VhcmNoUGFyYW1zKHt9KTtcbiAgfTtcblxuICBjb25zdCBoYXNBY3RpdmVGaWx0ZXJzID1cbiAgICBzZWFyY2hRdWVyeS50cmltKCkgIT09ICcnIHx8XG4gICAgc2VsZWN0ZWRDYXRlZ29yeSAhPT0gJ2FsbCcgfHxcbiAgICBzZWxlY3RlZENyb3BJZCAhPT0gJ2FsbCcgfHxcbiAgICBzZWxlY3RlZFByb2JsZW1UeXBlICE9PSAnYWxsJyB8fFxuICAgIHNlbGVjdGVkUGxhbnRQYXJ0ICE9PSAnYWxsJztcblxuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS02IGFuaW1hdGUtZmFkZS1pblwiPlxuICAgICAgey8qIEhlYWRlciBCYW5uZXIgKi99XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLWdyYWRpZW50LXRvLXIgZnJvbS1ncmVlbi04MDAgdmlhLWVtZXJhbGQtODAwIHRvLXRlYWwtOTAwIHJvdW5kZWQtM3hsIHAtNiBzbTpwLTggdGV4dC13aGl0ZSBzaGFkb3ctbGdcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIG1kOmZsZXgtcm93IG1kOml0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gZ2FwLTRcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktMlwiPlxuICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiaW5saW5lLWZsZXggaXRlbXMtY2VudGVyIGdhcC0xLjUgcHgtMyBweS0xIHJvdW5kZWQtZnVsbCBiZy13aGl0ZS8xNSB0ZXh0LWVtZXJhbGQtMTAwIHRleHQteHMgZm9udC1ib2xkXCI+XG4gICAgICAgICAgICAgIDxCb29rT3Blbkljb24gY2xhc3NOYW1lPVwidy00IGgtNFwiIC8+XG4gICAgICAgICAgICAgIDxzcGFuPntpc0tuID8gJ+Cyj+CyleCzgOCyleCzg+CypCDgspXgs4Pgsrfgsr8g4LKc4LON4LKe4LK+4LKoIOCyreCyguCyoeCyvuCysCcgOiAnVW5pZmllZCBDcm9wIFByb3RlY3Rpb24gS25vd2xlZGdlIEJhc2UnfTwvc3Bhbj5cbiAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgIDxoMSBjbGFzc05hbWU9XCJ0ZXh0LTJ4bCBzbTp0ZXh0LTN4bCBmb250LWV4dHJhYm9sZFwiPlxuICAgICAgICAgICAgICB7aXNLbiA/ICfgsqzgs4bgsrPgs4Yg4LKw4LOL4LKX4LKX4LKz4LOBLCDgspXgs4Dgsp8g4LKs4LK+4LKn4LOGIOCyruCypOCzjeCypOCzgSDgsoXgsrjgs43gsrXgsrjgs43gsqXgsqTgs4bgspfgsrMg4LKu4LK+4LKw4LON4LKX4LKm4LKw4LON4LK24LK/JyA6ICdDcm9wIERpc2Vhc2VzLCBQZXN0cyAmIERpc29yZGVycyBEaXJlY3RvcnknfVxuICAgICAgICAgICAgPC9oMT5cbiAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1lbWVyYWxkLTEwMCBtYXgtdy0zeGxcIj5cbiAgICAgICAgICAgICAge2lzS25cbiAgICAgICAgICAgICAgICA/ICfgso7gsrLgs43gsrLgsr4g4LKs4LOG4LKz4LOG4LKX4LKzIOCysOCzi+Cyl+Cyl+Cys+CzgSwg4LKV4LOA4LKfIOCyrOCyvuCyp+CzhuCyl+Cys+CzgSwg4LKq4LOL4LK34LKV4LK+4LKC4LK2IOCyleCziuCysOCypOCzhiDgsrngsr7gspfgs4IgSUNBUi9DSUJSQyDgsrjgsq7gspfgs43gsrAg4LKo4LK/4LKw4LON4LK14LK54LKj4LK+IChJUE0pIOCyruCyvuCyueCyv+CypOCyv+Cyr+CyqOCzjeCyqOCzgSDgsrngs4HgsqHgs4HgspXgsr8uJ1xuICAgICAgICAgICAgICAgIDogJ0V4cGxvcmUgdmVyaWZpZWQgcGxhbnQgZGlzZWFzZXMsIGluc2VjdCAmIG1pdGUgcGVzdHMsIG51dHJpZW50IGRlZmljaWVuY2llcywgZGlmZmVyZW50aWFsIGlkZW50aWZpY2F0aW9uLCBhbmQgSUNBUi9JUE0gbWFuYWdlbWVudCBhY3Jvc3MgYWxsIHN1cHBvcnRlZCBjcm9wcy4nfVxuICAgICAgICAgICAgPC9wPlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDxMaW5rXG4gICAgICAgICAgICB0bz1cIi9zY2FubmVyXCJcbiAgICAgICAgICAgIGNsYXNzTmFtZT1cImlubGluZS1mbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMiBweC00IHB5LTIuNSByb3VuZGVkLXhsIGJnLWVtZXJhbGQtNTAwIGhvdmVyOmJnLWVtZXJhbGQtNjAwIHRleHQtd2hpdGUgdGV4dC14cyBzbTp0ZXh0LXNtIGZvbnQtYm9sZCBzaGFkb3cgdHJhbnNpdGlvbi1jb2xvcnMgc2hyaW5rLTBcIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxzcGFuPvCfk7g8L3NwYW4+XG4gICAgICAgICAgICA8c3Bhbj57aXNLbiA/ICdBSSDgsrjgs43gsq7gsr7gsrDgs43gsp/gs40g4LK44LON4LKV4LON4LKv4LK+4LKo4LKw4LONIOCypOCzhuCysOCzhuCyr+Cyv+CysOCyvycgOiAnT3BlbiBBSSBTbWFydCBTY2FubmVyJ308L3NwYW4+XG4gICAgICAgICAgPC9MaW5rPlxuICAgICAgICA8L2Rpdj5cblxuICAgICAgICB7LyogRHluYW1pYyBDb3ZlcmFnZSBDb3VudGVycyAoTG9hZGVkIGxpdmUgZnJvbSAvYXBpL2Rpc2Vhc2VzL3N0YXRzKSAqL31cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0yIGxnOmdyaWQtY29scy00IGdhcC0zIG10LTZcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLXdoaXRlLzEwIGJhY2tkcm9wLWJsdXItc20gcm91bmRlZC0yeGwgcC0zLjUgYm9yZGVyIGJvcmRlci13aGl0ZS8xNVwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZW1lcmFsZC0yMDAgZm9udC1zZW1pYm9sZFwiPlxuICAgICAgICAgICAgICB7aXNLbiA/ICfgspLgsp/gs43gsp/gs4Eg4LKs4LOG4LKC4LKs4LKy4LK/4LKkIOCyrOCzhuCys+CzhuCyl+Cys+CzgScgOiAnU3VwcG9ydGVkIENyb3BzJ31cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LTJ4bCBmb250LWJsYWNrIG10LTAuNVwiPlxuICAgICAgICAgICAgICB7c3RhdHMgPyBzdGF0cy50b3RhbFN1cHBvcnRlZENyb3BzIDogJ+KAlCd9XG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLXdoaXRlLzEwIGJhY2tkcm9wLWJsdXItc20gcm91bmRlZC0yeGwgcC0zLjUgYm9yZGVyIGJvcmRlci13aGl0ZS8xNVwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZW1lcmFsZC0yMDAgZm9udC1zZW1pYm9sZFwiPlxuICAgICAgICAgICAgICB7aXNLbiA/ICfgsqbgs4PgsqLgs4DgspXgs4PgsqQg4LKw4LOL4LKXIOCypuCyvuCyluCysuCzhuCyl+Cys+CzgScgOiAnRGlzZWFzZSBSZWNvcmRzJ31cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LTJ4bCBmb250LWJsYWNrIG10LTAuNVwiPlxuICAgICAgICAgICAgICB7c3RhdHMgPyBzdGF0cy50b3RhbERpc2Vhc2VzIDogJ+KAlCd9XG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLXdoaXRlLzEwIGJhY2tkcm9wLWJsdXItc20gcm91bmRlZC0yeGwgcC0zLjUgYm9yZGVyIGJvcmRlci13aGl0ZS8xNVwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZW1lcmFsZC0yMDAgZm9udC1zZW1pYm9sZFwiPlxuICAgICAgICAgICAgICB7aXNLbiA/ICfgspXgs4Dgsp8g4LKu4LKk4LON4LKk4LOBIOCyqOCzgeCyuOCyvyDgsqbgsr7gspbgsrLgs4bgspfgsrPgs4EnIDogJ0luc2VjdCAmIE1pdGUgUGVzdHMnfVxuICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtMnhsIGZvbnQtYmxhY2sgbXQtMC41XCI+XG4gICAgICAgICAgICAgIHtzdGF0cyA/IHN0YXRzLnRvdGFsUGVzdHMgOiAn4oCUJ31cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiYmctd2hpdGUvMTAgYmFja2Ryb3AtYmx1ci1zbSByb3VuZGVkLTJ4bCBwLTMuNSBib3JkZXIgYm9yZGVyLXdoaXRlLzE1XCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1lbWVyYWxkLTIwMCBmb250LXNlbWlib2xkXCI+XG4gICAgICAgICAgICAgIHtpc0tuID8gJ+CyquCzi+Cyt+CyleCyvuCyguCytiDgsq7gsqTgs43gsqTgs4Eg4LK24LK+4LKw4LOA4LKw4LK/4LKVJyA6ICdDcm9wIERpc29yZGVycyd9XG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC0yeGwgZm9udC1ibGFjayBtdC0wLjVcIj5cbiAgICAgICAgICAgICAge3N0YXRzID8gc3RhdHMudG90YWxEaXNvcmRlcnMgOiAn4oCUJ31cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZGl2PlxuXG4gICAgICB7LyogU2VhcmNoICYgTXVsdGktRmFjZXRlZCBGaWx0ZXIgQmFyICovfVxuICAgICAgPENhcmQgY2xhc3NOYW1lPVwicC00IHNtOnAtNiBzcGFjZS15LTRcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtY29sIGxnOmZsZXgtcm93IGdhcC0zXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4LTFcIj5cbiAgICAgICAgICAgIDxTZWFyY2hCYXJcbiAgICAgICAgICAgICAgdmFsdWU9e3NlYXJjaFF1ZXJ5fVxuICAgICAgICAgICAgICBvbkNoYW5nZT17KHZhbCkgPT4ge1xuICAgICAgICAgICAgICAgIHNldFNlYXJjaFF1ZXJ5KHZhbCk7XG4gICAgICAgICAgICAgICAgc2V0UGFnZSgxKTtcbiAgICAgICAgICAgICAgfX1cbiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9e1xuICAgICAgICAgICAgICAgIGlzS25cbiAgICAgICAgICAgICAgICAgID8gJ+CyrOCzhuCys+CzhiAo4LKt4LKk4LON4LKkLCDgsp/gs4rgsq7gs4fgsp/gs4opLCDgsrDgs4vgspcsIOCyleCzgOCynywg4LK14LOI4LKc4LON4LKe4LK+4LKo4LK/4LKVIOCyueCzhuCyuOCysOCzgSDgsoXgsqXgsrXgsr4g4LKy4LKV4LON4LK34LKjIOCyueCzgeCyoeCzgeCyleCyvy4uLidcbiAgICAgICAgICAgICAgICAgIDogJ1NlYXJjaCBjcm9wIChSaWNlLCDgsq3gsqTgs43gsqQpLCBkaXNlYXNlLCBwZXN0LCBzY2llbnRpZmljIG5hbWUsIHN5bXB0b21zLCBvciBwbGFudCBwYXJ0Li4uJ1xuICAgICAgICAgICAgICB9XG4gICAgICAgICAgICAvPlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIHtoYXNBY3RpdmVGaWx0ZXJzICYmIChcbiAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgb25DbGljaz17aGFuZGxlQ2xlYXJGaWx0ZXJzfVxuICAgICAgICAgICAgICBjbGFzc05hbWU9XCJpbmxpbmUtZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgZ2FwLTEuNSBweC00IHB5LTIgcm91bmRlZC14bCBiZy1yZWQtNTAgaG92ZXI6YmctcmVkLTEwMCB0ZXh0LXJlZC03MDAgYm9yZGVyIGJvcmRlci1yZWQtMjAwIHRleHQteHMgZm9udC1ib2xkIHRyYW5zaXRpb24tY29sb3JzXCJcbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgPFhNYXJrSWNvbiBjbGFzc05hbWU9XCJ3LTQgaC00XCIgLz5cbiAgICAgICAgICAgICAgPHNwYW4+e2lzS24gPyAn4LKr4LK/4LKy4LON4LKf4LKw4LONIOCypOCzhuCysOCyteCzgeCyl+CziuCys+Cyv+CyuOCyvycgOiAnQ2xlYXIgRmlsdGVycyd9PC9zcGFuPlxuICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgKX1cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0xIHNtOmdyaWQtY29scy0yIGxnOmdyaWQtY29scy00IGdhcC0zIHB0LTFcIj5cbiAgICAgICAgICB7LyogQ3JvcCBDYXRlZ29yeSAqL31cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT1cImJsb2NrIHRleHQtWzExcHhdIGZvbnQtYm9sZCB0ZXh0LWdyYXktNjAwIG1iLTFcIj5cbiAgICAgICAgICAgICAge2lzS24gPyAn4LKs4LOG4LKz4LOGIOCyteCysOCzjeCylycgOiAnQ3JvcCBDYXRlZ29yeSd9XG4gICAgICAgICAgICA8L2xhYmVsPlxuICAgICAgICAgICAgPHNlbGVjdFxuICAgICAgICAgICAgICB2YWx1ZT17c2VsZWN0ZWRDYXRlZ29yeX1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiB7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRDYXRlZ29yeShlLnRhcmdldC52YWx1ZSk7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRDcm9wSWQoJ2FsbCcpO1xuICAgICAgICAgICAgICAgIHNldFBhZ2UoMSk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgcm91bmRlZC14bCBib3JkZXIgYm9yZGVyLWdyYXktMzAwIGJnLXdoaXRlIHRleHQteHMgc206dGV4dC1zbSBmb250LW1lZGl1bSBmb2N1czpvdXRsaW5lLW5vbmUgZm9jdXM6Ym9yZGVyLWVtZXJhbGQtNTAwXCJcbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAge0NST1BfQ0FURUdPUllfT1BUSU9OUy5tYXAoKG9wdCkgPT4gKFxuICAgICAgICAgICAgICAgIDxvcHRpb24ga2V5PXtvcHQuaWR9IHZhbHVlPXtvcHQuaWR9PlxuICAgICAgICAgICAgICAgICAge2lzS24gPyBvcHQua24gOiBvcHQuZW59XG4gICAgICAgICAgICAgICAgPC9vcHRpb24+XG4gICAgICAgICAgICAgICkpfVxuICAgICAgICAgICAgPC9zZWxlY3Q+XG4gICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICB7LyogQ3JvcCBTZWxlY3RvciAoQWxsIDc1IGNyb3BzKSAqL31cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT1cImJsb2NrIHRleHQtWzExcHhdIGZvbnQtYm9sZCB0ZXh0LWdyYXktNjAwIG1iLTFcIj5cbiAgICAgICAgICAgICAge2lzS24gPyBg4LKs4LOG4LKz4LOGIOCyhuCyr+CzjeCyleCzhuCyruCyvuCyoeCyvyAoJHtmaWx0ZXJlZENyb3BzLmxlbmd0aH0pYCA6IGBTZWxlY3QgQ3JvcCAoJHtmaWx0ZXJlZENyb3BzLmxlbmd0aH0pYH1cbiAgICAgICAgICAgIDwvbGFiZWw+XG4gICAgICAgICAgICA8c2VsZWN0XG4gICAgICAgICAgICAgIHZhbHVlPXtzZWxlY3RlZENyb3BJZH1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiB7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRDcm9wSWQoZS50YXJnZXQudmFsdWUpO1xuICAgICAgICAgICAgICAgIHNldFBhZ2UoMSk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgcm91bmRlZC14bCBib3JkZXIgYm9yZGVyLWdyYXktMzAwIGJnLXdoaXRlIHRleHQteHMgc206dGV4dC1zbSBmb250LW1lZGl1bSBmb2N1czpvdXRsaW5lLW5vbmUgZm9jdXM6Ym9yZGVyLWVtZXJhbGQtNTAwXCJcbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgPG9wdGlvbiB2YWx1ZT1cImFsbFwiPntpc0tuID8gJ+CyjuCysuCzjeCysuCyviDgsqzgs4bgsrPgs4bgspfgsrPgs4EnIDogJ0FsbCBTdXBwb3J0ZWQgQ3JvcHMnfTwvb3B0aW9uPlxuICAgICAgICAgICAgICB7ZmlsdGVyZWRDcm9wcy5tYXAoKGMpID0+IChcbiAgICAgICAgICAgICAgICA8b3B0aW9uIGtleT17Yy5pZH0gdmFsdWU9e2MuaWR9PlxuICAgICAgICAgICAgICAgICAge2MuZW1vaml9IHtpc0tuID8gYCR7Yy5uYW1lPy5rbn0gKCR7Yy5uYW1lPy5lbn0pYCA6IGAke2MubmFtZT8uZW59ICgke2MudG90YWxSZWNvcmRzfSlgfVxuICAgICAgICAgICAgICAgIDwvb3B0aW9uPlxuICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgIDwvc2VsZWN0PlxuICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgey8qIFByb2JsZW0gVHlwZSAqL31cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT1cImJsb2NrIHRleHQtWzExcHhdIGZvbnQtYm9sZCB0ZXh0LWdyYXktNjAwIG1iLTFcIj5cbiAgICAgICAgICAgICAge2lzS24gPyAn4LK44LKu4LK44LON4LKv4LOG4LKvIOCyteCyv+CypycgOiAnUHJvYmxlbSBDbGFzc2lmaWNhdGlvbid9XG4gICAgICAgICAgICA8L2xhYmVsPlxuICAgICAgICAgICAgPHNlbGVjdFxuICAgICAgICAgICAgICB2YWx1ZT17c2VsZWN0ZWRQcm9ibGVtVHlwZX1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiB7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRQcm9ibGVtVHlwZShlLnRhcmdldC52YWx1ZSk7XG4gICAgICAgICAgICAgICAgc2V0UGFnZSgxKTtcbiAgICAgICAgICAgICAgfX1cbiAgICAgICAgICAgICAgY2xhc3NOYW1lPVwidy1mdWxsIHB4LTMgcHktMiByb3VuZGVkLXhsIGJvcmRlciBib3JkZXItZ3JheS0zMDAgYmctd2hpdGUgdGV4dC14cyBzbTp0ZXh0LXNtIGZvbnQtbWVkaXVtIGZvY3VzOm91dGxpbmUtbm9uZSBmb2N1czpib3JkZXItZW1lcmFsZC01MDBcIlxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICB7UFJPQkxFTV9UWVBFX09QVElPTlMubWFwKChvcHQpID0+IChcbiAgICAgICAgICAgICAgICA8b3B0aW9uIGtleT17b3B0LmlkfSB2YWx1ZT17b3B0LmlkfT5cbiAgICAgICAgICAgICAgICAgIHtpc0tuID8gb3B0LmtuIDogb3B0LmVufVxuICAgICAgICAgICAgICAgIDwvb3B0aW9uPlxuICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgIDwvc2VsZWN0PlxuICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgey8qIEFmZmVjdGVkIFBsYW50IFBhcnQgKi99XG4gICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgIDxsYWJlbCBjbGFzc05hbWU9XCJibG9jayB0ZXh0LVsxMXB4XSBmb250LWJvbGQgdGV4dC1ncmF5LTYwMCBtYi0xXCI+XG4gICAgICAgICAgICAgIHtpc0tuID8gJ+CyrOCyvuCyp+Cyv+CypCDgsrjgsrjgs43gsq/gsqYg4LKt4LK+4LKXJyA6ICdBZmZlY3RlZCBQbGFudCBQYXJ0J31cbiAgICAgICAgICAgIDwvbGFiZWw+XG4gICAgICAgICAgICA8c2VsZWN0XG4gICAgICAgICAgICAgIHZhbHVlPXtzZWxlY3RlZFBsYW50UGFydH1cbiAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiB7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRQbGFudFBhcnQoZS50YXJnZXQudmFsdWUpO1xuICAgICAgICAgICAgICAgIHNldFBhZ2UoMSk7XG4gICAgICAgICAgICAgIH19XG4gICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgcm91bmRlZC14bCBib3JkZXIgYm9yZGVyLWdyYXktMzAwIGJnLXdoaXRlIHRleHQteHMgc206dGV4dC1zbSBmb250LW1lZGl1bSBmb2N1czpvdXRsaW5lLW5vbmUgZm9jdXM6Ym9yZGVyLWVtZXJhbGQtNTAwXCJcbiAgICAgICAgICAgID5cbiAgICAgICAgICAgICAge1BMQU5UX1BBUlRfT1BUSU9OUy5tYXAoKG9wdCkgPT4gKFxuICAgICAgICAgICAgICAgIDxvcHRpb24ga2V5PXtvcHQuaWR9IHZhbHVlPXtvcHQuaWR9PlxuICAgICAgICAgICAgICAgICAge2lzS24gPyBvcHQua24gOiBvcHQuZW59XG4gICAgICAgICAgICAgICAgPC9vcHRpb24+XG4gICAgICAgICAgICAgICkpfVxuICAgICAgICAgICAgPC9zZWxlY3Q+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvZGl2PlxuXG4gICAgICAgIHsvKiBSZXN1bHQgQ291bnQgJiBTYWZldHkgTm90ZSAqL31cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC0yIHB0LTIgYm9yZGVyLXQgYm9yZGVyLWdyYXktMTAwIHRleHQteHMgdGV4dC1ncmF5LTYwMFwiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEuNSBmb250LXNlbWlib2xkXCI+XG4gICAgICAgICAgICA8RnVubmVsSWNvbiBjbGFzc05hbWU9XCJ3LTQgaC00IHRleHQtZW1lcmFsZC02MDBcIiAvPlxuICAgICAgICAgICAgPHNwYW4+XG4gICAgICAgICAgICAgIHtpc0tuXG4gICAgICAgICAgICAgICAgPyBg4LKS4LKf4LON4LKf4LOBICR7cGFnaW5hdGlvbi50b3RhbH0g4LKm4LK+4LKW4LKy4LOG4LKX4LKz4LOBIOCysuCyreCzjeCyr+CyteCyv+CyteCzhiAo4LKq4LOB4LKfICR7cGFnZX0gLyAke3BhZ2luYXRpb24udG90YWxQYWdlc30pYFxuICAgICAgICAgICAgICAgIDogYFNob3dpbmcgJHtyZWNvcmRzLmxlbmd0aH0gb2YgJHtwYWdpbmF0aW9uLnRvdGFsfSB2ZXJpZmllZCByZWNvcmRzIChQYWdlICR7cGFnZX0gb2YgJHtwYWdpbmF0aW9uLnRvdGFsUGFnZXN9KWB9XG4gICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidGV4dC1bMTFweF0gdGV4dC1hbWJlci04MDAgYmctYW1iZXItNTAgcHgtMi41IHB5LTEgcm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLWFtYmVyLTIwMCBmb250LW1lZGl1bVwiPlxuICAgICAgICAgICAge2lzS25cbiAgICAgICAgICAgICAgPyAn4LK24LOI4LKV4LON4LK34LKj4LK/4LKVIOCyieCysuCzjeCysuCzh+CyliDgsq7gsr7gsqTgs43gsrAg4oCUIOCysOCyvuCyuOCyvuCyr+CyqOCyv+CylSDgsrjgsr/gsoLgsqrgsqHgsqPgs4bgspfgs4Yg4LKu4LOB4LKo4LON4LKoIEtWSyDgsqTgspzgs43gsp7gsrAg4LK44LKy4LK54LOGIOCyquCyoeCzhuCyr+Cyv+CysOCyvy4nXG4gICAgICAgICAgICAgIDogJ0VkdWNhdGlvbmFsIHJlZmVyZW5jZSBvbmx5IOKAlCBjb25zdWx0IHlvdXIgbG9jYWwgS1ZLIG9mZmljZXIgYmVmb3JlIGNoZW1pY2FsIHRyZWF0bWVudC4nfVxuICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L0NhcmQ+XG5cbiAgICAgIHsvKiBSZXN1bHRzIEdyaWQgKi99XG4gICAgICB7bG9hZGluZyA/IChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJweS0xMiBmbGV4IGp1c3RpZnktY2VudGVyXCI+XG4gICAgICAgICAgPExvYWRpbmdTcGlubmVyIC8+XG4gICAgICAgIDwvZGl2PlxuICAgICAgKSA6IGVycm9yID8gKFxuICAgICAgICA8Q2FyZCBjbGFzc05hbWU9XCJwLTYgdGV4dC1jZW50ZXIgdGV4dC1yZWQtNzAwIGJnLXJlZC01MCBib3JkZXIgYm9yZGVyLXJlZC0yMDBcIj5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJmb250LWJvbGQgdGV4dC1zbVwiPntlcnJvcn08L3A+XG4gICAgICAgIDwvQ2FyZD5cbiAgICAgICkgOiByZWNvcmRzLmxlbmd0aCA9PT0gMCA/IChcbiAgICAgICAgPENhcmQgY2xhc3NOYW1lPVwicC04IHRleHQtY2VudGVyIHNwYWNlLXktM1wiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC00eGxcIj7wn4y+PC9kaXY+XG4gICAgICAgICAgPGgzIGNsYXNzTmFtZT1cImZvbnQtYm9sZCB0ZXh0LWdyYXktODAwXCI+XG4gICAgICAgICAgICB7aXNLbiA/ICfgsrngs4rgsoLgsqbgsr7gsqPgsr/gspXgs4bgsq8g4LKm4LK+4LKW4LKy4LOG4LKX4LKz4LOBIOCyleCyguCyoeCzgeCyrOCyguCypuCyv+CysuCzjeCysicgOiAnTm8gbWF0Y2hpbmcgZGlzZWFzZSBvciBwZXN0IHJlY29yZHMgZm91bmQnfVxuICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC14cyB0ZXh0LWdyYXktNTAwXCI+XG4gICAgICAgICAgICB7aXNLbiA/ICfgsqbgsq/gsrXgsr/gsp/gs43gsp/gs4Eg4LK54LOB4LKh4LOB4LKV4LK+4LKf4LKmIOCyquCypiDgsoXgsqXgsrXgsr4g4LKr4LK/4LKy4LON4LKf4LKw4LONIOCyrOCypuCysuCyv+CyuOCyvy4nIDogJ1RyeSBhZGp1c3RpbmcgeW91ciBzZWFyY2gga2V5d29yZHMgb3IgY2xlYXJpbmcgZmlsdGVycy4nfVxuICAgICAgICAgIDwvcD5cbiAgICAgICAgPC9DYXJkPlxuICAgICAgKSA6IChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0xIGxnOmdyaWQtY29scy0yIGdhcC01XCI+XG4gICAgICAgICAge3JlY29yZHMubWFwKChpdGVtKSA9PiB7XG4gICAgICAgICAgICBjb25zdCBpc0V4cGFuZGVkID0gQm9vbGVhbihleHBhbmRlZElkc1tpdGVtLmlkXSk7XG4gICAgICAgICAgICBjb25zdCBwcm9iVGl0bGUgPSBpc0tuID8gKGl0ZW0ubmFtZT8ua24gfHwgaXRlbS5uYW1lPy5lbikgOiBpdGVtLm5hbWU/LmVuO1xuICAgICAgICAgICAgY29uc3QgY3JvcFRpdGxlID0gaXNLbiA/IChpdGVtLmNyb3BOYW1lPy5rbiB8fCBpdGVtLmNyb3BOYW1lPy5lbikgOiBpdGVtLmNyb3BOYW1lPy5lbjtcbiAgICAgICAgICAgIGNvbnN0IHN5bVRleHQgPSBpc0tuID8gKGl0ZW0uc3ltcHRvbXM/LmtuIHx8IGl0ZW0uc3ltcHRvbXM/LmVuKSA6IGl0ZW0uc3ltcHRvbXM/LmVuO1xuICAgICAgICAgICAgY29uc3QgY2F0TGFiZWwgPSBpc0tuID8gaXRlbS5wcm9ibGVtQ2F0ZWdvcnlMYWJlbD8ua24gOiBpdGVtLnByb2JsZW1DYXRlZ29yeUxhYmVsPy5lbjtcblxuICAgICAgICAgICAgcmV0dXJuIChcbiAgICAgICAgICAgICAgPENhcmQga2V5PXtpdGVtLmlkfSBjbGFzc05hbWU9XCJwLTUgZmxleCBmbGV4LWNvbCBqdXN0aWZ5LWJldHdlZW4gc3BhY2UteS00IGJvcmRlciBib3JkZXItZW1lcmFsZC0xMDAgaG92ZXI6Ym9yZGVyLWVtZXJhbGQtMzAwIHRyYW5zaXRpb24tYWxsXCI+XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTNcIj5cbiAgICAgICAgICAgICAgICAgIHsvKiBDYXJkIFRvcCBSb3c6IE5ldXRyYWwgQ2F0ZWdvcnkgSWNvbiArIEJhZGdlcyAqL31cbiAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1zdGFydCBqdXN0aWZ5LWJldHdlZW4gZ2FwLTNcIj5cbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLXN0YXJ0IGdhcC0zIG1pbi13LTBcIj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInctMTIgaC0xMiByb3VuZGVkLTJ4bCBiZy1lbWVyYWxkLTUwIGJvcmRlciBib3JkZXItZW1lcmFsZC0yMDAgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgdGV4dC0yeGwgc2hyaW5rLTBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIHtpdGVtLnByb2JsZW1DYXRlZ29yeUxhYmVsPy5pY29uIHx8IGl0ZW0uY3JvcEVtb2ppIHx8ICfwn4y/J31cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1pbi13LTBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBmbGV4LXdyYXAgaXRlbXMtY2VudGVyIGdhcC0xLjUgbWItMVwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJweC0yIHB5LTAuNSByb3VuZGVkLWZ1bGwgYmctZW1lcmFsZC0xMDAgdGV4dC1lbWVyYWxkLTkwMCB0ZXh0LVsxMHB4XSBmb250LWJvbGRcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5jcm9wRW1vaml9IHtjcm9wVGl0bGV9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwicHgtMiBweS0wLjUgcm91bmRlZC1mdWxsIGJnLXNsYXRlLTEwMCB0ZXh0LXNsYXRlLTgwMCB0ZXh0LVsxMHB4XSBmb250LWJvbGRcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7Y2F0TGFiZWx9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0uc2V2ZXJpdHkgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInB4LTIgcHktMC41IHJvdW5kZWQtZnVsbCBiZy1hbWJlci01MCB0ZXh0LWFtYmVyLTgwMCBib3JkZXIgYm9yZGVyLWFtYmVyLTIwMCB0ZXh0LVsxMHB4XSBmb250LXNlbWlib2xkIGNhcGl0YWxpemVcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtpc0tuID8gYOCypOCzgOCyteCzjeCysOCypOCzhjogJHtpdGVtLnNldmVyaXR5fWAgOiBgUHJvZmlsZSBTZXZlcml0eTogJHtpdGVtLnNldmVyaXR5fWB9XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICA8aDMgY2xhc3NOYW1lPVwidGV4dC1iYXNlIHNtOnRleHQtbGcgZm9udC1leHRyYWJvbGQgdGV4dC1ncmF5LTkwMCBsZWFkaW5nLXNudWdcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAge3Byb2JUaXRsZX1cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5zY2llbnRpZmljTmFtZSAmJiBpdGVtLnNjaWVudGlmaWNOYW1lICE9PSAnTm90IHNwZWNpZmllZCcgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZW1lcmFsZC03MDAgaXRhbGljIGZvbnQtbWVkaXVtXCI+e2l0ZW0uc2NpZW50aWZpY05hbWV9PC9wPlxuICAgICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgICAgICAgPFZvaWNlQnV0dG9uIHRleHQ9e2Ake3Byb2JUaXRsZX0uICR7c3ltVGV4dH1gfSBsYW5nPXtpc0tuID8gJ2tuLUlOJyA6ICdlbi1JTid9IC8+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgICAgICAgICAgey8qIFNob3J0IFN5bXB0b20gU3VtbWFyeSAqL31cbiAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgc206dGV4dC1zbSB0ZXh0LWdyYXktNzAwIGxlYWRpbmctcmVsYXhlZCBiZy1ncmF5LTUwIHAtMyByb3VuZGVkLXhsIGJvcmRlciBib3JkZXItZ3JheS0xMDBcIj5cbiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZm9udC1ib2xkIHRleHQtZ3JheS05MDBcIj57aXNLbiA/ICfgsq7gs4Hgspbgs43gsq8g4LKy4LKV4LON4LK34LKj4LKX4LKz4LOBOiAnIDogJ0tleSBTeW1wdG9tczogJ308L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgIHtzeW1UZXh0IHx8IChpc0tuID8gJ+CypuCzg+CytuCzjeCyryDgsrLgspXgs43gsrfgsqPgspfgsrMg4LK14LK/4LK14LKwIOCysuCyreCzjeCyr+CyteCyv+CysuCzjeCysi4nIDogJ1N5bXB0b20gc3VtbWFyeSB1bmF2YWlsYWJsZS4nKX1cbiAgICAgICAgICAgICAgICAgIDwvcD5cblxuICAgICAgICAgICAgICAgICAgey8qIEV4cGFuZGFibGUgVmlldyBEZXRhaWxzICovfVxuICAgICAgICAgICAgICAgICAge2lzRXhwYW5kZWQgJiYgKFxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktMyBwdC0yIGJvcmRlci10IGJvcmRlci1ncmF5LTIwMCB0ZXh0LXhzIHRleHQtZ3JheS03MDAgYW5pbWF0ZS1mYWRlLWluXCI+XG4gICAgICAgICAgICAgICAgICAgICAge2l0ZW0uYWZmZWN0ZWRQYXJ0cz8uZW4gJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZm9udC1ib2xkIHRleHQtZ3JheS05MDBcIj57aXNLbiA/ICfgsqzgsr7gsqfgsr/gsqQg4LKt4LK+4LKX4LKX4LKz4LOBOiAnIDogJ0FmZmVjdGVkIFBsYW50IFBhcnRzOiAnfTwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4+e2lzS24gPyAoaXRlbS5hZmZlY3RlZFBhcnRzLmtuIHx8IGl0ZW0uYWZmZWN0ZWRQYXJ0cy5lbikgOiBpdGVtLmFmZmVjdGVkUGFydHMuZW59PC9zcGFuPlxuICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgKX1cblxuICAgICAgICAgICAgICAgICAgICAgIHsoaXRlbS5saWtlbHlDYXVzZXM/LmVuIHx8IGl0ZW0uZmF2b3VyYWJsZUNvbmRpdGlvbnM/LmVuKSAmJiAoXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInAtMyByb3VuZGVkLXhsIGJnLWFtYmVyLTUwLzUwIGJvcmRlciBib3JkZXItYW1iZXItMTAwIHNwYWNlLXktMVwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvbnQtYm9sZCB0ZXh0LWFtYmVyLTk1MFwiPntpc0tuID8gJ+CyleCyvuCysOCyo+Cyl+Cys+CzgSDgsq7gsqTgs43gsqTgs4Eg4LKF4LKo4LOB4LKV4LOC4LKy4LKV4LKwIOCyquCysOCyv+CyuOCzjeCypeCyv+CypOCyv+Cyl+Cys+CzgScgOiAnQ2F1c2VzICYgRmF2b3JhYmxlIENvbmRpdGlvbnMnfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5saWtlbHlDYXVzZXM/LmVuICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8cD57aXNLbiA/IChpdGVtLmxpa2VseUNhdXNlcy5rbiB8fCBpdGVtLmxpa2VseUNhdXNlcy5lbikgOiBpdGVtLmxpa2VseUNhdXNlcy5lbn08L3A+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIHtpdGVtLmZhdm91cmFibGVDb25kaXRpb25zPy5lbiAmJiAoXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTYwMFwiPntpc0tuID8gKGl0ZW0uZmF2b3VyYWJsZUNvbmRpdGlvbnMua24gfHwgaXRlbS5mYXZvdXJhYmxlQ29uZGl0aW9ucy5lbikgOiBpdGVtLmZhdm91cmFibGVDb25kaXRpb25zLmVufTwvcD5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICl9XG5cbiAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5kaWZmZXJlbnRpYWxHdWlkYW5jZT8uZW4gJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwLTMgcm91bmRlZC14bCBiZy1ibHVlLTUwLzUwIGJvcmRlciBib3JkZXItYmx1ZS0xMDBcIj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmb250LWJvbGQgdGV4dC1ibHVlLTk1MFwiPntpc0tuID8gJ+CyteCzjeCyr+CypOCzjeCyr+CyvuCyuCDgspfgs4HgsrDgs4HgsqTgsr/gsrjgs4HgsrXgsr/gspXgs4YgKERpZmZlcmVudGlhbCBJRCknIDogJ0RpZmZlcmVudGlhbCBJZGVudGlmaWNhdGlvbiBHdWlkYW5jZSd9PC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cIm10LTAuNVwiPntpc0tuID8gKGl0ZW0uZGlmZmVyZW50aWFsR3VpZGFuY2Uua24gfHwgaXRlbS5kaWZmZXJlbnRpYWxHdWlkYW5jZS5lbikgOiBpdGVtLmRpZmZlcmVudGlhbEd1aWRhbmNlLmVufTwvcD5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICl9XG5cbiAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5zaW1pbGFyUHJvYmxlbXM/Lmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZm9udC1ib2xkIHRleHQtZ3JheS05MDBcIj57aXNLbiA/ICfgsrngs4vgsrLgs4HgsrUg4LKH4LKk4LKwIOCyuOCyruCyuOCzjeCyr+CzhuCyl+Cys+CzgTogJyA6ICdTaW1pbGFyLUxvb2tpbmcgQ3JvcCBQcm9ibGVtczogJ308L3NwYW4+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBmbGV4LXdyYXAgZ2FwLTEuNSBtdC0xXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0uc2ltaWxhclByb2JsZW1zLm1hcCgoc2ltKSA9PiAoXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBrZXk9e3NpbS5pZH0gY2xhc3NOYW1lPVwicHgtMiBweS0wLjUgcm91bmRlZC1sZyBiZy1ncmF5LTEwMCB0ZXh0LWdyYXktNzAwIHRleHQtWzExcHhdIGZvbnQtbWVkaXVtXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHtpc0tuID8gKHNpbS5uYW1lPy5rbiB8fCBzaW0ubmFtZT8uZW4pIDogc2ltLm5hbWU/LmVufVxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICkpfVxuICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICl9XG5cbiAgICAgICAgICAgICAgICAgICAgICB7LyogUHJldmVudGlvbiAmIElQTSAqL31cbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInAtMyByb3VuZGVkLXhsIGJnLWVtZXJhbGQtNTAvNjAgYm9yZGVyIGJvcmRlci1lbWVyYWxkLTIwMCBzcGFjZS15LTEuNVwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmb250LWJvbGQgdGV4dC1lbWVyYWxkLTk1MFwiPlxuICAgICAgICAgICAgICAgICAgICAgICAgICB7aXNLbiA/ICfgsqTgsqHgs4bgspfgsp/gs43gsp/gs4HgsrXgsr/gspXgs4YsIOCynOCziOCyteCyv+CylSDgsq7gsqTgs43gsqTgs4Eg4LK44LKu4LKX4LON4LKwIOCyqOCyv+CysOCzjeCyteCyueCyo+CzhiAoSVBNKScgOiAnUHJldmVudGlvbiwgT3JnYW5pYyAmIEludGVncmF0ZWQgUGVzdCBNYW5hZ2VtZW50IChJUE0pJ31cbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0uaXBtPy5jdWx0dXJhbD8uZW4gJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgICA8cD48c3BhbiBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkXCI+e2lzS24gPyAn4LKs4LOH4LK44LK+4LKvIOCyleCzjeCysOCyrjogJyA6ICdDdWx0dXJhbDogJ308L3NwYW4+e2lzS24gPyAoaXRlbS5pcG0uY3VsdHVyYWwua24gfHwgaXRlbS5pcG0uY3VsdHVyYWwuZW4pIDogaXRlbS5pcG0uY3VsdHVyYWwuZW59PC9wPlxuICAgICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgICAgIHtpdGVtLmlwbT8ubWVjaGFuaWNhbD8uZW4gJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgICA8cD48c3BhbiBjbGFzc05hbWU9XCJmb250LXNlbWlib2xkXCI+e2lzS24gPyAn4LKv4LK+4LKC4LKk4LON4LKw4LK/4LKVOiAnIDogJ01lY2hhbmljYWw6ICd9PC9zcGFuPntpc0tuID8gKGl0ZW0uaXBtLm1lY2hhbmljYWwua24gfHwgaXRlbS5pcG0ubWVjaGFuaWNhbC5lbikgOiBpdGVtLmlwbS5tZWNoYW5pY2FsLmVufTwvcD5cbiAgICAgICAgICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5pcG0/LmJpb2xvZ2ljYWw/LmVuICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHA+PHNwYW4gY2xhc3NOYW1lPVwiZm9udC1zZW1pYm9sZFwiPntpc0tuID8gJ+CynOCziOCyteCyv+CylTogJyA6ICdCaW9sb2dpY2FsOiAnfTwvc3Bhbj57aXNLbiA/IChpdGVtLmlwbS5iaW9sb2dpY2FsLmtuIHx8IGl0ZW0uaXBtLmJpb2xvZ2ljYWwuZW4pIDogaXRlbS5pcG0uYmlvbG9naWNhbC5lbn08L3A+XG4gICAgICAgICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0ucHJldmVudGlvbk1lYXN1cmVzPy5sZW5ndGggPiAwICYmIChcbiAgICAgICAgICAgICAgICAgICAgICAgICAgPHVsIGNsYXNzTmFtZT1cImxpc3QtZGlzYyBwbC00IHNwYWNlLXktMC41XCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgICAge2l0ZW0ucHJldmVudGlvbk1lYXN1cmVzLm1hcCgocG0sIGkpID0+IDxsaSBrZXk9e2l9PntwbX08L2xpPil9XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDwvdWw+XG4gICAgICAgICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICAgICAgICAgICAgey8qIFJlZmVyZW5jZSBTb3VyY2VzICovfVxuICAgICAgICAgICAgICAgICAgICAgIHtpdGVtLnNvdXJjZVJlZmVyZW5jZXM/Lmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LVsxMXB4XSB0ZXh0LWdyYXktNTAwXCI+XG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImZvbnQtYm9sZCB0ZXh0LWdyYXktNzAwXCI+e2lzS24gPyAn4LKV4LOD4LK34LK/IOCyieCysuCzjeCysuCzh+CyliDgsq7gs4LgsrLgspfgsrPgs4E6ICcgOiAnQWdyaWN1bHR1cmFsIFJlZmVyZW5jZXM6ICd9PC9zcGFuPlxuICAgICAgICAgICAgICAgICAgICAgICAgICB7aXRlbS5zb3VyY2VSZWZlcmVuY2VzLm1hcCgocykgPT4gcy5pbnN0aXR1dGlvbiB8fCBzLmRvY3VtZW50VGl0bGUpLmZpbHRlcihCb29sZWFuKS5qb2luKCcg4oCiICcpfVxuICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICAgICAgKX1cbiAgICAgICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgICAgICAgey8qIENhcmQgQWN0aW9ucyBGb290ZXIgKi99XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC0yIHB0LTMgYm9yZGVyLXQgYm9yZGVyLWdyYXktMTAwXCI+XG4gICAgICAgICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHRvZ2dsZUV4cGFuZChpdGVtLmlkKX1cbiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiaW5saW5lLWZsZXggaXRlbXMtY2VudGVyIGdhcC0xLjUgcHgtMyBweS0xLjUgcm91bmRlZC14bCBiZy1lbWVyYWxkLTUwIGhvdmVyOmJnLWVtZXJhbGQtMTAwIHRleHQtZW1lcmFsZC04MDAgdGV4dC14cyBmb250LWJvbGQgdHJhbnNpdGlvbi1jb2xvcnNcIlxuICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICB7aXNFeHBhbmRlZCA/IDxDaGV2cm9uVXBJY29uIGNsYXNzTmFtZT1cInctNCBoLTRcIiAvPiA6IDxDaGV2cm9uRG93bkljb24gY2xhc3NOYW1lPVwidy00IGgtNFwiIC8+fVxuICAgICAgICAgICAgICAgICAgICA8c3Bhbj57aXNFeHBhbmRlZCA/IChpc0tuID8gJ+CyteCyv+CyteCysCDgsq7gsrDgs4bgsq7gsr7gsqHgsr8nIDogJ0hpZGUgRGV0YWlscycpIDogKGlzS24gPyAn4LK14LK/4LK14LKwIOCyqOCzi+CyoeCyvycgOiAnVmlldyBEZXRhaWxzJyl9PC9zcGFuPlxuICAgICAgICAgICAgICAgICAgPC9idXR0b24+XG5cbiAgICAgICAgICAgICAgICAgIDxMaW5rXG4gICAgICAgICAgICAgICAgICAgIHRvPXtpdGVtLnBlc3RpY2lkZUFkdmlzb3J5VXJsfVxuICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJpbmxpbmUtZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEuNSBweC0zIHB5LTEuNSByb3VuZGVkLXhsIGJnLXdoaXRlIGhvdmVyOmJnLWdyYXktNTAgdGV4dC1ncmF5LTcwMCBib3JkZXIgYm9yZGVyLWdyYXktMzAwIHRleHQteHMgZm9udC1zZW1pYm9sZCB0cmFuc2l0aW9uLWNvbG9yc1wiXG4gICAgICAgICAgICAgICAgICAgIHRpdGxlPXtpc0tuID8gJ+CytuCziOCyleCzjeCyt+Cyo+Cyv+CylSDgspXgs4Dgsp/gsqjgsr7gsrbgspUg4LK44LKy4LK54LOGIOCyqOCzi+CyoeCyvycgOiAnVmlldyBlZHVjYXRpb25hbCBQZXN0aWNpZGUgQWR2aXNvcnknfVxuICAgICAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgICAgICA8QmVha2VySWNvbiBjbGFzc05hbWU9XCJ3LTQgaC00IHRleHQtZW1lcmFsZC02MDBcIiAvPlxuICAgICAgICAgICAgICAgICAgICA8c3Bhbj57aXNLbiA/ICfgspXgs4Dgsp/gsqjgsr7gsrbgspUg4LK44LKy4LK54LOGIOCyqOCzi+CyoeCyvycgOiAnVmlldyBQZXN0aWNpZGUgQWR2aXNvcnknfTwvc3Bhbj5cbiAgICAgICAgICAgICAgICAgIDwvTGluaz5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9DYXJkPlxuICAgICAgICAgICAgKTtcbiAgICAgICAgICB9KX1cbiAgICAgICAgPC9kaXY+XG4gICAgICApfVxuXG4gICAgICB7LyogU2VydmVyLVNpZGUgUGFnaW5hdGlvbiBDb250cm9scyAqL31cbiAgICAgIHtwYWdpbmF0aW9uLnRvdGFsUGFnZXMgPiAxICYmIChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMyBwdC0yXCI+XG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgZGlzYWJsZWQ9e3BhZ2UgPD0gMX1cbiAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldFBhZ2UoKHApID0+IE1hdGgubWF4KDEsIHAgLSAxKSl9XG4gICAgICAgICAgICBjbGFzc05hbWU9XCJweC00IHB5LTIgcm91bmRlZC14bCBiZy13aGl0ZSBib3JkZXIgYm9yZGVyLWdyYXktMzAwIHRleHQteHMgZm9udC1ib2xkIHRleHQtZ3JheS03MDAgZGlzYWJsZWQ6b3BhY2l0eS00MCBob3ZlcjpiZy1ncmF5LTUwXCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICB7aXNLbiA/ICfgsrngsr/gsoLgsqbgsr/gsqjgsqbgs4EnIDogJ1ByZXZpb3VzJ31cbiAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXhzIGZvbnQtYm9sZCB0ZXh0LWdyYXktNzAwXCI+XG4gICAgICAgICAgICB7aXNLbiA/IGDgsqrgs4Hgsp8gJHtwYWdlfSAvICR7cGFnaW5hdGlvbi50b3RhbFBhZ2VzfWAgOiBgUGFnZSAke3BhZ2V9IG9mICR7cGFnaW5hdGlvbi50b3RhbFBhZ2VzfWB9XG4gICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgIGRpc2FibGVkPXtwYWdlID49IHBhZ2luYXRpb24udG90YWxQYWdlc31cbiAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldFBhZ2UoKHApID0+IE1hdGgubWluKHBhZ2luYXRpb24udG90YWxQYWdlcywgcCArIDEpKX1cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cInB4LTQgcHktMiByb3VuZGVkLXhsIGJnLXdoaXRlIGJvcmRlciBib3JkZXItZ3JheS0zMDAgdGV4dC14cyBmb250LWJvbGQgdGV4dC1ncmF5LTcwMCBkaXNhYmxlZDpvcGFjaXR5LTQwIGhvdmVyOmJnLWdyYXktNTBcIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIHtpc0tuID8gJ+CyruCzgeCyguCypuCyv+CyqOCypuCzgScgOiAnTmV4dCd9XG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgIDwvZGl2PlxuICAgICAgKX1cbiAgICA8L2Rpdj5cbiAgKTtcbn1cbiJdLCJmaWxlIjoiQzovVXNlcnMvQ2hldGFua3VtYXIvT25lRHJpdmUvQXBwcy9NciBOSy9hZ3JvZ3VpZGUvZnJvbnRlbmQvc3JjL3BhZ2VzL0Nyb3BEaXNlYXNlLmpzeCJ9

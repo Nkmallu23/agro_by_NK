@@ -24,7 +24,11 @@ export default function Navbar({ onMenuToggle }) {
           </button>
 
           <Link to="/" className="flex items-center gap-2 group shrink-0">
-            <span className="text-2xl group-hover:animate-bounce-gentle">🌾</span>
+            <img
+              src="/images/agroguide-emblem.png"
+              alt="AgroGuide"
+              className="w-9 h-9 object-contain shrink-0 group-hover:scale-105 transition-transform"
+            />
             <span className="text-xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent hidden sm:inline">
               AgroGuide
             </span>
@@ -43,7 +47,7 @@ export default function Navbar({ onMenuToggle }) {
           >
             <SparklesIcon className="w-4 h-4 text-emerald-200 animate-pulse" />
             <span className="hidden sm:inline">{t('nav.aiAssistant')}</span>
-            <span className="sm:hidden">AI</span>
+            <span className="sm:hidden">Ask</span>
           </Link>
 
           <Link

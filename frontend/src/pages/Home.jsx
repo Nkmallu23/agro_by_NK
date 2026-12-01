@@ -37,8 +37,8 @@ const SAFETY_ALERTS = [
 ];
 
 const FEATURES = [
-  { key: 'aiAssistant', emoji: '🤖', route: '/assistant', icon: SparklesIcon, isNew: true, en: { title: 'AI Farmer Assistant', desc: 'Conversational AI agricultural scientist in Kannada & English' }, kn: { title: 'AI ಕೃಷಿ ಮಿತ್ರ', desc: 'AI ಕೃಷಿ ವಿಜ್ಞಾನಿಯೊಂದಿಗೆ ಕನ್ನಡ/ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಚಾಟ್ ಮಾಡಿ' } },
-  { key: 'smartScanner', emoji: '📸', route: '/scanner', icon: ViewfinderCircleIcon, isNew: true, en: { title: 'AI Smart Scanner', desc: 'Scan crops, soil, fertilizers, and seeds with AI vision' }, kn: { title: 'AI ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್', desc: 'ಬೆಳೆ, ಮಣ್ಣು, ಗೊಬ್ಬರ, ಬೀಜಗಳನ್ನು AI ದೃಷ್ಟಿಯಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ' } },
+  { key: 'aiAssistant', emoji: '🤖', route: '/assistant', icon: SparklesIcon, isNew: true, en: { title: 'Farmer Assistant', desc: 'Conversational agricultural scientist in Kannada & English' }, kn: { title: 'ಕೃಷಿ ಮಿತ್ರ', desc: 'ಕೃಷಿ ವಿಜ್ಞಾನಿಯೊಂದಿಗೆ ಕನ್ನಡ/ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಚಾಟ್ ಮಾಡಿ' } },
+  { key: 'smartScanner', emoji: '📸', route: '/scanner', icon: ViewfinderCircleIcon, isNew: true, en: { title: 'Smart Scanner', desc: 'Scan crops, soil, fertilizers, and seeds with smart vision' }, kn: { title: 'ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್', desc: 'ಬೆಳೆ, ಮಣ್ಣು, ಗೊಬ್ಬರ, ಬೀಜಗಳನ್ನು ಸ್ಮಾರ್ಟ್ ದೃಷ್ಟಿಯಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ' } },
   { key: 'cropAdvisory', emoji: '🌾', route: '/crops', icon: SunIcon, en: { title: 'Crop Advisory', desc: 'Get guidance on crop selection and management' }, kn: { title: 'ಬೆಳೆ ಸಲಹೆ', desc: 'ಬೆಳೆ ಆಯ್ಕೆ ಮತ್ತು ನಿರ್ವಹಣೆ ಮಾರ್ಗದರ್ಶನ' } },
   { key: 'pesticide', emoji: '🧪', route: '/pesticide-advisory', icon: BeakerIcon, en: { title: 'Pesticide Info', desc: 'Safe usage guidelines and alternatives' }, kn: { title: 'ಕೀಟನಾಶಕ ಮಾಹಿತಿ', desc: 'ಸುರಕ್ಷಿತ ಬಳಕೆ ಮಾರ್ಗಸೂಚಿಗಳು' } },
   { key: 'organic', emoji: '🌿', route: '/organic-farming', icon: SparklesIcon, en: { title: 'Organic Farming', desc: 'Natural methods for sustainable agriculture' }, kn: { title: 'ಸಾವಯವ ಕೃಷಿ', desc: 'ಸುಸ್ಥಿರ ಕೃಷಿಗಾಗಿ ನೈಸರ್ಗಿಕ ವಿಧಾನಗಳು' } },
@@ -107,8 +107,13 @@ export default function Home() {
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
           <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 animate-fade-in">
-              {t('home.welcomeBanner') || (language === 'kn' ? 'ಸ್ವಾಗತ, ರೈತರೇ! 🌱' : 'Welcome, Farmer! 🌱')}
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 animate-fade-in flex items-center justify-center gap-3 flex-wrap">
+              <span>{t('home.welcomeBanner') || (language === 'kn' ? 'ಸ್ವಾಗತ, ರೈತರೇ!' : 'Welcome, Farmer!')}</span>
+              <img
+                src="/images/agroguide-emblem.png"
+                alt="AgroGuide"
+                className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full bg-white/95 p-1 shadow-md inline-block"
+              />
             </h1>
             <p className="text-lg sm:text-xl text-green-100 max-w-2xl mx-auto mb-6">
               {t('home.bannerSubtitle') || (language === 'kn'
@@ -121,7 +126,7 @@ export default function Home() {
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-400 to-teal-300 text-green-950 font-bold px-6 py-3 rounded-full shadow-lg hover:shadow-xl hover:from-emerald-300 hover:to-teal-200 hover:scale-105 transition-all duration-300 ring-2 ring-emerald-300/50"
               >
                 <SparklesIcon className="w-5 h-5 text-green-900 animate-pulse" />
-                {language === 'kn' ? 'AI ಕೃಷಿ ಮಿತ್ರ' : 'AI Farmer Assistant'}
+                {language === 'kn' ? 'ಕೃಷಿ ಮಿತ್ರ' : 'Farmer Assistant'}
                 <span className="text-[10px] uppercase font-black bg-green-900 text-emerald-300 px-2 py-0.5 rounded-full">Chat</span>
               </button>
               <button
@@ -129,7 +134,7 @@ export default function Home() {
                 className="inline-flex items-center gap-2 bg-lime-400 text-green-950 font-bold px-6 py-3 rounded-full shadow-lg hover:shadow-xl hover:bg-lime-300 hover:scale-105 transition-all duration-300 ring-2 ring-lime-300/50"
               >
                 <ViewfinderCircleIcon className="w-5 h-5 text-green-900 animate-spin-slow" />
-                {language === 'kn' ? 'AI ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್' : 'AI Smart Scanner'}
+                {language === 'kn' ? 'ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್' : 'Smart Scanner'}
                 <span className="text-[10px] uppercase font-black bg-green-900 text-lime-300 px-2 py-0.5 rounded-full">New</span>
               </button>
               <button
@@ -224,11 +229,6 @@ export default function Home() {
                         <h3 className="text-lg font-semibold text-gray-800 group-hover:text-green-700 transition-colors">
                           {data.title}
                         </h3>
-                        {feature.isNew && (
-                          <span className="bg-lime-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-lime-300">
-                            AI
-                          </span>
-                        )}
                       </div>
                     </div>
                   </div>

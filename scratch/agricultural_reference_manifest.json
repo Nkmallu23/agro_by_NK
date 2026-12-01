@@ -1,0 +1,534 @@
+{
+  "generatedAt": "2026-11-26T15:05:24.526Z",
+  "totalUnifiedRecords": 177,
+  "uniqueReferences": [
+    {
+      "institution": "ICAR-IIRR Hyderabad",
+      "documentTitle": "ICAR-IIRR Rice Production Technology Manual & CIBRC Major Uses",
+      "sourceUrl": "https://icar-iirr.org/index.php/en/rice-production-technology",
+      "recordCount": 2
+    },
+    {
+      "institution": "CIBRC",
+      "documentTitle": "Major Uses of Pesticides Registered Under the Insecticides Act, 1968 (CIBRC Label Directory)",
+      "sourceUrl": "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides",
+      "recordCount": 88
+    },
+    {
+      "institution": "ICAR-IIRR Hyderabad & UAS Bengaluru",
+      "documentTitle": "ICAR-IIRR Rice Production Technology Manual & CIBRC Major Uses",
+      "sourceUrl": "https://icar-iirr.org/index.php/en/rice-production-technology",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Bengaluru",
+      "documentTitle": "UAS Bengaluru Package of Practices for Finger Millet (Ragi)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 15
+    },
+    {
+      "institution": "ICAR-AICRP on Small Millets",
+      "documentTitle": "UAS Bengaluru Package of Practices for Finger Millet (Ragi)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Bengaluru & UAS Dharwad",
+      "documentTitle": "UAS Bengaluru Package of Practices for Finger Millet (Ragi)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IIMR Ludhiana / Hyderabad",
+      "documentTitle": "ICAR-IIMR Standard Operating Procedure for Fall Armyworm & Maize Pests",
+      "sourceUrl": "https://millets.res.in/technologies.php",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IIMR / UAS Bengaluru",
+      "documentTitle": "Package of Practices for Cereals & Millets (Karnataka)",
+      "sourceUrl": "https://uasbangalore.edu.in",
+      "recordCount": 8
+    },
+    {
+      "institution": "ICAR-IIMR Hyderabad",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (JOWAR)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (JOWAR)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 26
+    },
+    {
+      "institution": "ICAR-AICRP on Pearl Millet & UAS Dharwad",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (BAJRA)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IIWBR Karnal & UAS Dharwad",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (WHEAT)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "AICRP on Small Millets & UAS Bengaluru",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (FOXTAIL_MILLET)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-AICRP on Small Millets & UAS Dharwad",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (LITTLE_MILLET)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-AICRP on Small Millets & UAS Bengaluru",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (BARNYARD_MILLET)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 2
+    },
+    {
+      "institution": "ICAR-IIPR Kanpur",
+      "documentTitle": "ICAR-IIPR Chickpea Production Technology & Integrated Pest Management Manual",
+      "sourceUrl": "https://www.icar.org.in/content/chickpea-production-technology",
+      "recordCount": 16
+    },
+    {
+      "institution": "ICAR-IIPR Kanpur / UAS Dharwad",
+      "documentTitle": "Pulse Crop Protection Package of Practices",
+      "sourceUrl": "https://iipr.icar.gov.in",
+      "recordCount": 4
+    },
+    {
+      "institution": "ICAR-IIVR Varanasi",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (PEAS)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-Directorate of Groundnut Research",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GROUNDNUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad POP",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (GROUNDNUT)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 9
+    },
+    {
+      "institution": "UAS Dharwad Package of Practices",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (GROUNDNUT)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 4
+    },
+    {
+      "institution": "ICAR-IIOR",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GROUNDNUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 8
+    },
+    {
+      "institution": "ICAR-DGR",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GROUNDNUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IISR Indore",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (SOYBEAN)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "TNAU Agritech Portal",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (SESAME)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 3
+    },
+    {
+      "institution": "ICAR-DRMR Bharatpur",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (MUSTARD)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "UAS Bengaluru POP",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (CASTOR)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 4
+    },
+    {
+      "institution": "ICAR-IIOR Hyderabad / UAS Raichur",
+      "documentTitle": "Oilseeds Integrated Pest & Disease Management",
+      "sourceUrl": "https://icar-iior.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CICR Nagpur",
+      "documentTitle": "ICAR-CICR Integrated Pest Management in Cotton & Pink Bollworm Strategy",
+      "sourceUrl": "https://cicr.org.in/technical-bulletins/",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad Cotton Guidelines",
+      "documentTitle": "ICAR-CICR Integrated Pest Management in Cotton & Pink Bollworm Strategy",
+      "sourceUrl": "https://cicr.org.in/technical-bulletins/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CICR",
+      "documentTitle": "ICAR-CICR Integrated Pest Management in Cotton & Pink Bollworm Strategy",
+      "sourceUrl": "https://cicr.org.in/technical-bulletins/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CICR / CPCRI / CCRI",
+      "documentTitle": "Commercial & Plantation Crop Protection Guidelines",
+      "sourceUrl": "https://cicr.org.in",
+      "recordCount": 6
+    },
+    {
+      "institution": "ICAR-SBI Coimbatore",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (SUGARCANE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "Sugar Cane Breeding Institute Guidelines",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (SUGARCANE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CTRI Rajahmundry",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (TOBACCO)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Tobacco Board Guidelines",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (TOBACCO)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Central Coffee Research Institute (CCRI) Balehonnur",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (COFFEE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Coffee Board of India",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (COFFEE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "CCRI Balehonnur",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (COFFEE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UPASI Tea Research Institute",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (TEA)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Tea Board of India",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (TEA)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CPCRI Kasaragod",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ARECANUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "UAS Shivamogga Package of Practices",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ARECANUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CPCRI",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ARECANUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "Coconut Development Board",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (COCONUT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "Rubber Research Institute of India (RRII)",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (RUBBER)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Rubber Board",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (RUBBER)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IIHR Bengaluru",
+      "documentTitle": "ICAR-IIHR Vegetable Crop Protection Package of Practices (Tomato)",
+      "sourceUrl": "https://iihr.res.in/pest-management-technologies",
+      "recordCount": 53
+    },
+    {
+      "institution": "ICAR-IIHR",
+      "documentTitle": "UAS Dharwad Package of Practices for Byadagi Chilli Pests & Anthracnose",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 8
+    },
+    {
+      "institution": "UAS Dharwad Byadagi Chilli Package",
+      "documentTitle": "UAS Dharwad Package of Practices for Byadagi Chilli Pests & Anthracnose",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CPRI Shimla",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (POTATO)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Bengaluru Hassan Potato Zone",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (POTATO)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-DOGR Rajgurunagar Pune",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ONION)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad Onion Package",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (ONION)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-DOGR Pune",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ONION)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-DOGR",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GARLIC)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "AVRDC Brassica IPM",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CABBAGE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CISH Lucknow",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (MANGO)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "ICAR-IIHR Bengaluru Mango Guidelines",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (MANGO)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CISH",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (MANGO)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRC Banana Tiruchirappalli",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (BANANA)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRC Banana",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (BANANA)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRCP Solapur",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (POMEGRANATE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad Bagalkot Pomegranate Zone",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (POMEGRANATE)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRCP Solapur Bacterial Blight Protocol",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (POMEGRANATE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Bagalkot",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (POMEGRANATE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRC Grapes Pune",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GRAPES)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Grape Growers Association of India",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (GRAPES)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CCRI Nagpur",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (ORANGE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 2
+    },
+    {
+      "institution": "UAS Bengaluru Kodagu Mandarin Guidelines",
+      "documentTitle": "UAS Bengaluru Package of Practices for Sustainable Agriculture (ORANGE)",
+      "sourceUrl": "https://uasbangalore.edu.in/index.php/package-of-practices",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Dharwad Vijayapura Lime Zone",
+      "documentTitle": "UAS Dharwad Package of Practices for Field & Horticultural Crops (LEMON)",
+      "sourceUrl": "https://uasd.edu/package-of-practices/",
+      "recordCount": 1
+    },
+    {
+      "institution": "KAU Pineapple Research Station Vazhakulam",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (PINEAPPLE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CCARI Goa Dragon Fruit Guidelines",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (DRAGON_FRUIT)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IISR Kozhikode",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (TURMERIC)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 5
+    },
+    {
+      "institution": "ICAR-IISR Kozhikode / Spices Board",
+      "documentTitle": "Spices Crop Protection & IPM Compendium",
+      "sourceUrl": "https://spices.res.in",
+      "recordCount": 9
+    },
+    {
+      "institution": "ICAR-IISR Kozhikode Black Pepper Package",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (BLACK_PEPPER)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "UAS Shivamogga",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (BLACK_PEPPER)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-IISR Cardamom Research Centre Appangala",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CARDAMOM)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Spices Board",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CARDAMOM)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-NRCSS Ajmer",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CORIANDER)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 3
+    },
+    {
+      "institution": "Spices Board Clove Guide",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CLOVE)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "Spices Board Cinnamon Guidelines",
+      "documentTitle": "ICAR Comprehensive Crop Management & Plant Protection Manual (CINNAMON)",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "CIBRC Registered Insecticide/Acaricide Directory & UAS Dharwad Chilli Protocol",
+      "documentTitle": "",
+      "sourceUrl": "",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-CICR Nagpur & CIBRC Approved Directory",
+      "documentTitle": "",
+      "sourceUrl": "",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-Indian Institute of Soil Science",
+      "documentTitle": "Soil Fertility & Plant Nutrient Diagnostic Manual",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR Package of Practices / Directorate of Micronutrient Research",
+      "documentTitle": "Micronutrient Deficiencies and Soil Amelioration",
+      "sourceUrl": "https://www.icar.org.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR-Central Soil Salinity and Drainage Institute",
+      "documentTitle": "Agricultural Drainage Guidelines for Waterlogged Soils",
+      "sourceUrl": "https://cssri.res.in",
+      "recordCount": 1
+    },
+    {
+      "institution": "ICAR / UAS Bengaluru Educational Reference",
+      "documentTitle": "",
+      "sourceUrl": "",
+      "recordCount": 1
+    }
+  ]
+}
