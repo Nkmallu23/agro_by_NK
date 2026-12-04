@@ -8,7 +8,8 @@ const {
   SEED_IMAGE_SLOTS,
   SEED_CAPTURE_RECOMMENDATIONS,
   buildSeedScannerPrompt,
-  enrichSeedAnalysis
+  enrichSeedAnalysis,
+  buildManualSeedAnalysis
 } = require('../services/seedAnalysisService');
 const {
   FERTILIZER_IMAGE_SLOTS,
@@ -17,8 +18,14 @@ const {
   enrichFertilizerAnalysis
 } = require('../services/fertilizerAnalysisService');
 
-// Default to accurate, highly-capable vision models with graceful fallbacks
-const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+// Default to fast, accurate multimodal vision model + single transient fallback
+const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+const FALLBACK_GEMINI_MODEL =
+  process.env.GEMINI_FALLBACK_MODEL ||
+  (DEFAULT_GEMINI_MODEL === 'gemini-3.1-flash-lite-preview'
+    ? 'gemini-flash-lite-latest'
+    : 'gemini-3.1-flash-lite-preview');
+const VISION_TOTAL_BUDGET_MS = Number(process.env.SCANNER_VISION_BUDGET_MS || 22000);
 
 /**
  * Supported Plant Parts
@@ -184,70 +191,140 @@ function parseGeminiJson(rawText) {
 }
 
 /**
- * Execute Gemini call with exponential backoff and jitter
+ * Execute a single Gemini Vision call within a bounded time budget,
+ * retrying at most once ONLY for transient 5xx/network errors if budget permits.
  */
-async function callGeminiWithRetry(modelName, geminiPayload, apiKey, maxRetries = 1) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+async function callGeminiBounded(modelName, geminiPayload, apiKey, budgetMs = VISION_TOTAL_BUDGET_MS) {
+  const startedAt = Date.now();
+  const maxAttempts = 2; // 1 initial call + at most 1 transient retry (switching to fallback model on 5xx/timeout)
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const activeModel = attempt === 1 ? modelName : FALLBACK_GEMINI_MODEL;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
+    const elapsed = Date.now() - startedAt;
+    const remaining = budgetMs - elapsed;
+    if (remaining <= 1500) {
+      return {
+        success: false,
+        httpStatus: 504,
+        errorType: 'VISION_TIMEOUT',
+        durationMs: elapsed,
+        detail: 'Time budget exhausted before vision call'
+      };
+    }
+
+    const callTimeoutMs = attempt === 1 ? Math.min(remaining, 18000) : Math.min(remaining, 12000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(geminiPayload),
-        signal: AbortSignal.timeout(22000)
+        signal: AbortSignal.timeout(callTimeoutMs)
       });
 
       if (response.ok) {
         const result = await response.json();
         const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text) return { success: true, text, model: modelName };
+        const durationMs = Date.now() - startedAt;
+        if (text) {
+          return { success: true, text, model: activeModel, durationMs };
+        }
+        return {
+          success: false,
+          httpStatus: 502,
+          errorType: 'INVALID_MODEL_OUTPUT',
+          durationMs,
+          detail: 'Empty candidate text from vision provider'
+        };
       }
 
-      // Check for hard quota exhaustion (429 with QuotaExceeded) -> Do NOT retry this model!
-      if (response.status === 429) {
-        const errText = await response.text();
-        const isQuota = errText.toLowerCase().includes('quota') || errText.toLowerCase().includes('resourceexhausted');
-        if (isQuota) {
-          console.warn(`[Scanner 2.5] Model ${modelName} quota exhausted (429). Skipping further retries for this model.`);
-          return { success: false, status: 429, error: errText, isQuotaExhausted: true };
-        }
-        // If transient rate limit, back off once
-        if (attempt < maxRetries) {
-          const jitter = Math.floor(Math.random() * 400);
-          const delayMs = 1500 + jitter;
-          console.warn(`[Scanner 2.5] Model ${modelName} rate limit (429). Retrying in ${delayMs}ms...`);
-          await new Promise((r) => setTimeout(r, delayMs));
-          continue;
-        }
-        return { success: false, status: 429, error: errText };
+      const errText = await response.text().catch(() => '');
+      const status = response.status;
+      const durationMs = Date.now() - startedAt;
+
+      if (status === 401 || status === 403 || (status === 400 && /api key not valid|api_key_invalid/i.test(errText))) {
+        return { success: false, httpStatus: 502, errorType: 'INVALID_CREDENTIALS', providerStatus: status, durationMs, detail: maskSecret(errText.slice(0, 180)) };
+      }
+      if (status === 404) {
+        return { success: false, httpStatus: 502, errorType: 'INVALID_MODEL', providerStatus: status, durationMs, detail: maskSecret(errText.slice(0, 180)) };
+      }
+      if (status === 400) {
+        return { success: false, httpStatus: 400, errorType: 'BAD_IMAGE_INPUT', providerStatus: status, durationMs, detail: maskSecret(errText.slice(0, 180)) };
+      }
+      if (status === 429) {
+        return { success: false, httpStatus: 429, errorType: 'QUOTA_EXHAUSTED', providerStatus: status, durationMs, detail: maskSecret(errText.slice(0, 180)) };
       }
 
-      // Check temporary demand spikes (503) or gateway errors (500, 502, 504)
-      const isTemporary = [500, 502, 503, 504].includes(response.status);
-      if (isTemporary && attempt < maxRetries) {
-        const jitter = Math.floor(Math.random() * 500);
-        const delayMs = Math.min(1800 * Math.pow(1.8, attempt) + jitter, 5500);
-        console.warn(`[Scanner 2.5] Model ${modelName} returned status ${response.status}. Retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})...`);
-        await new Promise((r) => setTimeout(r, delayMs));
+      const isTransient = [500, 502, 503, 504].includes(status);
+      const timeLeftAfterCall = budgetMs - (Date.now() - startedAt);
+      if (isTransient && attempt < maxAttempts && timeLeftAfterCall > 6000) {
+        console.warn(`[Scanner] Transient provider HTTP ${status} on ${activeModel} (${durationMs}ms). Retrying once on ${FALLBACK_GEMINI_MODEL}...`);
+        await new Promise((r) => setTimeout(r, 400));
         continue;
       }
 
-      const errText = await response.text();
-      console.warn(`[Scanner 2.5] Model ${modelName} status ${response.status}: ${maskSecret(errText.substring(0, 160))}`);
-      return { success: false, status: response.status, error: errText };
+      return {
+        success: false,
+        httpStatus: 503,
+        errorType: 'PROVIDER_OVERLOAD',
+        providerStatus: status,
+        durationMs,
+        detail: maskSecret(errText.slice(0, 180))
+      };
     } catch (err) {
-      if (attempt < maxRetries) {
-        const jitter = Math.floor(Math.random() * 400);
-        const delayMs = 1000 + jitter;
-        console.warn(`[Scanner 2.5] Model ${modelName} network error: ${maskSecret(err.message)}. Retrying in ${delayMs}ms...`);
-        await new Promise((r) => setTimeout(r, delayMs));
+      const durationMs = Date.now() - startedAt;
+      const isTimeout = err.name === 'TimeoutError' || err.name === 'AbortError' || /timeout|aborted/i.test(err.message || '');
+      const timeLeftAfterErr = budgetMs - durationMs;
+      if (attempt < maxAttempts && timeLeftAfterErr > 6000) {
+        console.warn(`[Scanner] ${isTimeout ? 'Timeout' : 'Network error'} on ${activeModel} (${durationMs}ms). Retrying once on ${FALLBACK_GEMINI_MODEL}...`);
+        await new Promise((r) => setTimeout(r, 400));
         continue;
       }
-      return { success: false, error: err.message };
+      return {
+        success: false,
+        httpStatus: isTimeout ? 504 : 503,
+        errorType: isTimeout ? 'VISION_TIMEOUT' : 'PROVIDER_OVERLOAD',
+        durationMs,
+        detail: maskSecret(err.message || 'Network error')
+      };
     }
   }
-  return { success: false, error: 'Exhausted retries' };
 }
+
+const PROVIDER_ERROR_MESSAGES = {
+  MISSING_CREDENTIALS: {
+    en: 'AI Vision is not configured on the backend (GEMINI_API_KEY missing). Please add a valid API key or use Manual Seed Check.',
+    kn: 'ಬ್ಯಾಕೆಂಡ್‌ನಲ್ಲಿ AI ದೃಷ್ಟಿ ಸೇವೆ ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ (GEMINI_API_KEY ಲಭ್ಯವಿಲ್ಲ). ದಯವಿಟ್ಟು API ಕೀ ಸೇರಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  INVALID_CREDENTIALS: {
+    en: 'AI Vision credentials were rejected by the provider (401/403). Please verify GEMINI_API_KEY or use Manual Seed Check.',
+    kn: 'AI ಸೇವೆಯ API ಕೀ ತಿರಸ್ಕರಿಸಲ್ಪಟ್ಟಿದೆ (401/403). ದಯವಿಟ್ಟು GEMINI_API_KEY ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  INVALID_MODEL: {
+    en: 'Configured AI Vision model was not found (404). Please check GEMINI_MODEL or use Manual Seed Check.',
+    kn: 'ಕಾನ್ಫಿಗರ್ ಮಾಡಿದ AI ಮಾದರಿ ಕಂಡುಬಂದಿಲ್ಲ (404). ದಯವಿಟ್ಟು GEMINI_MODEL ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  QUOTA_EXHAUSTED: {
+    en: 'AI Vision quota or rate limit was exceeded (429). Please wait a moment and retry, or use Manual Seed Check.',
+    kn: 'AI ದೃಷ್ಟಿ ಸೇವೆಯ ಕೋಟಾ ಮಿತಿ ಮೀರಿದೆ (429). ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  VISION_TIMEOUT: {
+    en: 'AI Vision timed out before completing analysis. Please retry or use Manual Seed Check.',
+    kn: 'AI ವಿಶ್ಲೇಷಣೆ ಸಮಯ ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  BAD_IMAGE_INPUT: {
+    en: 'The uploaded image could not be processed by the vision service (400). Please upload a clear JPEG or PNG photo.',
+    kn: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (400). ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟ JPEG ಅಥವಾ PNG ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
+  },
+  INVALID_MODEL_OUTPUT: {
+    en: 'The AI service returned an unreadable response. Please retry or use Manual Seed Check.',
+    kn: 'AI ಸೇವೆಯಿಂದ ಅಸ್ಪಷ್ಟ ಉತ್ತರ ಬಂದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  },
+  PROVIDER_OVERLOAD: {
+    en: 'Cloud AI Vision is temporarily overloaded or unreachable. Please retry in a moment or use Manual Seed Check.',
+    kn: 'ಕ್ಲೌಡ್ AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+  }
+};
 
 /**
  * Standard rejection messages specified by user requirement
@@ -864,6 +941,7 @@ router.post('/analyze', async (req, res) => {
       category = 'plant',
       cropId = null,
       plantPart = 'leaf',
+      seedIntendedUse = 'not_sure',
       image,
       images = null,
       mimeType = 'image/jpeg',
@@ -976,15 +1054,21 @@ router.post('/analyze', async (req, res) => {
       }
     }
 
+    const reqStartedAt = Date.now();
     const apiKey = getGeminiApiKey();
+    let lastProviderError = {
+      httpStatus: 503,
+      errorType: 'MISSING_CREDENTIALS',
+      durationMs: 0
+    };
 
-    // 5. Execute Gemini Multimodal Vision if API Key configured
+    // 5. Execute single bounded Gemini Multimodal Vision call if API Key configured
     if (apiKey) {
       try {
         const isMultiImage = validatedImages.length > 1;
         const slotsProvided = validatedImages.map((v) => v.slot);
         const promptText = isSeedRequest
-          ? buildSeedScannerPrompt({ language, cropContext, isMultiImage, slotsProvided })
+          ? buildSeedScannerPrompt({ language, cropContext, seedIntendedUse, isMultiImage, slotsProvided })
           : isFertilizerRequest
           ? buildFertilizerScannerPrompt({ language, cropContext, isMultiImage, slotsProvided })
           : buildSmartScannerPrompt(category, language, cropContext, plantPart, isMultiImage, slotsProvided);
@@ -999,17 +1083,6 @@ router.post('/analyze', async (req, res) => {
           });
         }
 
-        // Prioritize highly-accurate pathology vision models with graceful fallbacks
-        const modelsToTry = [
-          'gemini-3.5-flash-lite',
-          'gemini-flash-lite-latest',
-          'gemini-3.8-flash',
-          'gemini-3-flash-preview',
-          'gemini-3.5-flash'
-        ];
-        let candidateText = null;
-        let successfulModel = DEFAULT_GEMINI_MODEL;
-
         const geminiPayload = {
           contents: [
             {
@@ -1018,23 +1091,31 @@ router.post('/analyze', async (req, res) => {
           ],
           generationConfig: {
             temperature: 0.1,
-            maxOutputTokens: 2048,
+            maxOutputTokens: 4096,
             responseMimeType: 'application/json'
           }
         };
 
-        for (const modelName of modelsToTry) {
-          const callRes = await callGeminiWithRetry(modelName, geminiPayload, apiKey, 2);
-          if (callRes.success && callRes.text) {
-            candidateText = callRes.text;
-            successfulModel = callRes.model;
-            break;
-          }
+        const callRes = await callGeminiBounded(DEFAULT_GEMINI_MODEL, geminiPayload, apiKey, VISION_TOTAL_BUDGET_MS);
+        const candidateText = callRes.success ? callRes.text : null;
+        const successfulModel = callRes.model || DEFAULT_GEMINI_MODEL;
+
+        if (!callRes.success) {
+          lastProviderError = callRes;
+          console.warn(
+            `[Scanner] Vision failed (${callRes.errorType}, providerStatus=${callRes.providerStatus || 'n/a'}, ${callRes.durationMs}ms): ${callRes.detail || ''}`
+          );
         }
 
         if (candidateText) {
           const parsed = parseGeminiJson(candidateText);
-          if (parsed && typeof parsed === 'object') {
+          if (!parsed || typeof parsed !== 'object') {
+            lastProviderError = {
+              httpStatus: 502,
+              errorType: 'INVALID_MODEL_OUTPUT',
+              durationMs: callRes.durationMs
+            };
+          } else {
             const detectedCat = (parsed.category || parsed.validation?.detectedCategory || '').toUpperCase();
 
             // Strict Gatekeeper 1: Non-agricultural image
@@ -1065,6 +1146,38 @@ router.post('/analyze', async (req, res) => {
 
             // Strict Gatekeeper 2: Uncertain, blurry, or low quality image
             if (detectedCat === 'UNCERTAIN' || parsed.validation?.status === 'UNCERTAIN' || (parsed.confidence && parsed.confidence < 0.50)) {
+              if (isSeedRequest) {
+                const seedAnalysis = enrichSeedAnalysis(parsed, cropId, language, {
+                  seedIntendedUse,
+                  isUnclear: true
+                });
+                return res.json({
+                  success: true,
+                  isLiveAI: true,
+                  isMultiImage,
+                  imageCount: validatedImages.length,
+                  provider: `Google Gemini Multimodal Vision (${successfulModel})`,
+                  category: 'SEED',
+                  identifiedName: seedAnalysis.identifiedName,
+                  confidence: seedAnalysis.seedIdentification.modelConfidence,
+                  language,
+                  timestamp: new Date().toISOString(),
+                  validation: {
+                    status: 'UNCERTAIN',
+                    detectedCategory: 'SEED',
+                    confidence: seedAnalysis.seedIdentification.modelConfidence,
+                    rejectionReason: null
+                  },
+                  seedAnalysis,
+                  chemicalControls: [],
+                  databaseVerification: {
+                    verified: false,
+                    supervisedDemoMode: seedAnalysis.supervisedDemoMode,
+                    matchedCropId: seedAnalysis.seedIdentification.cropId,
+                    safetyAdvisory: seedAnalysis.safetyAdvisory
+                  }
+                });
+              }
               return res.json({
                 success: false,
                 isLiveAI: true,
@@ -1166,7 +1279,10 @@ router.post('/analyze', async (req, res) => {
               parsed.diagnosis?.problemType &&
               parsed.diagnosis.problemType !== 'healthy';
             if (detectedCat === 'SEED' || (isSeedRequest && !isFoliarPlantDisease)) {
-              const seedAnalysis = enrichSeedAnalysis(parsed, targetCropId, language);
+              const seedAnalysis = enrichSeedAnalysis(parsed, targetCropId, language, {
+                seedIntendedUse,
+                isUnclear: false
+              });
               return res.json({
                 success: true,
                 isLiveAI: true,
@@ -1288,36 +1404,46 @@ router.post('/analyze', async (req, res) => {
           }
         }
       } catch (geminiError) {
-        console.warn('[Scanner 2.5] Gemini Vision call encountered issue:', maskSecret(geminiError.message));
+        console.warn('[Scanner] Gemini Vision call encountered issue:', maskSecret(geminiError.message));
+        lastProviderError = {
+          httpStatus: 503,
+          errorType: 'PROVIDER_OVERLOAD',
+          durationMs: Date.now() - reqStartedAt
+        };
       }
     }
 
-    // 6. Honest Infrastructure Fallback Notice (distinguished from genuine uncertain diagnoses)
-    return res.status(503).json({
+    // 6. Specific, Prompt Infrastructure / Provider Error Notice
+    const errMeta = PROVIDER_ERROR_MESSAGES[lastProviderError.errorType] || PROVIDER_ERROR_MESSAGES.PROVIDER_OVERLOAD;
+    const totalMs = Date.now() - reqStartedAt;
+    console.warn(`[Scanner] Returning HTTP ${lastProviderError.httpStatus} (${lastProviderError.errorType}) for category=${category} in ${totalMs}ms`);
+    return res.status(lastProviderError.httpStatus).json({
       success: false,
       isLiveAI: false,
       isInfrastructureFailure: true,
-      errorType: 'API_INFRASTRUCTURE_ERROR',
+      errorType: lastProviderError.errorType,
+      providerStatus: lastProviderError.providerStatus || null,
       provider: 'AgroGuide Vision Gateway',
       category: 'INFRASTRUCTURE_FAILURE',
       statusKey: 'INFRASTRUCTURE_FAILURE',
       timestamp: new Date().toISOString(),
+      timings: {
+        totalMs,
+        visionMs: lastProviderError.durationMs || 0
+      },
       validation: {
         status: 'INFRASTRUCTURE_FAILURE',
         detectedCategory: 'UNCERTAIN',
         confidence: 0,
-        rejectionReason: REJECTION_MESSAGES.INFRASTRUCTURE_FAILURE
+        rejectionReason: errMeta
       },
       diagnosticLabel: {
         statusKey: 'INFRASTRUCTURE_FAILURE',
-        en: 'AI Vision Temporarily Unavailable',
-        kn: 'AI ಸೇವೆ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ'
+        en: 'AI Vision Unavailable',
+        kn: 'AI ದೃಷ್ಟಿ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ'
       },
       chemicalControls: [],
-      message: {
-        en: 'Cloud AI Vision is temporarily unavailable due to external API quota limits or service demand. AgroGuide strictly adheres to scientific integrity and never fabricates artificial diagnoses when offline. Please retry in a few moments.',
-        kn: 'ಕ್ಲೌಡ್ AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣೆ ಪ್ರಸ್ತುತ ಸರ್ವರ್ ದಟ್ಟಣೆಯಿಂದಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಅಗ್ರೋಗೈಡ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾಗ ನಕಲಿ ರೋಗ ನಿರ್ಣಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.'
-      }
+      message: errMeta
     });
   } catch (error) {
     console.error('[Scanner 2.5] Critical Server error:', maskSecret(error.message));
@@ -1325,6 +1451,62 @@ router.post('/analyze', async (req, res) => {
       success: false,
       errorType: 'SERVER_ERROR',
       message: 'Failed to process image scan request. Please try again.'
+    });
+  }
+});
+
+/**
+ * POST /api/scanner/seed-manual
+ * Manual Seed & Pest Guidance endpoint (works without camera or AI vision service)
+ */
+router.post('/seed-manual', (req, res) => {
+  try {
+    const {
+      seedCropId = 'not_sure',
+      seedIntendedUse = 'not_sure',
+      observations = {},
+      notes = '',
+      language = 'en'
+    } = req.body || {};
+
+    const seedAnalysis = buildManualSeedAnalysis({
+      seedCropId,
+      seedIntendedUse,
+      observations,
+      notes,
+      language
+    });
+
+    return res.json({
+      success: true,
+      isLiveAI: false,
+      isManualMode: true,
+      provider: 'AgroGuide Verified Reference & Manual Seed Check',
+      category: 'SEED',
+      identifiedName: seedAnalysis.identifiedName,
+      confidence: seedAnalysis.seedIdentification.modelConfidence,
+      language,
+      timestamp: new Date().toISOString(),
+      validation: {
+        status: 'VALID_AGRICULTURAL',
+        detectedCategory: 'SEED',
+        confidence: seedAnalysis.seedIdentification.modelConfidence,
+        rejectionReason: null
+      },
+      seedAnalysis,
+      chemicalControls: [],
+      databaseVerification: {
+        verified: Boolean(seedAnalysis.seedIdentification.cropId),
+        supervisedDemoMode: seedAnalysis.supervisedDemoMode,
+        matchedCropId: seedAnalysis.seedIdentification.cropId,
+        safetyAdvisory: seedAnalysis.safetyAdvisory
+      }
+    });
+  } catch (err) {
+    console.error('Manual seed check error:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to process manual seed check: ' + err.message
     });
   }
 });

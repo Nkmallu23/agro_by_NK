@@ -15,6 +15,11 @@
 
 const allCrops = require('../data/crops');
 const { UNIFIED_RECORDS } = require('./agriculturalKnowledgeService');
+const {
+  REVIEW_DATE,
+  ICAR_GUIDANCE_REFERENCES,
+  findVerifiedLabels
+} = require('../data/verifiedLabels');
 
 const SEED_IMAGE_SLOTS = [
   {
@@ -227,7 +232,13 @@ function resolveCropRecord(userCropId, parsedSeedId = {}) {
   return null;
 }
 
-function buildSeedScannerPrompt({ language = 'kn', cropContext = null, isMultiImage = false, slotsProvided = ['entire_seed_sample'] } = {}) {
+function buildSeedScannerPrompt({
+  language = 'kn',
+  cropContext = null,
+  seedIntendedUse = 'not_sure',
+  isMultiImage = false,
+  slotsProvided = ['entire_seed_sample']
+} = {}) {
   const cropListSummary = allCrops
     .map((c) => `${c.id} (${c.name.en} / ${c.scientificName})`)
     .join('; ');
@@ -235,6 +246,8 @@ function buildSeedScannerPrompt({ language = 'kn', cropContext = null, isMultiIm
   const cropDirective = cropContext
     ? `\nUSER-SELECTED CROP CONTEXT:\nThe user indicated this sample may be "${cropContext.name?.en || cropContext.id}" (${cropContext.scientificName || ''}). Verify objectively from the image — if the visual seed morphology clearly contradicts the selected crop (e.g. maize kernels uploaded under tomato), report the true visible seed or return UNCERTAIN.\n`
     : '';
+
+  const intendedUseDirective = `\nUSER-CONFIRMED INTENDED USE: "${seedIntendedUse}" (pre_sowing_seed | stored_grain | not_sure). Do NOT recommend any chemical products, doses, or treatments in your JSON — report ONLY visual observations.\n`;
 
   const multiImageDirective = isMultiImage
     ? `\nMULTI-IMAGE SEED SUBMISSION (${slotsProvided.length} perspectives: ${slotsProvided.join(', ')}):\nSynthesize evidence across all submitted photos (entire sample overview, individual macro seed close-up, opposite/damaged side close-up, and seed packet/certification label if provided). Note if packet label and visible seeds appear inconsistent.\n`
@@ -244,7 +257,9 @@ function buildSeedScannerPrompt({ language = 'kn', cropContext = null, isMultiIm
 
 Your task is to analyze the submitted SEED or PLANTING MATERIAL photograph(s) through a specialized seed identification and visual quality screening pipeline.
 NEVER apply plant-leaf disease labels (such as "Healthy Seeds" or foliar blight) as the primary seed identity! The actual seed/crop name MUST be the primary identity.
-${cropDirective}${multiImageDirective}
+NEVER confirm an exact pest species or state that the seed is safe to sow or consume from a photograph alone.
+NEVER invent pesticide products, tablets, powders, doses, or application instructions.
+${cropDirective}${intendedUseDirective}${multiImageDirective}
 SUPPORTED AGROGUIDE 75-CROP CATALOG (match cropId from this list when visually identifiable, otherwise null):
 ${cropListSummary}
 
@@ -475,9 +490,260 @@ function buildSeedTestingGuidance() {
   ];
 }
 
-function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn') {
+const SEED_OBSERVATIONS_META = [
+  { key: 'holes', en: 'Holes / Bored openings', kn: 'ರಂಧ್ರಗಳು / ಕೀಟ ಕೊರೆದ ತೂತುಗಳು' },
+  { key: 'powderyDebris', en: 'Powdery debris / Frass', kn: 'ಪುಡಿ ಧೂಳು / ಕೀಟದ ಹಿಕ್ಕೆ' },
+  { key: 'webbing', en: 'Webbing / Silken threads', kn: 'ಬಲೆ / ರೇಷ್ಮೆ ದಾರದಂತಹ ರಚನೆ' },
+  { key: 'insects', en: 'Visible insects (beetles, weevils, moths)', kn: 'ಕಣ್ಣಿಗೆ ಕಾಣುವ ಕೀಟಗಳು' },
+  { key: 'discoloration', en: 'Abnormal discoloration', kn: 'ಅಸಹಜ ಬಣ್ಣ ಬದಲಾವಣೆ' },
+  { key: 'moldLikeGrowth', en: 'Mold-like growth', kn: 'ಬೂಷ್ಟು ಮಾದರಿಯ ಬೆಳವಣಿಗೆ' }
+];
+
+const SEED_RESULT_STATES = {
+  POSSIBLE_INSECT_DAMAGE: {
+    id: 'POSSIBLE_INSECT_DAMAGE',
+    en: 'Possible Insect Damage',
+    kn: 'ಸಂಭಾವ್ಯ ಕೀಟ ಹಾನಿ',
+    badgeClass: 'bg-orange-100 text-orange-900 border-orange-300'
+  },
+  POSSIBLE_MOLD: {
+    id: 'POSSIBLE_MOLD',
+    en: 'Possible Mold / Fungal Growth',
+    kn: 'ಸಂಭಾವ್ಯ ಬೂಷ್ಟು / ಶಿಲೀಂಧ್ರ ಬೆಳವಣಿಗೆ',
+    badgeClass: 'bg-red-100 text-red-900 border-red-300'
+  },
+  UNCLEAR_IMAGE: {
+    id: 'UNCLEAR_IMAGE',
+    en: 'Unclear Image',
+    kn: 'ಅಸ್ಪಷ್ಟ ಚಿತ್ರ',
+    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300'
+  },
+  NO_VISIBLE_DAMAGE: {
+    id: 'NO_VISIBLE_DAMAGE',
+    en: 'No Visible Damage',
+    kn: 'ಯಾವುದೇ ದೃಶ್ಯ ಹಾನಿ ಕಂಡುಬಂದಿಲ್ಲ',
+    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300'
+  }
+};
+
+function deriveSeedObservationsAndState({ visualQualityAssessment = [], overallClass, manualObservations = null, isUnclear = false }) {
+  const obsMap = {
+    holes: false,
+    powderyDebris: false,
+    webbing: false,
+    insects: false,
+    discoloration: false,
+    moldLikeGrowth: false
+  };
+
+  if (manualObservations) {
+    Object.keys(obsMap).forEach((k) => {
+      obsMap[k] = Boolean(manualObservations[k]);
+    });
+  } else {
+    const statusMap = {};
+    visualQualityAssessment.forEach((item) => {
+      statusMap[item.key] = item.status;
+    });
+    const isDetected = (st) => st === 'VISIBLE_DEFECT' || st === 'SUSPECTED_DEFECT';
+    obsMap.holes = isDetected(statusMap.insectFeedingHoles);
+    obsMap.insects = isDetected(statusMap.visibleInsectInfestation);
+    obsMap.discoloration = isDetected(statusMap.abnormalDiscoloration);
+    obsMap.moldLikeGrowth = isDetected(statusMap.suspectedMould);
+
+    // Check evidence text for powdery debris / webbing mentions (never infer powdery debris automatically from holes)
+    const allEvidence = visualQualityAssessment
+      .map((i) => `${i.evidence?.en || ''} ${i.evidence?.kn || ''}`.toLowerCase())
+      .join(' ');
+    obsMap.powderyDebris = /powder|frass|dust|floury/.test(allEvidence);
+    obsMap.webbing = /webbing|silk|thread/.test(allEvidence);
+  }
+
+  let resultStateKey = 'NO_VISIBLE_DAMAGE';
+  if (!manualObservations && (isUnclear || overallClass === 'INSUFFICIENT_IMAGE_EVIDENCE')) {
+    resultStateKey = 'UNCLEAR_IMAGE';
+  } else if (obsMap.holes || obsMap.insects || obsMap.powderyDebris || obsMap.webbing) {
+    resultStateKey = 'POSSIBLE_INSECT_DAMAGE';
+  } else if (obsMap.moldLikeGrowth || obsMap.discoloration) {
+    resultStateKey = 'POSSIBLE_MOLD';
+  }
+
+  const observationsList = SEED_OBSERVATIONS_META.map((meta) => ({
+    key: meta.key,
+    label: { en: meta.en, kn: meta.kn },
+    observed: obsMap[meta.key]
+  }));
+
+  return {
+    obsMap,
+    observationsList,
+    resultState: SEED_RESULT_STATES[resultStateKey]
+  };
+}
+
+function buildSeedPestGuidance({ cropRecord, seedIntendedUse = 'not_sure', resultState, obsMap, isManualMode = false, manualNotes = '' }) {
+  const safeUse = ['pre_sowing_seed', 'stored_grain', 'not_sure'].includes(seedIntendedUse)
+    ? seedIntendedUse
+    : 'not_sure';
+
+  const observedItems = SEED_OBSERVATIONS_META.filter((m) => obsMap[m.key]).map((m) => ({
+    en: m.en,
+    kn: m.kn
+  }));
+
+  // Section 1: What the scanner observed (or farmer reported)
+  const whatScannerObserved = {
+    sourceMode: isManualMode ? 'manual' : 'vision',
+    resultState,
+    observedSigns: observedItems,
+    summary:
+      resultState.id === 'UNCLEAR_IMAGE'
+        ? {
+            en: 'The submitted image is too blurry, dark, distant, or overlapping to reliably inspect seed surfaces. No pest or mold status can be confirmed.',
+            kn: 'ಸಲ್ಲಿಸಿದ ಚಿತ್ರವು ಅಸ್ಪಷ್ಟವಾಗಿದೆ, ಕತ್ತಲಾಗಿದೆ ಅಥವಾ ಬೀಜಗಳು ಒಂದರ ಮೇಲೊಂದು ಮುಚ್ಚಿವೆ. ಕೀಟ ಅಥವಾ ಬೂಷ್ಟು ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
+          }
+        : observedItems.length > 0
+        ? {
+            en: `${isManualMode ? 'Farmer reported' : 'Visual screening observed'}: ${observedItems.map((i) => i.en).join(', ')}.${manualNotes ? ` Notes: ${manualNotes}` : ''}`,
+            kn: `${isManualMode ? 'ರೈತರು ತಿಳಿಸಿದ ಲಕ್ಷಣಗಳು' : 'ದೃಶ್ಯ ತಪಾಸಣೆಯಲ್ಲಿ ಕಂಡುಬಂದಿದ್ದು'}: ${observedItems.map((i) => i.kn).join(', ')}.${manualNotes ? ` ಟಿಪ್ಪಣಿ: ${manualNotes}` : ''}`
+          }
+        : {
+            en: `${isManualMode ? 'Farmer reported' : 'Visual screening observed'} no obvious holes, webbing, insects, discoloration, or mold-like growth in this sample.`,
+            kn: `${isManualMode ? 'ರೈತರು ತಿಳಿಸಿದಂತೆ' : 'ದೃಶ್ಯ ತಪಾಸಣೆಯಲ್ಲಿ'} ಈ ಮಾದರಿಯಲ್ಲಿ ಸ್ಪಷ್ಟ ರಂಧ್ರಗಳು, ಬಲೆ, ಕೀಟಗಳು, ಬಣ್ಣ ಬದಲಾವಣೆ ಅಥವಾ ಬೂಷ್ಟು ಕಂಡುಬಂದಿಲ್ಲ.`
+          },
+    separationNote: {
+      en: 'Image/manual observations are kept strictly separate from verified official reference data. A photo cannot confirm the exact pest species or determine whether seed is safe to sow or consume.',
+      kn: 'ಚಿತ್ರದ ವೀಕ್ಷಣೆಗಳನ್ನು ದೃಢೀಕೃತ ಅಧಿಕೃತ ಉಲ್ಲೇಖ ಮಾಹಿತಿಯಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಇರಿಸಲಾಗಿದೆ. ಕೇವಲ ಫೋಟೋದಿಂದ ಕೀಟದ ನಿಖರ ಪ್ರಭೇದವನ್ನು ಅಥವಾ ಬೀಜವು ಬಿತ್ತನೆ/ಆಹಾರಕ್ಕೆ ಸುರಕ್ಷಿತವೇ ಎಂಬುದನ್ನು ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.'
+    }
+  };
+
+  // Section 2: What might explain it
+  let whatMightExplainIt;
+  if (resultState.id === 'POSSIBLE_INSECT_DAMAGE') {
+    whatMightExplainIt = {
+      en: 'Visible exit holes, powdery frass, webbing, or insects may indicate stored-grain or seed-infesting insect activity (such as weevils, bruchids, or grain moths) or mechanical/handling damage. Exact species cannot be confirmed from a photograph alone.',
+      kn: 'ಕಂಡುಬಂದ ರಂಧ್ರಗಳು, ಪುಡಿ ಧೂಳು, ಬಲೆ ಅಥವಾ ಕೀಟಗಳು ಶೇಖರಣಾ ಕೀಟಗಳ (ಸೊಂಡಿಲು ಹುಳು, ಬ್ರೂಕಿಡ್ ಅಥವಾ ಪತಂಗ) ಚಟುವಟಿಕೆಯನ್ನು ಸೂಚಿಸಬಹುದು. ಕೇವಲ ಫೋಟೋದಿಂದ ನಿಖರ ಪ್ರಭೇದವನ್ನು ದೃಢೀಕರಿಸಲಾಗುವುದಿಲ್ಲ.'
+    };
+  } else if (resultState.id === 'POSSIBLE_MOLD') {
+    whatMightExplainIt = {
+      en: 'Mold-like growth or abnormal discoloration may be associated with excess seed moisture, damp storage conditions, or seed-borne fungal infection. Natural seed coat color variation can also resemble discoloration, and lab testing is needed to confirm.',
+      kn: 'ಬೂಷ್ಟು ಮಾದರಿಯ ಬೆಳವಣಿಗೆ ಅಥವಾ ಬಣ್ಣ ಬದಲಾವಣೆಯು ಹೆಚ್ಚಿನ ತೇವಾಂಶ, ತೇವಯುಕ್ತ ಸಂಗ್ರಹಣೆ ಅಥವಾ ಬೀಜ-ಜನ್ಯ ಶಿಲೀಂಧ್ರ ಸೋಂಕಿನಿಂದ ಉಂಟಾಗಿರಬಹುದು. ನಿಖರ ನಿರ್ಧಾರಕ್ಕೆ ಪ್ರಯೋಗಾಲಯ ಪರೀಕ್ಷೆ ಅಗತ್ಯ.'
+    };
+  } else if (resultState.id === 'UNCLEAR_IMAGE') {
+    whatMightExplainIt = {
+      en: 'Poor lighting, camera blur, distance, or overlapping seeds prevented clear inspection of the seed coat.',
+      kn: 'ಕಡಿಮೆ ಬೆಳಕು, ಅಸ್ಪಷ್ಟ ಫೋಕಸ್ ಅಥವಾ ಬೀಜಗಳು ಒಂದರ ಮೇಲೊಂದು ಬಿದ್ದಿರುವುದರಿಂದ ಸ್ಪಷ್ಟ ಪರಿಶೀಲನೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
+    };
+  } else {
+    whatMightExplainIt = {
+      en: 'No external insect holes or mold-like growth were seen in the inspected sample. However, internal insect eggs/larvae, low germination, or invisible seed-borne pathogens cannot be ruled out visually.',
+      kn: 'ಪರಿಶೀಲಿಸಿದ ಮಾದರಿಯಲ್ಲಿ ಬಾಹ್ಯ ಕೀಟ ರಂಧ್ರಗಳು ಅಥವಾ ಬೂಷ್ಟು ಕಂಡುಬಂದಿಲ್ಲ. ಆದರೂ ಬೀಜದ ಒಳಗಿನ ಹಾನಿ ಅಥವಾ ಕಣ್ಣಿಗೆ ಕಾಣದ ರೋಗಗಳನ್ನು ದೃಶ್ಯದಿಂದ ತಳ್ಳಿಹಾಕಲಾಗುವುದಿಲ್ಲ.'
+    };
+  }
+
+  // Section 3: What the farmer should check next
+  const whatFarmerShouldCheckNext = [];
+  if (resultState.id === 'UNCLEAR_IMAGE') {
+    whatFarmerShouldCheckNext.push({
+      en: 'Retake a sharp photo of a single layer of seeds on a plain white/dark sheet in bright daylight, or use the Manual Seed Check option.',
+      kn: 'ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ ಬಿಳಿ/ಕಪ್ಪು ಹಾಳೆಯ ಮೇಲೆ ಬೀಜಗಳನ್ನು ಒಂದೇ ಪದರದಲ್ಲಿ ಹರಡಿ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ, ಅಥವಾ ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಆಯ್ಕೆ ಬಳಸಿ.'
+    });
+  }
+  if (resultState.id === 'POSSIBLE_INSECT_DAMAGE' || resultState.id === 'POSSIBLE_MOLD') {
+    whatFarmerShouldCheckNext.push({
+      en: 'Immediately isolate the affected seed or grain batch away from healthy bags to prevent spread.',
+      kn: 'ಹರಡುವಿಕೆಯನ್ನು ತಡೆಯಲು ಬಾಧಿತ ಬೀಜ ಅಥವಾ ಧಾನ್ಯದ ಬ್ಯಾಚ್ ಅನ್ನು ತಕ್ಷಣವೇ ಆರೋಗ್ಯಕರ ಚೀಲಗಳಿಂದ ಪ್ರತ್ಯೇಕಿಸಿ.'
+    });
+  }
+  if (safeUse === 'pre_sowing_seed' || safeUse === 'not_sure') {
+    whatFarmerShouldCheckNext.push({
+      en: 'Run a 100-seed rag-doll germination test and consult your local Krishi Vigyan Kendra (KVK) or State Seed Testing Laboratory before sowing.',
+      kn: 'ಬಿತ್ತನೆಗೆ ಮುನ್ನ 100 ಬೀಜಗಳ ಒದ್ದೆ ಬಟ್ಟೆ ಮೊಳಕೆ ಪರೀಕ್ಷೆ ನಡೆಸಿ ಮತ್ತು ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+    });
+  }
+  if (safeUse === 'stored_grain' || safeUse === 'not_sure') {
+    whatFarmerShouldCheckNext.push({
+      en: 'Check grain moisture and storage hygiene; dry grain safely in sunlight if damp and inspect neighboring bags for insects or musty odor.',
+      kn: 'ಧಾನ್ಯದ ತೇವಾಂಶ ಮತ್ತು ಸಂಗ್ರಹಣಾ ಸ್ವಚ್ಛತೆ ಪರಿಶೀಲಿಸಿ; ತೇವವಿದ್ದರೆ ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿ ಮತ್ತು ಪಕ್ಕದ ಚೀಲಗಳನ್ನು ಪರೀಕ್ಷಿಸಿ.'
+    });
+  }
+  whatFarmerShouldCheckNext.push({
+    en: 'Do NOT assume damaged or moldy grain is safe to eat or feed to livestock; seek local extension advice.',
+    kn: 'ಹಾನಿಗೊಳಗಾದ ಅಥವಾ ಬೂಷ್ಟು ಹಿಡಿದ ಧಾನ್ಯವನ್ನು ಆಹಾರ ಅಥವಾ ಮೇವಿಗೆ ಸುರಕ್ಷಿತ ಎಂದು ಭಾವಿಸಬೇಡಿ; ಕೃಷಿ ಅಧಿಕಾರಿಗಳ ಸಲಹೆ ಪಡೆಯಿರಿ.'
+  });
+
+  // Section 4: Which verified options apply, if available (strictly separate pre_sowing_seed vs stored_grain, NEVER standing_crop)
+  let pestKeys = [];
+  if (resultState.id === 'POSSIBLE_INSECT_DAMAGE') {
+    pestKeys = ['stored_grain_insects', 'insect_damage', 'weevil', 'bruchid', 'grain_borer'];
+  } else if (resultState.id === 'POSSIBLE_MOLD') {
+    pestKeys = ['seed_borne_mold', 'suspected_mold', 'collar_rot', 'seed_rot', 'wilt'];
+  }
+
+  const verifiedMatches =
+    cropRecord?.id && (safeUse === 'pre_sowing_seed' || safeUse === 'stored_grain') && pestKeys.length > 0
+      ? findVerifiedLabels({
+          intendedUse: safeUse,
+          cropId: cropRecord.id,
+          pestKeys
+        })
+      : [];
+
+  const verifiedOptions =
+    verifiedMatches.length > 0
+      ? {
+          status: 'VERIFIED_MATCH',
+          intendedUse: safeUse,
+          matches: verifiedMatches,
+          message: {
+            en: `Verified PPQS/CIBRC label option(s) for ${cropRecord.name.en} (${safeUse === 'pre_sowing_seed' ? 'Pre-sowing seed treatment' : 'Stored seed / grain'}).`,
+            kn: `${cropRecord.name.kn} ಬೆಳೆಗೆ ದೃಢೀಕೃತ PPQS/CIBRC ಲೇಬಲ್ ಆಯ್ಕೆ(ಗಳು) ಲಭ್ಯವಿವೆ.`
+          },
+          nextStep: {
+            en: 'Use only the exact formulation listed on the verified official label and follow all safety restrictions.',
+            kn: 'ದೃಢೀಕೃತ ಅಧಿಕೃತ ಲೇಬಲ್‌ನಲ್ಲಿ ನಮೂದಿಸಿದ ನಿಖರ ಸೂತ್ರೀಕರಣವನ್ನು ಮಾತ್ರ ಬಳಸಿ ಮತ್ತು ಎಲ್ಲಾ ಸುರಕ್ಷತಾ ನಿಯಮಗಳನ್ನು ಪಾಲಿಸಿ.'
+          }
+        }
+      : {
+          status: 'NO_VERIFIED_MATCH',
+          intendedUse: safeUse,
+          matches: [],
+          message: {
+            en: 'No verified seed treatment found for this situation.',
+            kn: 'ಈ ಪರಿಸ್ಥಿತಿಗೆ ದೃಢೀಕೃತ ಬೀಜೋಪಚಾರ ಕಂಡುಬಂದಿಲ್ಲ.'
+          },
+          nextStep: {
+            en: 'Keep the affected batch separate from healthy seed/grain and contact your local agricultural extension office (KVK / Raitha Samparka Kendra). Do not apply unverified powders, tablets, or standing-crop sprays.',
+            kn: 'ಬಾಧಿತ ಬ್ಯಾಚ್ ಅನ್ನು ಆರೋಗ್ಯಕರ ಬೀಜ/ಧಾನ್ಯದಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಇಡಿ ಮತ್ತು ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಸ್ತರಣಾ ಕೇಂದ್ರ (KVK / ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ) ಅನ್ನು ಸಂಪರ್ಕಿಸಿ. ದೃಢೀಕರಿಸದ ಪುಡಿ, ಮಾತ್ರೆ ಅಥವಾ ಬೆಳೆ ಸಿಂಪಡಣೆ ಔಷಧಿಗಳನ್ನು ಬಳಸಬೇಡಿ.'
+          }
+        };
+
+  const educationalReferences =
+    ICAR_GUIDANCE_REFERENCES[safeUse === 'stored_grain' ? 'stored_grain' : 'pre_sowing_seed'];
+
+  return {
+    intendedUse: safeUse,
+    resultState,
+    whatScannerObserved,
+    whatMightExplainIt,
+    whatFarmerShouldCheckNext,
+    verifiedOptions,
+    educationalReferences,
+    reviewDate: REVIEW_DATE
+  };
+}
+
+function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn', options = {}) {
+  const {
+    seedIntendedUse = 'not_sure',
+    isUnclear = false,
+    isManualMode = false,
+    manualObservations = null,
+    manualNotes = ''
+  } = options;
+  const effectiveUserCropId = userCropId === 'not_sure' ? null : userCropId;
   const rawId = parsed.seedIdentification || {};
-  const cropRecord = resolveCropRecord(userCropId, rawId);
+  const cropRecord = resolveCropRecord(effectiveUserCropId, rawId);
 
   const commonName = sanitizeGenericSeedTitle(rawId.commonName || parsed.identifiedName, cropRecord);
   const scientificName =
@@ -499,10 +765,17 @@ function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn') {
     modelConfidence < 0.55 ||
     /unknown|unidentifiable|unable to identify/i.test(commonName.en);
 
+  const farmerConfirmedCrop =
+    effectiveUserCropId && cropRecord
+      ? { id: cropRecord.id, name: cropRecord.name }
+      : null;
+
   const seedIdentification = {
     commonName,
     scientificName,
     cropId: resolvedCropId,
+    farmerConfirmedCrop,
+    aiSuggestedCrop: rawId.commonName || null,
     cropCategory: cropRecord?.category || rawId.cropCategory || null,
     cropCategoryName: cropRecord?.categoryName || null,
     plantingMaterialType,
@@ -624,6 +897,22 @@ function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn') {
 
   const supervisedDemoMode = process.env.SUPERVISED_DEMO_MODE === 'true';
 
+  const { obsMap, observationsList, resultState } = deriveSeedObservationsAndState({
+    visualQualityAssessment,
+    overallClass,
+    manualObservations,
+    isUnclear
+  });
+
+  const pestGuidance = buildSeedPestGuidance({
+    cropRecord,
+    seedIntendedUse,
+    resultState,
+    obsMap,
+    isManualMode,
+    manualNotes
+  });
+
   return {
     identifiedName: commonName,
     seedIdentification,
@@ -636,15 +925,56 @@ function enrichSeedAnalysis(parsed = {}, userCropId = null, language = 'kn') {
     sowingGuidance: buildSowingGuidance(cropRecord),
     supervisedDemoMode,
     chemicalControls: [],
+    visibleObservations: observationsList,
+    resultState,
+    pestGuidance,
     safetyAdvisory: {
       en: supervisedDemoMode
         ? 'Supervised Demonstration Mode active: Automatic chemical seed-treatment prescriptions are disabled. Follow documented agronomic sowing practices and consult your local KVK or Seed Testing Laboratory before sowing or treating seed.'
-        : 'Visual screening only. Confirm germination, moisture, and any seed treatment decisions with your local Krishi Vigyan Kendra (KVK) or accredited Seed Testing Laboratory.',
+        : 'Visual screening only. A photo cannot confirm the exact pest species or determine whether the seed is safe to sow or consume. Confirm germination, moisture, and any seed treatment decisions with your local Krishi Vigyan Kendra (KVK) or accredited Seed Testing Laboratory.',
       kn: supervisedDemoMode
         ? 'ಮೇಲ್ವಿಚಾರಣಾ ಪ್ರದರ್ಶನ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿದೆ: ಸ್ವಯಂಚಾಲಿತ ರಾಸಾಯನಿಕ ಬೀಜೋಪಚಾರ ಶಿಫಾರಸುಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಬಿತ್ತನೆ ಅಥವಾ ಬೀಜೋಪಚಾರದ ಮೊದಲು ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
-        : 'ಇದು ದೃಶ್ಯ ತಪಾಸಣೆ ಮಾತ್ರ. ಮೊಳಕೆ, ತೇವಾಂಶ ಮತ್ತು ಬೀಜೋಪಚಾರ ನಿರ್ಧಾರಗಳಿಗೆ ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+        : 'ಇದು ದೃಶ್ಯ ತಪಾಸಣೆ ಮಾತ್ರ. ಕೇವಲ ಫೋಟೋದಿಂದ ಕೀಟದ ನಿಖರ ಪ್ರಭೇದವನ್ನು ಅಥವಾ ಬೀಜವು ಬಿತ್ತನೆ/ಆಹಾರಕ್ಕೆ ಸುರಕ್ಷಿತವೇ ಎಂಬುದನ್ನು ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಮೊಳಕೆ, ತೇವಾಂಶ ಮತ್ತು ಬೀಜೋಪಚಾರ ನಿರ್ಧಾರಗಳಿಗೆ ಸ್ಥಳೀಯ KVK ಅಥವಾ ಬೀಜ ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
     }
   };
+}
+
+function buildManualSeedAnalysis({
+  seedCropId = 'not_sure',
+  seedIntendedUse = 'not_sure',
+  observations = {},
+  notes = '',
+  language = 'en'
+} = {}) {
+  const cropRecord = seedCropId && seedCropId !== 'not_sure' ? resolveCropRecord(seedCropId, {}) : null;
+  const anyDefect = Object.values(observations || {}).some(Boolean);
+  const parsed = {
+    identifiedName: cropRecord ? cropRecord.name : { en: 'Not Sure / Unspecified Seed', kn: 'ಖಚಿತವಿಲ್ಲ / ಅನಿರ್ದಿಷ್ಟ ಬೀಜ' },
+    confidence: cropRecord ? 0.9 : 0.4,
+    seedIdentification: {
+      commonName: cropRecord ? cropRecord.name : { en: 'Not Sure / Unspecified Seed', kn: 'ಖಚಿತವಿಲ್ಲ / ಅನಿರ್ದಿಷ್ಟ ಬೀಜ' },
+      scientificName: cropRecord?.scientificName || 'Not specified',
+      cropId: cropRecord?.id || null,
+      modelConfidence: cropRecord ? 0.9 : 0.4,
+      identificationEvidence: {
+        en: 'Manual seed & pest check entered by farmer (no image uploaded).',
+        kn: 'ರೈತರು ಕೈಯಾರೆ ನಮೂದಿಸಿದ ಬೀಜ ಮತ್ತು ಕೀಟ ಪರಿಶೀಲನೆ (ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ).'
+      }
+    },
+    overallVisualQuality: {
+      classification: anyDefect ? 'MODERATE_VISUAL_QUALITY' : 'GOOD_VISUAL_APPEARANCE'
+    },
+    visibleSampleCounts: { countingAvailable: false },
+    packetLabelAnalysis: { packetDetected: false }
+  };
+
+  return enrichSeedAnalysis(parsed, seedCropId, language, {
+    seedIntendedUse,
+    isUnclear: false,
+    isManualMode: true,
+    manualObservations: observations,
+    manualNotes: notes
+  });
 }
 
 module.exports = {
@@ -654,8 +984,11 @@ module.exports = {
   OVERALL_QUALITY_CLASSES,
   QUALITY_PARAMETERS,
   UNMEASURABLE_FROM_PHOTO,
+  SEED_OBSERVATIONS_META,
+  SEED_RESULT_STATES,
   buildSeedScannerPrompt,
   enrichSeedAnalysis,
+  buildManualSeedAnalysis,
   resolveCropRecord,
   buildSowingGuidance
 };

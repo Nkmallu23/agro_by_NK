@@ -14,6 +14,7 @@ const FarmerProfile = React.lazy(() => import('./pages/FarmerProfile'));
 const CropSelection = React.lazy(() => import('./pages/CropSelection'));
 const CropDetail = React.lazy(() => import('./pages/CropDetail'));
 const PesticideAdvisory = React.lazy(() => import('./pages/PesticideAdvisory'));
+const SprayingAdvisory = React.lazy(() => import('./pages/SprayingAdvisory'));
 const OrganicFarming = React.lazy(() => import('./pages/OrganicFarming'));
 const CropDisease = React.lazy(() => import('./pages/CropDisease'));
 const WeatherAdvisory = React.lazy(() => import('./pages/WeatherAdvisory'));
@@ -41,6 +42,7 @@ function App() {
                 <Route path="/crops/:cropId" element={<CropDetail />} />
                 <Route path="/pesticide-advisory" element={<PesticideAdvisory />} />
                 <Route path="/pesticides" element={<PesticideAdvisory />} />
+                <Route path="/spraying-advisory" element={<SprayingAdvisory />} />
                 <Route path="/organic-farming" element={<OrganicFarming />} />
                 <Route path="/crop-diseases" element={<CropDisease />} />
                 <Route path="/weather" element={<WeatherAdvisory />} />

@@ -1,0 +1,18 @@
+.env.example
+backend/.env.example
+backend/data/verifiedLabels.js
+backend/routes/pesticides.js
+backend/routes/scanner.js
+backend/server.js
+backend/services/seedAnalysisService.js
+backend/services/sprayingAdvisoryService.js
+"canner and deployment configuration\357\200\242git commit -m \357\200\242Update AgroGuide AI scanner and deployment configuration\357\200\242"
+frontend/.env.example
+frontend/src/App.jsx
+frontend/src/components/SeedReportSection.jsx
+frontend/src/components/Sidebar.jsx
+frontend/src/i18n/en.js
+frontend/src/i18n/kn.js
+frontend/src/pages/Home.jsx
+frontend/src/pages/SmartScanner.jsx
+frontend/src/pages/SprayingAdvisory.jsx

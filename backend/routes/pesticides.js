@@ -10,6 +10,7 @@ const {
   getProblemById,
   generateCropAdvisoryReport
 } = require('../services/pesticideEngine');
+const { evaluateSprayingAdvisory } = require('../services/sprayingAdvisoryService');
 
 // 1. GET /api/pesticides/crops - Returns all selectable crops with categories, emojis, and known pests
 router.get('/crops', (req, res) => {
@@ -153,6 +154,20 @@ router.post('/advisory', (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to generate advisory report: ' + err.message
+    });
+  }
+});
+
+// 7B. POST /api/pesticides/spraying-advisory - 4-step Spraying Advisory with strict PPQS/CIBRC verification
+router.post('/spraying-advisory', (req, res) => {
+  try {
+    const result = evaluateSprayingAdvisory(req.body || {});
+    res.json(result);
+  } catch (err) {
+    console.error('Spraying advisory error:', err);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to evaluate spraying advisory: ' + err.message
     });
   }
 });

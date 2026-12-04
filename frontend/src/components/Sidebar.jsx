@@ -20,6 +20,8 @@ const navItems = [
   { path: '/', icon: HomeIcon, labelKey: 'nav.home' },
   { path: '/assistant', icon: ChatBubbleBottomCenterTextIcon, labelKey: 'nav.aiAssistant', isHighlight: true },
   { path: '/scanner', icon: ViewfinderCircleIcon, labelKey: 'nav.smartScanner', isHighlight: true },
+  { path: '/scanner/seed', icon: SparklesIcon, labelKey: 'nav.seedScanner', isHighlight: true },
+  { path: '/spraying-advisory', icon: BeakerIcon, labelKey: 'nav.sprayingAdvisory', isHighlight: true },
   { path: '/profile', icon: UserIcon, labelKey: 'nav.profile' },
   { path: '/crops', icon: Square3Stack3DIcon, labelKey: 'nav.crops' },
   { path: '/pesticide-advisory', icon: BeakerIcon, labelKey: 'nav.pesticideAdvisory' },

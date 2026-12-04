@@ -16,7 +16,7 @@ const path = require('path');
           if (idx !== -1) {
             const key = trimmed.substring(0, idx).trim();
             const val = trimmed.substring(idx + 1).trim().replace(/^["']|["']$/g, '');
-            if (!process.env[key] || process.env[key].includes('PASTE_') || process.env[key].includes('your_')) {
+            if (val && !val.includes('PASTE_') && !val.includes('your_')) {
               process.env[key] = val;
             }
           }

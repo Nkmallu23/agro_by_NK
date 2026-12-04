@@ -291,15 +291,27 @@ const PROBLEM_TYPE_META = {
   }
 };
 
-// Helper to scale & compress images client-side before sending to backend
-function optimizeImage(dataUrl, maxDimension = 1280, quality = 0.85) {
+// Helper to scale & compress images client-side only when dimensions or size require it
+function optimizeImage(dataUrl, fileSizeBytes = 0, maxDimension = 1600, quality = 0.92) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       let width = img.width;
       let height = img.height;
+      const needsResize = width > maxDimension || height > maxDimension;
+      const isSmallJpeg =
+        !needsResize &&
+        dataUrl.startsWith('data:image/jpeg') &&
+        fileSizeBytes > 0 &&
+        fileSizeBytes <= 512 * 1024;
 
-      if (width > maxDimension || height > maxDimension) {
+      // Preserve original bytes for small JPEGs (e.g. 117 KB WhatsApp photos) to keep fine seed detail
+      if (isSmallJpeg) {
+        resolve(dataUrl);
+        return;
+      }
+
+      if (needsResize) {
         if (width > height) {
           height = Math.round((height * maxDimension) / width);
           width = maxDimension;
@@ -609,10 +621,23 @@ export default function SmartScanner() {
   const [isCropDropdownOpen, setIsCropDropdownOpen] = useState(false);
   const [selectedPlantPart, setSelectedPlantPart] = useState('leaf');
 
+  // Seed Scanner Context & Manual Fallback State
+  const [seedIntendedUse, setSeedIntendedUse] = useState('not_sure'); // 'stored_grain' | 'pre_sowing_seed' | 'not_sure'
+  const [manualSeedObservations, setManualSeedObservations] = useState({
+    holes: false,
+    powderyDebris: false,
+    webbing: false,
+    insects: false,
+    discoloration: false,
+    moldLikeGrowth: false
+  });
+  const [manualSeedNotes, setManualSeedNotes] = useState('');
+
   // Camera State
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState(null);
   const [facingMode, setFacingMode] = useState('environment');
+  const [capturedFromCamera, setCapturedFromCamera] = useState(false);
 
   // Analysis & Result State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -645,6 +670,8 @@ export default function SmartScanner() {
         ? 'front_packaging'
         : 'leaf_close_up'
     );
+    setErrorMessage(null);
+    setAnalysisResult(null);
   }, [selectedCategory]);
 
   // Fetch Crops & Scanner Config on Mount
@@ -706,10 +733,19 @@ export default function SmartScanner() {
   const startCamera = async (mode = facingMode) => {
     setCameraError(null);
     stopCameraStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCameraError(
+        language === 'kn'
+          ? 'ಈ ಸಾಧನದಲ್ಲಿ ಅಥವಾ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲೈವ್ ಕ್ಯಾಮೆರಾ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
+          : 'Live camera is not supported on this device or browser. Please use Upload Photo.'
+      );
+      setIsCameraActive(false);
+      return;
+    }
     try {
       const constraints = {
         video: {
-          facingMode: mode,
+          facingMode: { ideal: mode },
           width: { ideal: 1280 },
           height: { ideal: 720 }
         }
@@ -718,15 +754,15 @@ export default function SmartScanner() {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        await videoRef.current.play();
       }
       setIsCameraActive(true);
     } catch (err) {
       console.error('Camera access error:', err);
       setCameraError(
         language === 'kn'
-          ? 'ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ.'
-          : 'Unable to access camera. Please check device permissions.'
+          ? 'ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ ಅಥವಾ ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
+          : 'Camera permission denied or camera unavailable. Please upload a photo instead.'
       );
       setIsCameraActive(false);
     }
@@ -769,12 +805,13 @@ export default function SmartScanner() {
   const handleCapturePhoto = () => {
     if (!videoRef.current) return;
     const canvas = document.createElement('canvas');
-    canvas.width = videoRef.current.videoWidth || 640;
-    canvas.height = videoRef.current.videoHeight || 480;
+    canvas.width = videoRef.current.videoWidth || 1280;
+    canvas.height = videoRef.current.videoHeight || 720;
     const ctx = canvas.getContext('2d');
     ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
+    setCapturedFromCamera(true);
     setSlotImageData(activeSlotId, dataUrl, `capture_${activeSlotId}_${Date.now()}.jpg`);
     stopCameraStream();
   };
@@ -798,7 +835,7 @@ export default function SmartScanner() {
     const reader = new FileReader();
     reader.onload = async (event) => {
       const rawDataUrl = event.target.result;
-      const optimized = await optimizeImage(rawDataUrl, 1280, 0.85);
+      const optimized = await optimizeImage(rawDataUrl, file.size || 0, 1600, 0.92);
       setSlotImageData(activeSlotId, optimized, file.name);
     };
     reader.readAsDataURL(file);
@@ -830,6 +867,7 @@ export default function SmartScanner() {
 
   // Execute AI Analysis
   const handleAnalyze = async () => {
+    if (isAnalyzing) return;
     const populatedSlots = Object.entries(slotImages)
       .filter(([_, img]) => Boolean(img))
       .map(([slot, img]) => ({
@@ -855,12 +893,13 @@ export default function SmartScanner() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          category: selectedCategory || 'plant',
+          category: selectedCategory === 'seed' ? 'SEED' : selectedCategory || 'plant',
           cropId: selectedCropId || null,
-          plantPart: selectedPlantPart || 'leaf',
+          plantPart: selectedCategory === 'plant' ? (selectedPlantPart || 'leaf') : undefined,
+          seedIntendedUse: selectedCategory === 'seed' ? seedIntendedUse : undefined,
           image: primaryImage,
           images: populatedSlots.length > 1 ? populatedSlots : null,
-          mimeType: 'image/jpeg',
+          mimeType: imageFile?.type || 'image/jpeg',
           language: language
         })
       });
@@ -869,7 +908,43 @@ export default function SmartScanner() {
 
       if (!response.ok) {
         const errJson = await response.json().catch(() => null);
-        throw new Error(errJson?.message || 'Server returned an error');
+        const rawMsg = errJson?.message;
+        const localizedMsg =
+          typeof rawMsg === 'object' && rawMsg !== null
+            ? (language === 'kn' ? rawMsg.kn || rawMsg.en : rawMsg.en || rawMsg.kn)
+            : typeof rawMsg === 'string'
+            ? rawMsg
+            : null;
+
+        if (response.status === 400) {
+          throw new Error(
+            localizedMsg ||
+              (language === 'kn'
+                ? 'ಚಿತ್ರದ ವಿನ್ಯಾಸ ಅಥವಾ ವಿವರಗಳು ಸರಿಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟ JPEG/PNG ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
+                : 'Invalid image or request details. Please upload a valid JPEG/PNG photo.')
+          );
+        }
+        if (response.status === 503 || response.status === 429) {
+          throw new Error(
+            localizedMsg ||
+              (language === 'kn'
+                ? 'AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣಾ ಸೇವೆ ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ (API ಕೀ ಅಥವಾ ಕೋಟಾ ಮಿತಿ). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+                : 'AI Vision service is currently unavailable. Please retry or use Manual Seed Check.')
+          );
+        }
+        if (response.status >= 502) {
+          throw new Error(
+            language === 'kn'
+              ? 'ಬ್ಯಾಕೆಂಡ್ ಸರ್ವರ್ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸರ್ವರ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+              : 'Could not reach the backend server. Please verify the server is running or use Manual Seed Check.'
+          );
+        }
+        throw new Error(
+          localizedMsg ||
+            (language === 'kn'
+              ? `ಸರ್ವರ್ ದೋಷ (HTTP ${response.status}). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.`
+              : `Server error (HTTP ${response.status}). Please try again.`)
+        );
       }
 
       const json = await response.json();
@@ -882,13 +957,54 @@ export default function SmartScanner() {
       }
     } catch (err) {
       console.error('Scan error:', err);
+      const isNetworkErr =
+        err instanceof TypeError || /failed to fetch|networkerror|network request failed/i.test(err?.message || '');
       setErrorMessage(
-        language === 'kn'
-          ? `ವಿಶ್ಲೇಷಣೆ ವಿಫಲವಾಗಿದೆ: ${err.message}. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.`
-          : `Analysis failed: ${err.message}. Please try again.`
+        isNetworkErr
+          ? (language === 'kn'
+              ? 'ಬ್ಯಾಕೆಂಡ್ ಸರ್ವರ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ದಯವಿಟ್ಟು ಸರ್ವರ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+              : 'Cannot connect to the backend server. Please check connectivity or use Manual Seed Check.')
+          : (language === 'kn'
+              ? `ವಿಶ್ಲೇಷಣೆ ವಿಫಲವಾಗಿದೆ: ${err.message}`
+              : `Analysis failed: ${err.message}`)
       );
     } finally {
       clearInterval(stepTimer);
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Manual Seed Check (fallback when camera/service unavailable)
+  const handleManualSeedAnalyze = async () => {
+    if (isAnalyzing) return;
+    setIsAnalyzing(true);
+    setErrorMessage(null);
+    setAnalysisResult(null);
+    try {
+      const response = await apiFetch('/api/scanner/seed-manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          seedCropId: selectedCropId || 'not_sure',
+          seedIntendedUse: seedIntendedUse || 'not_sure',
+          observations: manualSeedObservations,
+          notes: manualSeedNotes,
+          language
+        })
+      });
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => null);
+        throw new Error(errJson?.message || 'Manual seed check failed');
+      }
+      const json = await response.json();
+      setAnalysisResult(json);
+    } catch (err) {
+      setErrorMessage(
+        language === 'kn'
+          ? `ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ: ${err.message}`
+          : `Manual seed check failed: ${err.message}`
+      );
+    } finally {
       setIsAnalyzing(false);
     }
   };
@@ -1352,9 +1468,73 @@ export default function SmartScanner() {
             </div>
           )}
 
+          {/* SEED TYPE & INTENDED USE CONFIRMATION (FOR SEED SCANNER) */}
+          {selectedCategory === 'seed' && (
+            <div className="bg-purple-50/80 border border-purple-200 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-purple-950">
+                    {t('seedScanner.confirmContextTitle')}
+                  </h3>
+                  <p className="text-xs text-purple-800 mt-0.5">
+                    {t('seedScanner.confirmContextDesc')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Seed Type */}
+                <div>
+                  <label className="block text-xs font-bold text-purple-900 mb-1">
+                    {t('seedScanner.seedTypeLabel')}
+                  </label>
+                  <select
+                    value={selectedCropId || 'not_sure'}
+                    onChange={(e) => setSelectedCropId(e.target.value === 'not_sure' ? '' : e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-purple-300 bg-white text-sm font-medium text-gray-800 focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="not_sure">{t('seedScanner.notSureOption')}</option>
+                    {cropsList.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.emoji || '🌾'} {language === 'kn' ? c.name?.kn || c.name?.en : c.name?.en}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Intended Use */}
+                <div>
+                  <label className="block text-xs font-bold text-purple-900 mb-1">
+                    {t('seedScanner.intendedUseLabel')}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'pre_sowing_seed', label: t('seedScanner.useSowing') },
+                      { id: 'stored_grain', label: t('seedScanner.useStored') },
+                      { id: 'not_sure', label: t('seedScanner.notSureOption') }
+                    ].map((u) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => setSeedIntendedUse(u.id)}
+                        className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+                          seedIntendedUse === u.id
+                            ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                            : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-100/60'
+                        }`}
+                      >
+                        {u.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* TABS HEADER */}
-          <div className="flex items-center justify-between border-b border-gray-200 pb-4">
-            <div className="flex gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => {
                   setActiveTab('upload');
@@ -1373,7 +1553,8 @@ export default function SmartScanner() {
               <button
                 onClick={() => {
                   setActiveTab('camera');
-                  startCamera();
+                  setCameraError(null);
+                  setCapturedFromCamera(false);
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   activeTab === 'camera'
@@ -1399,6 +1580,23 @@ export default function SmartScanner() {
                 <BeakerIcon className="w-4 h-4" />
                 <span>{t('scanner.sampleTab')}</span>
               </button>
+
+              {selectedCategory === 'seed' && (
+                <button
+                  onClick={() => {
+                    setActiveTab('manual');
+                    stopCameraStream();
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                    activeTab === 'manual'
+                      ? 'bg-purple-700 text-white shadow-sm'
+                      : 'bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100'
+                  }`}
+                >
+                  <ClipboardDocumentCheckIcon className="w-4 h-4" />
+                  <span>{t('seedScanner.manualTab')}</span>
+                </button>
+              )}
             </div>
 
             {imagePreview && (
@@ -1443,17 +1641,62 @@ export default function SmartScanner() {
 
           {/* TAB 2: LIVE CAMERA WORKSPACE */}
           {activeTab === 'camera' && !imagePreview && (
-            <div className="relative rounded-3xl overflow-hidden bg-black aspect-video sm:aspect-[4/3] max-w-lg mx-auto flex items-center justify-center shadow-lg">
+            <div className="relative rounded-3xl overflow-hidden bg-slate-900 aspect-video sm:aspect-[4/3] max-w-lg mx-auto flex items-center justify-center shadow-lg">
               {cameraError ? (
                 <div className="p-6 text-center text-white space-y-3">
                   <ExclamationTriangleIcon className="w-10 h-10 text-amber-400 mx-auto" />
                   <p className="text-sm font-semibold">{cameraError}</p>
-                  <button
-                    onClick={() => startCamera()}
-                    className="px-4 py-2 bg-emerald-600 rounded-xl text-xs font-bold"
-                  >
-                    {t('common.retry') || 'Retry'}
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startCamera()}
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 rounded-xl text-xs font-bold"
+                    >
+                      {t('common.retry') || 'Retry'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopCameraStream();
+                        setActiveTab('upload');
+                      }}
+                      className="px-4 py-2 bg-white text-slate-900 hover:bg-gray-100 rounded-xl text-xs font-bold"
+                    >
+                      {language === 'kn' ? 'ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ' : 'Upload Photo'}
+                    </button>
+                  </div>
+                </div>
+              ) : !isCameraActive ? (
+                <div className="p-6 text-center text-white space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-600/20 border border-emerald-400/40 flex items-center justify-center mx-auto">
+                    <CameraIcon className="w-8 h-8 text-emerald-300" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm sm:text-base font-bold">
+                      {language === 'kn' ? 'ಲೈವ್ ಕ್ಯಾಮೆರಾ ಬಳಸಲು ಅನುಮತಿ ನೀಡಿ' : 'Tap to Start Rear Camera'}
+                    </p>
+                    <p className="text-xs text-slate-300">
+                      {language === 'kn'
+                        ? 'ಫೋಟೋ ತೆಗೆಯಲು ನಿಮ್ಮ ಸಾಧನದ ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶವನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.'
+                        : 'Camera permission is requested only after you tap the button below.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => startCamera('environment')}
+                      className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow"
+                    >
+                      {language === 'kn' ? 'ಕ್ಯಾಮೆರಾ ಪ್ರಾರಂಭಿಸಿ' : 'Start Camera'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('upload')}
+                      className="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-semibold"
+                    >
+                      {language === 'kn' ? 'ಬದಲಿಗೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ' : 'Use Upload Photo'}
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="w-full h-full relative">
@@ -1469,6 +1712,7 @@ export default function SmartScanner() {
                   {/* Camera Action Buttons */}
                   <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-4">
                     <button
+                      type="button"
                       onClick={() => {
                         const nextMode = facingMode === 'environment' ? 'user' : 'environment';
                         setFacingMode(nextMode);
@@ -1480,13 +1724,16 @@ export default function SmartScanner() {
                       <ArrowPathIcon className="w-5 h-5" />
                     </button>
                     <button
+                      type="button"
                       onClick={handleCapturePhoto}
-                      className="p-4 rounded-full bg-white text-emerald-700 hover:scale-110 shadow-2xl transition-all"
+                      className="px-5 py-3 rounded-full bg-white text-emerald-700 hover:scale-105 shadow-2xl transition-all flex items-center gap-2 font-bold text-xs sm:text-sm"
                       title={t('scanner.takePhoto')}
                     >
-                      <CameraIcon className="w-8 h-8" />
+                      <CameraIcon className="w-6 h-6" />
+                      <span>{language === 'kn' ? 'ಸೆರೆಹಿಡಿಯಿರಿ' : 'Capture'}</span>
                     </button>
                     <button
+                      type="button"
                       onClick={stopCameraStream}
                       className="p-3 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white transition-all"
                       title={t('scanner.stopCamera')}
@@ -1581,6 +1828,79 @@ export default function SmartScanner() {
             </div>
           )}
 
+          {/* MANUAL SEED CHECK TAB */}
+          {selectedCategory === 'seed' && activeTab === 'manual' && (
+            <div className="p-5 sm:p-6 rounded-2xl bg-purple-50/50 border border-purple-200 space-y-4">
+              <div>
+                <h3 className="text-base font-extrabold text-purple-950">
+                  {t('seedScanner.manualHeading')}
+                </h3>
+                <p className="text-xs sm:text-sm text-purple-800 mt-0.5">
+                  {t('seedScanner.manualDesc')}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                {[
+                  { key: 'holes', label: t('seedScanner.obsHoles') },
+                  { key: 'powderyDebris', label: t('seedScanner.obsPowder') },
+                  { key: 'webbing', label: t('seedScanner.obsWebbing') },
+                  { key: 'insects', label: t('seedScanner.obsInsects') },
+                  { key: 'discoloration', label: t('seedScanner.obsDiscoloration') },
+                  { key: 'moldLikeGrowth', label: t('seedScanner.obsMold') }
+                ].map((obs) => {
+                  const checked = Boolean(manualSeedObservations[obs.key]);
+                  return (
+                    <label
+                      key={obs.key}
+                      className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs sm:text-sm font-semibold transition-all ${
+                        checked
+                          ? 'bg-purple-100 border-purple-500 text-purple-950'
+                          : 'bg-white border-gray-200 text-gray-700 hover:border-purple-300'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setManualSeedObservations((prev) => ({
+                            ...prev,
+                            [obs.key]: e.target.checked
+                          }))
+                        }
+                        className="w-4 h-4 text-purple-700 rounded focus:ring-purple-500"
+                      />
+                      <span>{obs.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">
+                  {t('seedScanner.manualNotesLabel')}
+                </label>
+                <input
+                  type="text"
+                  value={manualSeedNotes}
+                  onChange={(e) => setManualSeedNotes(e.target.value)}
+                  placeholder={t('seedScanner.manualNotesPlaceholder')}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleManualSeedAnalyze}
+                disabled={isAnalyzing}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow transition-colors disabled:opacity-50"
+              >
+                <ClipboardDocumentCheckIcon className="w-5 h-5" />
+                <span>{t('seedScanner.manualSubmitBtn')}</span>
+              </button>
+            </div>
+          )}
+
           {/* IMAGE PREVIEW & ANALYZE TRIGGER */}
           {imagePreview && (
             <div className="space-y-6">
@@ -1606,17 +1926,40 @@ export default function SmartScanner() {
                     <div className="text-xs font-semibold text-gray-500 uppercase">
                       {language === 'kn' ? 'ಆಯ್ಕೆಮಾಡಿದ ವಿಶ್ಲೇಷಣಾ ವಿವರ' : 'Selected Diagnostic Context'}
                     </div>
-                    <div className="text-sm font-bold text-gray-800 flex items-center gap-2">
+                    <div className="text-sm font-bold text-gray-800 flex flex-wrap items-center gap-2">
                       <span>{currentCategoryData?.icon}</span>
                       <span>{language === 'kn' ? currentCategoryData?.kn.name : currentCategoryData?.en.name}</span>
-                      {selectedCropObj && (
-                        <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-semibold">
-                          {selectedCropObj.emoji} {language === 'kn' ? selectedCropObj.name.kn : selectedCropObj.name.en}
-                        </span>
+                      {selectedCategory === 'seed' ? (
+                        <>
+                          <span className="text-xs bg-purple-100 text-purple-900 px-2 py-0.5 rounded-md font-semibold">
+                            {language === 'kn' ? 'ಬೀಜ: ' : 'Seed: '}
+                            {selectedCropObj
+                              ? `${selectedCropObj.emoji || '🌾'} ${language === 'kn' ? selectedCropObj.name.kn : selectedCropObj.name.en}`
+                              : t('seedScanner.notSureOption')}
+                          </span>
+                          <span className="text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md font-semibold">
+                            {language === 'kn' ? 'ಬಳಕೆ: ' : 'Use: '}
+                            {seedIntendedUse === 'pre_sowing_seed'
+                              ? t('seedScanner.useSowing')
+                              : seedIntendedUse === 'stored_grain'
+                              ? t('seedScanner.useStored')
+                              : t('seedScanner.notSureOption')}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          {selectedCropObj && (
+                            <span className="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-semibold">
+                              {selectedCropObj.emoji} {language === 'kn' ? selectedCropObj.name.kn : selectedCropObj.name.en}
+                            </span>
+                          )}
+                          {selectedCategory === 'plant' && (
+                            <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-md capitalize font-semibold">
+                              {selectedPlantPart}
+                            </span>
+                          )}
+                        </>
                       )}
-                      <span className="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded-md capitalize font-semibold">
-                        {selectedPlantPart}
-                      </span>
                     </div>
                     {imageFile && (
                       <div className="text-xs text-gray-500">
@@ -1626,22 +1969,56 @@ export default function SmartScanner() {
                   </div>
 
                   {/* ACTION BUTTONS */}
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2.5">
                     <button
+                      type="button"
                       onClick={handleAnalyze}
                       disabled={isAnalyzing}
-                      className="flex-1 min-w-[200px] flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.01] transition-all disabled:opacity-50"
+                      className="flex-1 min-w-[180px] flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50"
                     >
                       <SparklesIcon className="w-5 h-5 text-lime-200 animate-spin-slow" />
-                      <span>{t('scanner.confirmImage')}</span>
+                      <span>
+                        {capturedFromCamera
+                          ? (language === 'kn' ? 'ಈ ಫೋಟೋ ಬಳಸಿ ಮತ್ತು ವಿಶ್ಲೇಷಿಸಿ' : 'Use This Photo & Analyze')
+                          : t('scanner.confirmImage')}
+                      </span>
                     </button>
 
+                    {capturedFromCamera ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview(null);
+                          setCapturedFromCamera(false);
+                          setActiveTab('camera');
+                          startCamera(facingMode);
+                        }}
+                        disabled={isAnalyzing}
+                        className="px-4 py-3.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold rounded-xl transition-colors disabled:opacity-50 text-xs sm:text-sm"
+                      >
+                        {language === 'kn' ? 'ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ' : 'Retake'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isAnalyzing}
+                        className="px-4 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-xl transition-colors disabled:opacity-50 text-xs sm:text-sm"
+                      >
+                        {language === 'kn' ? 'ಫೋಟೋ ಬದಲಿಸಿ' : 'Replace Photo'}
+                      </button>
+                    )}
+
                     <button
-                      onClick={handleResetImage}
+                      type="button"
+                      onClick={() => {
+                        setCapturedFromCamera(false);
+                        handleResetImage();
+                      }}
                       disabled={isAnalyzing}
-                      className="px-4 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-colors disabled:opacity-50"
+                      className="px-4 py-3.5 bg-red-50 hover:bg-red-100 text-red-700 font-semibold rounded-xl transition-colors disabled:opacity-50 text-xs sm:text-sm"
                     >
-                      {t('scanner.retakeImage')}
+                      {language === 'kn' ? 'ತೆಗೆದುಹಾಕಿ' : 'Remove'}
                     </button>
                   </div>
                 </div>
@@ -1669,9 +2046,35 @@ export default function SmartScanner() {
 
           {/* ERROR ALERT */}
           {errorMessage && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 flex items-center gap-2">
-              <InformationCircleIcon className="w-5 h-5 flex-shrink-0 text-red-500" />
-              <span>{errorMessage}</span>
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs sm:text-sm text-red-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-2">
+                <InformationCircleIcon className="w-5 h-5 flex-shrink-0 text-red-500 mt-0.5" />
+                <span>{errorMessage}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {imagePreview && (
+                  <button
+                    type="button"
+                    onClick={handleAnalyze}
+                    disabled={isAnalyzing}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors"
+                  >
+                    {language === 'kn' ? 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ' : 'Retry Scan'}
+                  </button>
+                )}
+                {selectedCategory === 'seed' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMessage(null);
+                      setActiveTab('manual');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs transition-colors"
+                  >
+                    {t('seedScanner.switchToManualBtn')}
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -1768,7 +2171,7 @@ export default function SmartScanner() {
         {/* ========================================================================= */}
         {/* COMPREHENSIVE DIAGNOSTIC RESULTS REPORT */}
         {/* ========================================================================= */}
-        {analysisResult && analysisResult.success && analysisResult.validation?.status === 'VALID_AGRICULTURAL' && (
+        {analysisResult && analysisResult.success && (analysisResult.validation?.status === 'VALID_AGRICULTURAL' || (analysisResult.category === 'SEED' && analysisResult.seedAnalysis)) && (
           <div ref={printableAreaRef} className="space-y-6 animate-fade-in">
             {/* Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-sm print:hidden">
@@ -1958,12 +2361,40 @@ export default function SmartScanner() {
                         {analysisResult.databaseVerification?.cropDiseaseLink && (
                           <button
                             onClick={() => navigate(analysisResult.databaseVerification.cropDiseaseLink)}
-                            className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline"
+                            className="mt-2 mr-3 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline"
                           >
                             <span>📚</span>
                             <span>{language === 'kn' ? 'ಬೆಳೆ ರೋಗಗಳ ಜ್ಞಾನ ಭಂಡಾರದಲ್ಲಿ ಪೂರ್ಣ ವಿವರ ನೋಡಿ' : 'View Full Record in Crop Diseases Knowledge Base'}</span>
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate('/spraying-advisory', {
+                              state: {
+                                fromScanner: true,
+                                prefillCropId:
+                                  analysisResult.databaseVerification?.matchedCropId ||
+                                  selectedCropId ||
+                                  '',
+                                prefillPestName:
+                                  (language === 'kn'
+                                    ? analysisResult.diagnosis?.problemName?.kn ||
+                                      analysisResult.identifiedName?.kn
+                                    : analysisResult.diagnosis?.problemName?.en ||
+                                      analysisResult.identifiedName?.en) || '',
+                                prefillSymptoms:
+                                  (language === 'kn'
+                                    ? analysisResult.diagnosis?.diagnosticEvidence?.kn
+                                    : analysisResult.diagnosis?.diagnosticEvidence?.en) || ''
+                              }
+                            })
+                          }
+                          className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-xs font-bold shadow-sm transition-colors"
+                        >
+                          <BeakerIcon className="w-4 h-4" />
+                          <span>{t('spraying.openFromScannerBtn')}</span>
+                        </button>
                       </div>
                     </div>
 

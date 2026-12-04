@@ -139,6 +139,198 @@ export default function SeedReportSection({ result, language = 'en' }) {
           </div>
         )}
 
+        {/* 4-SECTION SEED PEST & TREATMENT GUIDANCE */}
+        {seed.pestGuidance && (
+          <div className="space-y-4">
+            {/* Result State Banner */}
+            <div className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-2 ${seed.pestGuidance.resultState?.badgeClass || 'bg-slate-100 text-slate-800 border-slate-300'}`}>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider opacity-80">
+                  {isKn ? 'ಬೀಜ ತಪಾಸಣೆ ಸ್ಥಿತಿ' : 'Seed Screening Result State'}
+                </div>
+                <div className="text-lg font-black">
+                  {isKn ? seed.pestGuidance.resultState?.kn : seed.pestGuidance.resultState?.en}
+                </div>
+              </div>
+              <span className="px-3 py-1 rounded-full bg-white/80 text-xs font-bold">
+                {seed.pestGuidance.intendedUse === 'pre_sowing_seed'
+                  ? (isKn ? 'ಬಿತ್ತನೆಗೆ ಬೀಜ' : 'Intended for Sowing')
+                  : seed.pestGuidance.intendedUse === 'stored_grain'
+                  ? (isKn ? 'ಶೇಖರಣಾ ಬೀಜ / ಧಾನ್ಯ' : 'Stored Seed / Grain')
+                  : (isKn ? 'ಉದ್ದೇಶ: ಖಚಿತವಿಲ್ಲ' : 'Intended Use: Not Sure')}
+              </span>
+            </div>
+
+            {/* Section A: What is visible in this photo */}
+            <div className="p-5 rounded-2xl border border-gray-200 bg-gray-50/70 space-y-2.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-gray-900">
+                A. {isKn ? 'ಈ ಫೋಟೋದಲ್ಲಿ ಕಂಡುಬರುವುದು' : 'What is visible in this photo'}
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-800 leading-relaxed">
+                {isKn
+                  ? seed.pestGuidance.whatScannerObserved?.summary?.kn
+                  : seed.pestGuidance.whatScannerObserved?.summary?.en}
+              </p>
+              {Array.isArray(seed.visibleObservations) && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {seed.visibleObservations.map((obs) => (
+                    <span
+                      key={obs.key}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                        obs.observed
+                          ? 'bg-orange-100 text-orange-900 border-orange-300'
+                          : 'bg-white text-gray-500 border-gray-200'
+                      }`}
+                    >
+                      {obs.observed ? '● ' : '○ '}
+                      {isKn ? obs.label?.kn : obs.label?.en}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <p className="text-[11px] text-gray-600 italic">
+                {isKn
+                  ? seed.pestGuidance.whatScannerObserved?.separationNote?.kn
+                  : seed.pestGuidance.whatScannerObserved?.separationNote?.en}
+              </p>
+            </div>
+
+            {/* Section B: What the visible signs might mean */}
+            <div className="p-5 rounded-2xl border border-blue-200 bg-blue-50/40 space-y-1.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-blue-950">
+                B. {isKn ? 'ಕಂಡುಬಂದ ಲಕ್ಷಣಗಳ ಸಂಭಾವ್ಯ ಅರ್ಥ' : 'What the visible signs might mean'}
+              </h3>
+              <p className="text-xs sm:text-sm text-blue-900 leading-relaxed">
+                {isKn
+                  ? seed.pestGuidance.whatMightExplainIt?.kn
+                  : seed.pestGuidance.whatMightExplainIt?.en}
+              </p>
+            </div>
+
+            {/* Section C: What to check or photograph next */}
+            <div className="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+              <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
+                C. {isKn ? 'ಮುಂದೆ ಏನು ಪರಿಶೀಲಿಸಬೇಕು ಅಥವಾ ಫೋಟೋ ತೆಗೆಯಬೇಕು' : 'What to check or photograph next'}
+              </h3>
+              <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-emerald-950">
+                {(seed.pestGuidance.whatFarmerShouldCheckNext || []).map((item, idx) => (
+                  <li key={idx}>{isKn ? item.kn : item.en}</li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Section D: Verified options, if the seed, pest, and intended use match a source */}
+            <div className="p-5 rounded-2xl border border-purple-200 bg-purple-50/40 space-y-3">
+              <h3 className="text-sm sm:text-base font-extrabold text-purple-950 flex items-center gap-2">
+                <BeakerIcon className="w-5 h-5 text-purple-700" />
+                <span>
+                  D. {isKn ? 'ಬೀಜ, ಕೀಟ ಮತ್ತು ಬಳಕೆಯ ಉದ್ದೇಶ ತಾಳೆಯಾದರೆ ದೃಢೀಕೃತ ಆಯ್ಕೆಗಳು' : 'Verified options, if the seed, pest, and intended use match a source'}
+                </span>
+              </h3>
+
+              {seed.pestGuidance.verifiedOptions?.status === 'VERIFIED_MATCH' ? (
+                <div className="space-y-3">
+                  <p className="text-xs sm:text-sm font-semibold text-emerald-900">
+                    {isKn
+                      ? seed.pestGuidance.verifiedOptions.message?.kn
+                      : seed.pestGuidance.verifiedOptions.message?.en}
+                  </p>
+                  {seed.pestGuidance.verifiedOptions.matches.map((lbl) => (
+                    <div
+                      key={lbl.id}
+                      className="p-4 rounded-xl bg-white border border-purple-200 space-y-2"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="font-extrabold text-sm sm:text-base text-gray-900">
+                            {lbl.productName}
+                          </div>
+                          <div className="text-xs text-purple-800 font-semibold">
+                            {lbl.formulationType} • {isKn ? lbl.targetPestLabel?.kn : lbl.targetPestLabel?.en}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                          ✓ PPQS/CIBRC ({lbl.reviewDate})
+                        </span>
+                      </div>
+
+                      {lbl.requiresLicensedFumigation && lbl.licensedProfessionalReferral ? (
+                        <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs sm:text-sm text-red-900 font-semibold">
+                          ⚠️ {isKn ? lbl.licensedProfessionalReferral.kn : lbl.licensedProfessionalReferral.en}
+                        </div>
+                      ) : (
+                        <div className="text-xs sm:text-sm text-gray-800">
+                          <span className="font-bold">{isKn ? 'ಲೇಬಲ್ ಸೂಚನೆ: ' : 'Label directions: '}</span>
+                          {isKn ? lbl.labelDirections?.kn : lbl.labelDirections?.en}
+                        </div>
+                      )}
+
+                      <div className="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                        <span className="font-bold">{isKn ? 'ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು: ' : 'Precautions: '}</span>
+                        {isKn ? lbl.precautions?.kn : lbl.precautions?.en}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-600 pt-1 border-t border-gray-100">
+                        <span>{lbl.sourceAuthority} — {lbl.sourceDocument}</span>
+                        {lbl.sourceUrl && (
+                          <a
+                            href={lbl.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-purple-800 font-bold underline"
+                          >
+                            {isKn ? 'ಅಧಿಕೃತ ಮೂಲ' : 'Official Source'} ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                  <div className="font-bold text-xs sm:text-sm text-amber-950">
+                    {isKn
+                      ? seed.pestGuidance.verifiedOptions?.message?.kn
+                      : seed.pestGuidance.verifiedOptions?.message?.en}
+                  </div>
+                  <p className="text-xs text-amber-900">
+                    {isKn
+                      ? seed.pestGuidance.verifiedOptions?.nextStep?.kn
+                      : seed.pestGuidance.verifiedOptions?.nextStep?.en}
+                  </p>
+                </div>
+              )}
+
+              {/* ICAR / University Educational References */}
+              {seed.pestGuidance.educationalReferences?.length > 0 && (
+                <div className="pt-2 space-y-1.5">
+                  <div className="text-[11px] font-bold uppercase text-gray-600">
+                    {isKn ? 'ICAR / ಕೃಷಿ ವಿಶ್ವವಿದ್ಯಾಲಯ ಉಲ್ಲೇಖಗಳು' : 'ICAR & Agricultural University References'}
+                  </div>
+                  {seed.pestGuidance.educationalReferences.map((ref, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-gray-200"
+                    >
+                      <span>
+                        <strong>{ref.institution}</strong> — {ref.documentTitle} ({ref.reviewDate})
+                      </span>
+                      <a
+                        href={ref.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-700 font-bold underline"
+                      >
+                        {isKn ? 'ಮೂಲ ನೋಡಿ' : 'Source'} ↗
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* OVERALL VISUAL QUALITY CLASSIFICATION */}
         <div className={`p-5 rounded-2xl border ${QUALITY_BADGE_STYLES[overall.classification] || QUALITY_BADGE_STYLES.INSUFFICIENT_IMAGE_EVIDENCE}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
