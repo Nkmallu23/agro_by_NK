@@ -294,6 +294,7 @@ function evaluateSprayingAdvisory(payload = {}) {
     pestQuery,
     symptomsText,
     intendedUse = 'uncertain',
+    packDetails = null,
     fromScanner = false
   } = payload;
 
@@ -313,61 +314,85 @@ function evaluateSprayingAdvisory(payload = {}) {
     labelLookup = {
       status: 'UNCERTAIN_NO_LABEL',
       matches: [],
+      availableOptionsCount: 0,
+      packFilterApplied: false,
       message: {
-        en: 'No pesticide dose, spray interval, tank mix, or chemical substitute can be recommended because the crop, pest, or intended use is uncertain or unverified.',
-        kn: 'ಬೆಳೆ, ಕೀಟ ಅಥವಾ ಬಳಕೆಯ ಉದ್ದೇಶ ಅನಿಶ್ಚಿತವಾಗಿರುವುದರಿಂದ ಯಾವುದೇ ಕೀಟನಾಶಕ ಪ್ರಮಾಣ, ಸಿಂಪಡಣೆ ಅಂತರ ಅಥವಾ ರಾಸಾಯನಿಕ ಪರ್ಯಾಯವನ್ನು ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.'
+        en: 'No verified spray option for this selection. No pesticide dose, spray interval, tank mix, or chemical substitute can be recommended because the crop, pest, or intended use is uncertain.',
+        kn: 'ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕೃತ ಸಿಂಪಡಣೆ ಆಯ್ಕೆ ಇಲ್ಲ. ಬೆಳೆ, ಕೀಟ ಅಥವಾ ಬಳಕೆಯ ಉದ್ದೇಶ ಅನಿಶ್ಚಿತವಾಗಿರುವುದರಿಂದ ಯಾವುದೇ ಕೀಟನಾಶಕ ಪ್ರಮಾಣ, ಸಿಂಪಡಣೆ ಅಂತರ ಅಥವಾ ಪರ್ಯಾಯವನ್ನು ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.'
       },
       nextStep: {
-        en: 'Practical next step: Complete the inspection checklist above, take a clear close-up photo in Smart Scanner, or consult your nearest Krishi Vigyan Kendra (KVK) / Raitha Samparka Kendra before buying or spraying any product.',
-        kn: 'ಮುಂದಿನ ಕ್ರಮ: ಮೇಲಿನ ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯನ್ನು ಅನುಸರಿಸಿ, ಸ್ಮಾರ್ಟ್ ಸ್ಕ್ಯಾನರ್‌ನಲ್ಲಿ ಸ್ಪಷ್ಟ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಹತ್ತಿರದ KVK / ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+        en: 'Practical next step: Complete the field inspection checklist above, follow the non-chemical IPM options, or consult your nearest Krishi Vigyan Kendra (KVK) before buying or spraying any product.',
+        kn: 'ಮುಂದಿನ ಕ್ರಮ: ಮೇಲಿನ ಕ್ಷೇತ್ರ ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯನ್ನು ಅನುಸರಿಸಿ, ರಾಸಾಯನಿಕ ರಹಿತ IPM ಕ್ರಮಗಳನ್ನು ಪಾಲಿಸಿ ಅಥವಾ ಹತ್ತಿರದ KVK ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.'
       }
     };
   } else {
-    const matches = findVerifiedLabels({
+    const allMatches = findVerifiedLabels({
       intendedUse: safeIntendedUse,
       cropId: crop.id,
       pestKeys
     });
+    const hasPackFilter = Boolean(
+      packDetails &&
+      (String(packDetails.activeIngredient || '').trim() ||
+        String(packDetails.concentration || '').trim() ||
+        String(packDetails.formulation || '').trim())
+    );
+    const matches = hasPackFilter
+      ? findVerifiedLabels({
+          intendedUse: safeIntendedUse,
+          cropId: crop.id,
+          pestKeys,
+          packDetails
+        })
+      : allMatches;
 
     if (matches.length > 0) {
       labelLookup = {
         status: 'VERIFIED_MATCH',
         matches,
+        availableOptionsCount: allMatches.length,
+        packFilterApplied: hasPackFilter,
         message: {
-          en: `Verified official PPQS/CIBRC label match(es) found for ${crop.name.en} (${safeIntendedUse.replace(/_/g, ' ')}).`,
-          kn: `${crop.name.kn} ಬೆಳೆಗೆ ದೃಢೀಕೃತ ಅಧಿಕೃತ PPQS/CIBRC ಲೇಬಲ್ ಮಾಹಿತಿ ಲಭ್ಯವಿದೆ.`
+          en: `${matches.length} verified official PPQS/CIBRC label option(s) found for ${crop.name.en} (${safeIntendedUse.replace(/_/g, ' ')}).`,
+          kn: `${crop.name.kn} ಬೆಳೆಗೆ ${matches.length} ದೃಢೀಕೃತ ಅಧಿಕೃತ PPQS/CIBRC ಲೇಬಲ್ ಆಯ್ಕೆ(ಗಳು) ಲಭ್ಯವಿವೆ.`
         },
         nextStep: {
-          en: 'Always verify the physical product bottle/packet label matches the exact crop, pest, and formulation before use, and observe all precautions and waiting periods.',
-          kn: 'ಬಳಸುವ ಮೊದಲು ಉತ್ಪನ್ನದ ಬಾಟಲ್/ಪ್ಯಾಕೆಟ್ ಲೇಬಲ್‌ನಲ್ಲಿ ಬೆಳೆ, ಕೀಟ ಮತ್ತು ಸೂತ್ರೀಕರಣ ತಾಳೆಯಾಗುವುದನ್ನು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.'
+          en: 'Compare the active ingredient, concentration, and formulation on your physical product pack with the verified label above, and strictly follow label directions, precautions, and harvest waiting period (PHI).',
+          kn: 'ನಿಮ್ಮ ಉತ್ಪನ್ನದ ಪ್ಯಾಕ್ ಮೇಲಿನ ಸಕ್ರಿಯ ಘಟಕ, ಸಾಂದ್ರತೆ ಮತ್ತು ಸೂತ್ರೀಕರಣವನ್ನು ಮೇಲಿನ ದೃಢೀಕೃತ ಲೇಬಲ್‌ನೊಂದಿಗೆ ಹೋಲಿಸಿ ಮತ್ತು ಎಲ್ಲಾ ಸುರಕ್ಷತಾ ನಿಯಮಗಳನ್ನು ಪಾಲಿಸಿ.'
         }
       };
     } else {
-      const noMatchMsg =
-        safeIntendedUse === 'standing_crop'
-          ? {
-              en: `No verified official Indian (PPQS/CIBRC) label match was found in our catalog for ${crop.name.en} and this specific pest/symptom. We do not guess doses, intervals, or substitutes.`,
-              kn: `${crop.name.kn} ಬೆಳೆ ಮತ್ತು ಈ ನಿರ್ದಿಷ್ಟ ಸಮಸ್ಯೆಗೆ ನಮ್ಮ ದತ್ತಸಂಚಯದಲ್ಲಿ ದೃಢೀಕೃತ PPQS/CIBRC ಲೇಬಲ್ ಕಂಡುಬಂದಿಲ್ಲ. ನಾವು ಅಂದಾಜು ಪ್ರಮಾಣ ಅಥವಾ ಪರ್ಯಾಯಗಳನ್ನು ನೀಡುವುದಿಲ್ಲ.`
-            }
-          : {
-              en: 'No verified seed treatment found for this situation.',
-              kn: 'ಈ ಪರಿಸ್ಥಿತಿಗೆ ದೃಢೀಕೃತ ಬೀಜೋಪಚಾರ ಕಂಡುಬಂದಿಲ್ಲ.'
-            };
+      const noMatchMsg = hasPackFilter
+        ? {
+            en: 'No verified spray option for this selection. The product pack details entered (active ingredient, concentration, or formulation) do not exactly match any verified PPQS/CIBRC label for this crop, target, and intended use.',
+            kn: 'ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕೃತ ಸಿಂಪಡಣೆ ಆಯ್ಕೆ ಇಲ್ಲ. ನೀವು ನಮೂದಿಸಿದ ಪ್ಯಾಕ್ ವಿವರಗಳು (ಸಕ್ರಿಯ ಘಟಕ, ಸಾಂದ್ರತೆ ಅಥವಾ ಸೂತ್ರೀಕರಣ) ಈ ಬೆಳೆ ಮತ್ತು ಗುರಿಗೆ ದೃಢೀಕೃತ PPQS/CIBRC ಲೇಬಲ್‌ನೊಂದಿಗೆ ನಿಖರವಾಗಿ ತಾಳೆಯಾಗುವುದಿಲ್ಲ.'
+          }
+        : safeIntendedUse === 'standing_crop'
+        ? {
+            en: `No verified spray option for this selection. No official Indian (PPQS/CIBRC) label match was found in our catalog for ${crop.name.en} and this specific target. We do not guess doses, tank mixes, or substitutes.`,
+            kn: `ಈ ಆಯ್ಕೆಗೆ ದೃಢೀಕೃತ ಸಿಂಪಡಣೆ ಆಯ್ಕೆ ಇಲ್ಲ. ${crop.name.kn} ಬೆಳೆ ಮತ್ತು ಈ ನಿರ್ದಿಷ್ಟ ಗುರಿಗೆ ನಮ್ಮ ದತ್ತಸಂಚಯದಲ್ಲಿ ಅಧಿಕೃತ PPQS/CIBRC ಲೇಬಲ್ ಕಂಡುಬಂದಿಲ್ಲ.`
+          }
+        : {
+            en: 'No verified seed treatment found for this situation.',
+            kn: 'ಈ ಪರಿಸ್ಥಿತಿಗೆ ದೃಢೀಕೃತ ಬೀಜೋಪಚಾರ ಕಂಡುಬಂದಿಲ್ಲ.'
+          };
 
       const nextStepMsg =
         safeIntendedUse === 'standing_crop'
           ? {
-              en: 'Follow the non-chemical IPM options above and contact your local KVK or State Agriculture Officer to verify an approved CIBRC label.',
-              kn: 'ಮೇಲಿನ ರಾಸಾಯನಿಕ ರಹಿತ IPM ಕ್ರಮಗಳನ್ನು ಅನುಸರಿಸಿ ಮತ್ತು ಅನುಮೋದಿತ CIBRC ಲೇಬಲ್ ಪರಿಶೀಲಿಸಲು ಸ್ಥಳೀಯ KVK ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+              en: 'Follow the field checks and non-chemical IPM options above, or contact your local KVK / State Agriculture Officer to verify an approved CIBRC label.',
+              kn: 'ಮೇಲಿನ ಕ್ಷೇತ್ರ ಪರಿಶೀಲನೆ ಮತ್ತು ರಾಸಾಯನಿಕ ರಹಿತ IPM ಕ್ರಮಗಳನ್ನು ಅನುಸರಿಸಿ ಅಥವಾ ಸ್ಥಳೀಯ KVK / ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.'
             }
           : {
               en: 'Keep the affected seed or grain batch separate from healthy stock and contact your local agricultural extension office (KVK / Raitha Samparka Kendra).',
-              kn: 'ಬಾಧಿತ ಬೀಜ ಅಥವಾ ಧಾನ್ಯದ ಬ್ಯಾಚ್ ಅನ್ನು ಆರೋಗ್ಯಕರ ದಾಸ್ತಾನಿನಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಇಡಿ ಮತ್ತು ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಸ್ತರಣಾ ಕೇಂದ್ರ (KVK / ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ) ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+              kn: 'ಬಾಧಿತ ಬೀಜ ಅಥವಾ ಧಾನ್ಯದ ಬ್ಯಾಚ್ ಅನ್ನು ಆರೋಗ್ಯಕರ ದಾಸ್ತಾನಿನಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಇಡಿ ಮತ್ತು ಸ್ಥಳೀಯ KVK / ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ.'
             };
 
       labelLookup = {
         status: 'NO_VERIFIED_MATCH',
         matches: [],
+        availableOptionsCount: allMatches.length,
+        packFilterApplied: hasPackFilter,
         message: noMatchMsg,
         nextStep: nextStepMsg
       };

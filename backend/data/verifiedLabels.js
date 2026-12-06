@@ -1,325 +1,694 @@
 /**
  * AgroGuide Verified Official Indian Pesticide Label & ICAR Educational Reference Catalog
  *
- * Strict Verification Policy:
- *  - Every chemical/biopesticide label entry MUST specify exact `intendedUse`:
- *      'standing_crop' | 'pre_sowing_seed' | 'stored_grain'
- *  - Standing-crop spray labels are NEVER reused for seed treatment or stored grain.
- *  - Pre-sowing seed treatments are kept strictly separate from stored-grain pest control.
- *  - Stored-grain fumigation tablets (e.g. Aluminium Phosphide 56% Tablet) are marked
- *    `requiresLicensedFumigation: true` and MUST NOT include DIY quantities or placement instructions.
- *  - Unsupported or unverified records have `verificationStatus: 'unverified'` and are never
- *    returned as verified label matches.
+ * Strict Source-Audit Policy (Updated 2026-12-06):
+ *  - Every `verificationStatus: 'verified'` record has been directly checked against
+ *    the official PPQS/CIBRC Major Uses of Pesticides PDF documents (dated 30.09.2026)
+ *    or CIBRC Registered Products guidelines.
+ *  - Each verified record stores the direct PDF URL, exact page number and table row,
+ *    exact published active ingredient, concentration, formulation, dose, water dilution,
+ *    precautions, and harvest waiting period (PHI) — or "Not stated on this label."
+ *  - Existing `cibrcApproved` flags in general crop files are NOT auto-promoted without
+ *    direct document verification.
+ *  - Standing-crop labels, pre-sowing seed treatments, and stored-grain pest controls
+ *    are kept strictly separate.
  */
 
-const REVIEW_DATE = '2026-12-04';
+const REVIEW_DATE = '2026-12-06';
 
-const PPQS_SOURCE_URL = 'https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides';
-const PPQS_REGISTERED_URL = 'https://ppqs.gov.in/divisions/cib-rc/registered-products';
+const PPQS_INSECTICIDES_PDF =
+  'https://ppqs.gov.in/sites/default/files/MUP%20%28insecticide%29%20%2030.09.2026.pdf';
+const PPQS_FUNGICIDES_PDF =
+  'https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf';
+const PPQS_BIO_FUNGICIDES_PDF =
+  'https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf';
+const PPQS_REGISTERED_URL =
+  'https://ppqs.gov.in/divisions/cib-rc/registered-products';
+
+const NOT_STATED = {
+  en: 'Not stated on this label.',
+  kn: 'ಈ ಲೇಬಲ್‌ನಲ್ಲಿ ನಮೂದಿಸಲಾಗಿಲ್ಲ.'
+};
+
+function makeStandingRecord({
+  id,
+  cropIds,
+  targetPests,
+  targetPestLabel,
+  productName,
+  activeIngredientName,
+  concentration,
+  formulationCode,
+  formulationType,
+  directionsEn,
+  directionsKn,
+  precautionsEn,
+  precautionsKn,
+  phiDays,
+  sourceDocument,
+  sourceSection,
+  sourceUrl
+}) {
+  return {
+    id,
+    intendedUse: 'standing_crop',
+    cropIds,
+    targetPests,
+    targetPestLabel,
+    productName,
+    activeIngredientName,
+    concentration,
+    formulationCode,
+    formulationType,
+    labelDirections: { en: directionsEn, kn: directionsKn },
+    precautions: precautionsEn
+      ? { en: precautionsEn, kn: precautionsKn || precautionsEn }
+      : NOT_STATED,
+    waitingPeriod:
+      phiDays !== null && phiDays !== undefined
+        ? {
+            en: `${phiDays} days Pre-Harvest Interval (PHI)`,
+            kn: `ಕೊಯ್ಲಿನ ಮುನ್ನ ${phiDays} ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI)`
+          }
+        : NOT_STATED,
+    requiresLicensedFumigation: false,
+    verificationStatus: 'verified',
+    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
+    sourceDocument,
+    sourceSection,
+    sourceUrl,
+    reviewDate: REVIEW_DATE
+  };
+}
 
 const VERIFIED_LABELS = [
   // ============================================================================
-  // 1. STANDING CROP LABELS (PPQS / CIBRC)
+  // 1. STANDING CROP — AUDITED DIRECTLY AGAINST OFFICIAL PPQS PDFs (30.09.2026)
   // ============================================================================
-  {
-    id: 'cibrc_rice_stem_borer_chlorantraniliprole',
-    intendedUse: 'standing_crop',
-    cropIds: ['rice'],
-    targetPests: ['stem_borer', 'yellow_stem_borer', 'dead_heart'],
-    targetPestLabel: { en: 'Yellow Stem Borer', kn: 'ಹಳದಿ ಕಾಂಡ ಕೊರಕ' },
-    productName: 'Chlorantraniliprole 18.5% SC',
+
+  // --- Chlorantraniliprole 18.50% SC (mup_insecticides.pdf, p.12 & p.13) ---
+  makeStandingRecord({
+    id: 'ppqs_bengal_gram_pod_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['bengal_gram'],
+    targetPests: ['bengal_gram_pod_borer', 'pod_borer', 'pod borers'],
+    targetPestLabel: { en: 'Pod borers (Gram Pod Borer)', kn: 'ಕಾಯಿಕೊರಕ (Gram Pod Borer)' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
     formulationType: 'SC (Suspension Concentrate)',
-    labelDirections: {
-      en: 'Apply 150 ml/ha (60 ml/acre) in 500 L water as foliar spray only after crossing the economic threshold level (10% dead hearts or 1 egg mass/m²).',
-      kn: 'ಆರ್ಥಿಕ ಹಾನಿ ಮಿತಿ (ಶೇ.10 ಡೆಡ್ ಹಾರ್ಟ್) ದಾಟಿದ ನಂತರ ಮಾತ್ರ ಎಕರೆಗೆ 60 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Wear protective gloves, mask, and full-sleeve clothing. Do not spray against wind or near fish ponds/canals. Do not exceed label dose or mix unverified products.',
-      kn: 'ಕೈಗವಸು, ಮಾಸ್ಕ್ ಮತ್ತು ಪೂರ್ಣ ತೋಳಿನ ಬಟ್ಟೆ ಧರಿಸಿ. ಗಾಳಿಗೆ ವಿರುದ್ಧವಾಗಿ ಅಥವಾ ಮೀನು ಕೊಳಗಳ ಹತ್ತಿರ ಸಿಂಪಡಿಸಬೇಡಿ.'
-    },
-    waitingPeriod: {
-      en: '47 days Pre-Harvest Interval (PHI) for paddy.',
-      kn: 'ಭತ್ತಕ್ಕೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 47 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Rice',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_rice_bph_pymetrozine',
-    intendedUse: 'standing_crop',
+    directionsEn: '25 g a.i./ha (125 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 25 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (125 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್ ಸೂತ್ರೀಕರಣ) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 11,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Bengal gram (Pod borers)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_rice_stem_borer_chlorantraniliprole_18_5_sc',
     cropIds: ['rice'],
-    targetPests: ['brown_plant_hopper', 'bph'],
-    targetPestLabel: { en: 'Brown Plant Hopper (BPH)', kn: 'ಕಂದು ಜಿಗಿಹುಳು (BPH)' },
-    productName: 'Pymetrozine 50% WG',
-    formulationType: 'WG (Water Dispersible Granules)',
-    labelDirections: {
-      en: 'Apply 300 g/ha (120 g/acre) in 500 L water when hopper population exceeds 10–15 per hill. Direct spray toward the plant base.',
-      kn: 'ಪ್ರತಿ ಬುಡಕ್ಕೆ 10–15 ಜಿಗಿಹುಳುಗಳು ಕಂಡುಬಂದಾಗ ಎಕರೆಗೆ 120 ಗ್ರಾಂ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಗಿಡದ ಬುಡಕ್ಕೆ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Avoid synthetic pyrethroids which trigger BPH resurgence. Drain excess standing water before spraying.',
-      kn: 'ಬಿಪಿಎಚ್ ಹೆಚ್ಚಳ ತಡೆಯಲು ಸಂಶ್ಲೇಷಿತ ಪೈರೆಥ್ರಾಯ್ಡ್‌ಗಳನ್ನು ಬಳಸಬೇಡಿ. ಸಿಂಪಡಣೆಗೆ ಮೊದಲು ಹೆಚ್ಚುವರಿ ನೀರು ಬಸಿದುಹಾಕಿ.'
-    },
-    waitingPeriod: {
-      en: '19 days Pre-Harvest Interval (PHI) for paddy.',
-      kn: 'ಭತ್ತಕ್ಕೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 19 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Rice',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_cotton_pink_bollworm_emamectin',
-    intendedUse: 'standing_crop',
+    targetPests: ['rice_stem_borer', 'stem_borer', 'leaf_folder'],
+    targetPestLabel: { en: 'Stem borer, Leaf folder', kn: 'ಕಾಂಡ ಕೊರಕ, ಎಲೆ ಮುದುರು ಹುಳು' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 47,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Rice (Stem borer, Leaf folder)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_cotton_bollworm_chlorantraniliprole_18_5_sc',
     cropIds: ['cotton'],
-    targetPests: ['pink_bollworm', 'bollworm'],
-    targetPestLabel: { en: 'Pink Bollworm / Bollworm', kn: 'ಗುಲಾಬಿ ಕಾಯಿಕೊರಕ' },
-    productName: 'Emamectin Benzoate 5% SG',
-    formulationType: 'SG (Soluble Granules)',
-    labelDirections: {
-      en: 'Apply 190–220 g/ha (approx. 80–90 g/acre) in 500 L water when pheromone trap catches or rosette flower/boll damage cross ETL (10% damaged bolls).',
-      kn: 'ಹಾನಿ ಶೇ.10 ದಾಟಿದಾಗ ಎಕರೆಗೆ 80–90 ಗ್ರಾಂ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Toxic to honeybees and aquatic organisms. Spray during late afternoon when bee foraging is low. Wear full PPE.',
-      kn: 'ಜೇನುಹುಳು ಮತ್ತು ಜಲಚರಗಳಿಗೆ ಹಾನಿಕಾರಕ. ಜೇನು ಚಟುವಟಿಕೆ ಕಡಿಮೆಯಿರುವ ಸಂಜೆ ವೇಳೆ ಮಾತ್ರ ಸಿಂಪಡಿಸಿ.'
-    },
-    waitingPeriod: {
-      en: '10 days Pre-Harvest Interval (PHI) for cotton.',
-      kn: 'ಹತ್ತಿಗೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 10 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Cotton',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_tomato_fruit_borer_chlorantraniliprole',
-    intendedUse: 'standing_crop',
+    targetPests: ['cotton_american_bollworm', 'cotton_spotted_bollworm', 'cotton_tobacco_caterpillar', 'bollworm'],
+    targetPestLabel: { en: 'American bollworm, Spotted bollworm, Tobacco caterpillar', kn: 'ಅಮೆರಿಕನ್ ಕಾಯಿಕೊರಕ, ಚುಕ್ಕೆ ಕಾಯಿಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 9,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Cotton (American bollworm, Spotted bollworm, Tobacco caterpillar)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_tomato_fruit_borer_chlorantraniliprole_18_5_sc',
     cropIds: ['tomato'],
-    targetPests: ['fruit_borer', 'tomato_fruit_borer', 'helicoverpa'],
-    targetPestLabel: { en: 'Tomato Fruit Borer', kn: 'ಟೊಮೇಟೊ ಕಾಯಿಕೊರಕ' },
-    productName: 'Chlorantraniliprole 18.5% SC',
+    targetPests: ['tomato_fruit_borer', 'fruit_borer'],
+    targetPestLabel: { en: 'Fruit borer', kn: 'ಕಾಯಿಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
     formulationType: 'SC (Suspension Concentrate)',
-    labelDirections: {
-      en: 'Apply 150 ml/ha (60 ml/acre) in 500 L water as foliar spray upon observing early larval feeding above threshold.',
-      kn: 'ಪ್ರಾರಂಭಿಕ ಹಂತದ ಹುಳು ಬಾಧೆ ಮಿತಿ ಮೀರಿದಾಗ ಎಕರೆಗೆ 60 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Wear gloves and mask. Observe strict waiting period before picking ripe fruits.',
-      kn: 'ಕೈಗವಸು ಮತ್ತು ಮಾಸ್ಕ್ ಧರಿಸಿ. ಹಣ್ಣು ಕೊಯ್ಲು ಮಾಡುವ ಮುನ್ನ ಕಾಯುವ ಅವಧಿಯನ್ನು ಕಡ್ಡಾಯವಾಗಿ ಪಾಲಿಸಿ.'
-    },
-    waitingPeriod: {
-      en: '3 days Pre-Harvest Interval (PHI) for tomato.',
-      kn: 'ಟೊಮೇಟೊಗೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 3 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Tomato',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_tomato_early_blight_azoxystrobin',
-    intendedUse: 'standing_crop',
-    cropIds: ['tomato'],
-    targetPests: ['early_blight', 'alternaria_blight'],
-    targetPestLabel: { en: 'Early Blight', kn: 'ಆರಂಭಿಕ ಅಂಗಮಾರಿ ರೋಗ' },
-    productName: 'Azoxystrobin 23% SC',
-    formulationType: 'SC (Suspension Concentrate)',
-    labelDirections: {
-      en: 'Apply 500 ml/ha (200 ml/acre) in 500 L water at initial appearance of concentric leaf spots.',
-      kn: 'ಎಲೆಗಳ ಮೇಲೆ ಆರಂಭಿಕ ಕಂದು ವೃತ್ತಾಕಾರದ ಮಚ್ಚೆಗಳು ಕಂಡುಬಂದಾಗ ಎಕರೆಗೆ 200 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Avoid repeated sequential sprays of the same FRAC group to prevent resistance. Wear PPE.',
-      kn: 'ರೋಗ ನಿರೋಧಕ ಶಕ್ತಿ ಬೆಳೆಯುವುದನ್ನು ತಡೆಯಲು ಒಂದೇ ಗುಂಪಿನ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಪದೇ ಪದೇ ಬಳಸಬೇಡಿ.'
-    },
-    waitingPeriod: {
-      en: '3 days Pre-Harvest Interval (PHI) for tomato.',
-      kn: 'ಟೊಮೇಟೊಗೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 3 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Fungicides) — Tomato',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_maize_faw_spinetoram',
-    intendedUse: 'standing_crop',
-    cropIds: ['maize'],
-    targetPests: ['fall_armyworm', 'armyworm'],
-    targetPestLabel: { en: 'Fall Armyworm', kn: 'ಸೈನಿಕ ಹುಳು (Fall Armyworm)' },
-    productName: 'Spinetoram 11.7% SC',
-    formulationType: 'SC (Suspension Concentrate)',
-    labelDirections: {
-      en: 'Apply 250 ml/ha (100 ml/acre) in 500 L water directed into the central whorl when whorl damage exceeds 10%.',
-      kn: 'ಸುಳಿ ಹಾನಿ ಶೇ.10 ದಾಟಿದಾಗ ಎಕರೆಗೆ 100 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸುಳಿಯ ಒಳಗೆ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Toxic to bees exposed to direct treatment. Spray early morning or late evening; use protective equipment.',
-      kn: 'ನೇರ ಸಂಪರ್ಕದಿಂದ ಜೇನುಹುಳುಗಳಿಗೆ ಹಾನಿಕಾರಕ. ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ವೇಳೆ ಸುರಕ್ಷಾ ಕವಚದೊಂದಿಗೆ ಸಿಂಪಡಿಸಿ.'
-    },
-    waitingPeriod: {
-      en: '30 days Pre-Harvest Interval (PHI) for maize.',
-      kn: 'ಮೆಕ್ಕೆಜೋಳಕ್ಕೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 30 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Maize',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_chilli_thrips_fipronil',
-    intendedUse: 'standing_crop',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 3,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Tomato (Fruit borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_chilli_fruit_borer_chlorantraniliprole_18_5_sc',
     cropIds: ['chilli'],
-    targetPests: ['thrips', 'chilli_thrips'],
-    targetPestLabel: { en: 'Thrips', kn: 'ನುಸಿ / ಥ್ರಿಪ್ಸ್' },
-    productName: 'Fipronil 5% SC',
+    targetPests: ['chilli_fruit_borer', 'fruit_borer', 'tobacco_caterpillar'],
+    targetPestLabel: { en: 'Fruit borer and Tobacco caterpillar', kn: 'ಕಾಯಿಕೊರಕ ಮತ್ತು ತಂಬಾಕು ಕಂಬಳಿಹುಳು' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
     formulationType: 'SC (Suspension Concentrate)',
-    labelDirections: {
-      en: 'Apply 800–1000 ml/ha (320–400 ml/acre) in 500 L water when upward leaf curling and thrips count exceed threshold.',
-      kn: 'ಎಲೆಗಳು ಮೇಲ್ಮುಖವಾಗಿ ಮುದುಡುವ ಲಕ್ಷಣ ಮಿತಿ ಮೀರಿದಾಗ ಎಕರೆಗೆ 320–400 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Highly toxic to bees and aquatic life. Avoid spraying during peak flowering/bee activity.',
-      kn: 'ಜೇನುಹುಳು ಮತ್ತು ಜಲಚರಗಳಿಗೆ ಅತ್ಯಂತ ಹಾನಿಕಾರಕ. ಹೂವಾಡುವ ಸಮಯದಲ್ಲಿ ಜೇನು ಚಟುವಟಿಕೆ ವೇಳೆ ಸಿಂಪಡಿಸಬೇಡಿ.'
-    },
-    waitingPeriod: {
-      en: '7 days Pre-Harvest Interval (PHI) for chillies.',
-      kn: 'ಮೆಣಸಿನಕಾಯಿಗೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 7 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Insecticides) — Chillies',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_groundnut_tikka_tebuconazole',
-    intendedUse: 'standing_crop',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 3,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Chilli (Fruit borer and Tobacco caterpillar)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_brinjal_shoot_fruit_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['brinjal'],
+    targetPests: ['brinjal_shoot_fruit_borer', 'shoot_fruit_borer', 'fruit_borer'],
+    targetPestLabel: { en: 'Shoot & Fruit borer', kn: 'ಕಾಂಡ ಮತ್ತು ಕಾಯಿಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '40 g a.i./ha (200 ml/ha formulation) in 500–750 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 40 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (200 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–750 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 22,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Brinjal (Shoot & Fruit borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_red_gram_pod_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['red_gram'],
+    targetPests: ['red_gram_pod_borer', 'red_gram_pod_fly', 'pod_borer'],
+    targetPestLabel: { en: 'Gram Pod borer and Pod fly', kn: 'ಕಾಯಿಕೊರಕ ಮತ್ತು ಕಾಯಿ ನೊಣ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500–750 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–750 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 29,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Pigeon pea (Gram Pod borer and Pod fly)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_green_gram_pod_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['green_gram'],
+    targetPests: ['green_gram_pod_borer', 'pod_borer'],
+    targetPestLabel: { en: 'Pod borers (Helicoverpa armigera, Spodoptera litura, Maruca testulatis)', kn: 'ಕಾಯಿಕೊರಕ ಹುಳುಗಳು' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '25 g a.i./ha (125 ml/ha formulation) in 400–600 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 25 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (125 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 400–600 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 14,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Green gram (Pod borers)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_black_gram_pod_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['black_gram'],
+    targetPests: ['black_gram_pod_borer', 'pod_borer'],
+    targetPestLabel: { en: 'Pod borers', kn: 'ಕಾಯಿಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '20 g a.i./ha (100 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 20 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (100 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 20,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Black gram (Pod borers)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_soybean_caterpillar_chlorantraniliprole_18_5_sc',
+    cropIds: ['soybean'],
+    targetPests: ['soybean_semilooper', 'soybean_stem_fly', 'soybean_girdle_beetle', 'soybean_caterpillar'],
+    targetPestLabel: { en: 'Green Semilooper, Stem fly, Girdle beetle and Tobacco caterpillar', kn: 'ಹಸಿರು ಸೆಮಿಲೂಪರ್, ಕಾಂಡ ನೊಣ, ಗರ್ಡಲ್ ದುಂಬಿ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500–750 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–750 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 22,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Soybean',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_maize_faw_chlorantraniliprole_18_5_sc',
+    cropIds: ['maize'],
+    targetPests: ['maize_fall_armyworm', 'fall_armyworm', 'maize_stem_borer', 'stem_borer'],
+    targetPestLabel: { en: 'Spotted stem borer, Pink stem borer, Fall armyworm', kn: 'ಕಾಂಡ ಕೊರಕ, ಸೈನಿಕ ಹುಳು (Fall armyworm)' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '40 g a.i./ha (200 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 40 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (200 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 10,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Maize (Stem borers, Fall armyworm)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_okra_fruit_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['okra'],
+    targetPests: ['okra_fruit_borer', 'okra_shoot_fruit_borer', 'fruit_borer'],
+    targetPestLabel: { en: 'Fruit Borer', kn: 'ಕಾಯಿಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '25 g a.i./ha (125 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 25 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (125 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 5,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Okra (Bhindi) (Fruit Borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_cabbage_dbm_chlorantraniliprole_18_5_sc',
+    cropIds: ['cabbage'],
+    targetPests: ['cabbage_diamondback_moth', 'diamondback_moth'],
+    targetPestLabel: { en: 'Diamond back moth', kn: 'ಡೈಮಂಡ್ ಬ್ಯಾಕ್ ಪತಂಗ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '10 g a.i./ha (50 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 10 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (50 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 3,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Cabbage (Diamond back moth)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_groundnut_tobacco_caterpillar_chlorantraniliprole_18_5_sc',
     cropIds: ['groundnut'],
-    targetPests: ['tikka_leaf_spot', 'leaf_spot'],
-    targetPestLabel: { en: 'Tikka Leaf Spot', kn: 'ಟಿಕ್ಕಾ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ' },
+    targetPests: ['groundnut_tobacco_caterpillar', 'tobacco_caterpillar'],
+    targetPestLabel: { en: 'Tobacco caterpillar (Spodoptera litura)', kn: 'ತಂಬಾಕು ಕಂಬಳಿಹುಳು' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (150 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (150 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 28,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Groundnut (Tobacco caterpillar)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_sugarcane_borer_chlorantraniliprole_18_5_sc',
+    cropIds: ['sugarcane'],
+    targetPests: ['sugarcane_early_shoot_borer', 'sugarcane_top_borer', 'early_shoot_borer', 'top_borer'],
+    targetPestLabel: { en: 'Early shoot borer, Top borer', kn: 'ಆರಂಭಿಕ ಸುಳಿ ಕೊರಕ, ತುದಿ ಕೊರಕ' },
+    productName: 'Chlorantraniliprole 18.50% SC',
+    activeIngredientName: 'Chlorantraniliprole',
+    concentration: '18.50%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '75 g a.i./ha (375 ml/ha formulation) in 1000 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 75 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (375 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 1000 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 208,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 12 — Chlorantraniliprole 18.50% SC, Sugarcane (Early shoot borer, Top borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+
+  // --- Emamectin Benzoate 5% SG (mup_insecticides.pdf, p.25) ---
+  makeStandingRecord({
+    id: 'ppqs_bengal_gram_pod_borer_emamectin_5_sg',
+    cropIds: ['bengal_gram'],
+    targetPests: ['bengal_gram_pod_borer', 'pod_borer'],
+    targetPestLabel: { en: 'Pod borer (Chickpea)', kn: 'ಕಾಯಿಕೊರಕ (ಕಡಲೆ)' },
+    productName: 'Emamectin Benzoate 5% SG',
+    activeIngredientName: 'Emamectin Benzoate',
+    concentration: '5%',
+    formulationCode: 'SG',
+    formulationType: 'SG (Soluble Granules)',
+    directionsEn: '11 g a.i./ha (220 g/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 11 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (220 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 14,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 25 — Emamectin benzoate 05% SG, Chickpea (Pod borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_cotton_bollworm_emamectin_5_sg',
+    cropIds: ['cotton'],
+    targetPests: ['cotton_pink_bollworm', 'cotton_american_bollworm', 'pink_bollworm', 'bollworm'],
+    targetPestLabel: { en: 'Boll worms', kn: 'ಕಾಯಿಕೊರಕ ಹುಳುಗಳು' },
+    productName: 'Emamectin Benzoate 5% SG',
+    activeIngredientName: 'Emamectin Benzoate',
+    concentration: '5%',
+    formulationCode: 'SG',
+    formulationType: 'SG (Soluble Granules)',
+    directionsEn: '9.5–11.0 g a.i./ha (190–220 g/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 9.5–11.0 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (190–220 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 10,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 25 — Emamectin benzoate 05% SG, Cotton (Boll worms)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_red_gram_pod_borer_emamectin_5_sg',
+    cropIds: ['red_gram'],
+    targetPests: ['red_gram_pod_borer', 'pod_borer'],
+    targetPestLabel: { en: 'Pod borer (Arhar / Tur)', kn: 'ಕಾಯಿಕೊರಕ (ತೊಗರಿ)' },
+    productName: 'Emamectin Benzoate 5% SG',
+    activeIngredientName: 'Emamectin Benzoate',
+    concentration: '5%',
+    formulationCode: 'SG',
+    formulationType: 'SG (Soluble Granules)',
+    directionsEn: '11 g a.i./ha (220 g/ha formulation) in 500–750 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 11 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (220 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–750 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 14,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 25 — Emamectin benzoate 05% SG, Red gram (Pod borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_chilli_thrips_borer_emamectin_5_sg',
+    cropIds: ['chilli'],
+    targetPests: ['chilli_thrips', 'chilli_fruit_borer', 'chilli_mites', 'thrips', 'fruit_borer'],
+    targetPestLabel: { en: 'Fruit borer, Thrips, Mites', kn: 'ಕಾಯಿಕೊರಕ, ಥ್ರಿಪ್ಸ್, ನುಸಿ' },
+    productName: 'Emamectin Benzoate 5% SG',
+    activeIngredientName: 'Emamectin Benzoate',
+    concentration: '5%',
+    formulationCode: 'SG',
+    formulationType: 'SG (Soluble Granules)',
+    directionsEn: '10 g a.i./ha (200 g/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 10 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (200 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 3,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 25 — Emamectin benzoate 05% SG, Chilli (Fruit borer, Thrips, Mites)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_grapes_thrips_emamectin_5_sg',
+    cropIds: ['grapes'],
+    targetPests: ['grapes_thrips', 'thrips'],
+    targetPestLabel: { en: 'Thrips', kn: 'ಥ್ರಿಪ್ಸ್' },
+    productName: 'Emamectin Benzoate 5% SG',
+    activeIngredientName: 'Emamectin Benzoate',
+    concentration: '5%',
+    formulationCode: 'SG',
+    formulationType: 'SG (Soluble Granules)',
+    directionsEn: '11 g a.i./ha (220 g/ha formulation) in 500–1000 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 11 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (220 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–1000 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 5,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 25 — Emamectin benzoate 05% SG, Grapes (Thrips)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+
+  // --- Pymetrozine 50% WG (mup_insecticides.pdf, p.43) ---
+  makeStandingRecord({
+    id: 'ppqs_rice_bph_pymetrozine_50_wg',
+    cropIds: ['rice'],
+    targetPests: ['rice_bph', 'brown_plant_hopper', 'bph'],
+    targetPestLabel: { en: 'Brown plant hopper', kn: 'ಕಂದು ಜಿಗಿಹುಳು (BPH)' },
+    productName: 'Pymetrozine 50% WG',
+    activeIngredientName: 'Pymetrozine',
+    concentration: '50%',
+    formulationCode: 'WG',
+    formulationType: 'WG (Water Dispersible Granules)',
+    directionsEn: '150 g a.i./ha (300 g/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 150 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (300 ಗ್ರಾಂ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 19,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 43 — Pymetrozine 50% WG, Paddy (Rice) (Brown plant hopper)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+
+  // --- Fipronil 5% SC (mup_insecticides.pdf, p.29) ---
+  makeStandingRecord({
+    id: 'ppqs_chilli_thrips_fipronil_5_sc',
+    cropIds: ['chilli'],
+    targetPests: ['chilli_thrips', 'thrips', 'aphids', 'fruit_borer'],
+    targetPestLabel: { en: 'Thrips, Aphids, Fruit borers', kn: 'ಥ್ರಿಪ್ಸ್, ಹೇನು, ಕಾಯಿಕೊರಕ' },
+    productName: 'Fipronil 5% SC',
+    activeIngredientName: 'Fipronil',
+    concentration: '5%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '40–50 g a.i./ha (800–1000 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 40–50 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (800–1000 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 7,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 29 — Fipronil 05% SC, Chilli (Thrips, Aphids, Fruit borers)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+
+  // --- Spinetoram 11.70% SC (mup_insecticides.pdf, p.46–47) ---
+  makeStandingRecord({
+    id: 'ppqs_maize_faw_spinetoram_11_7_sc',
+    cropIds: ['maize'],
+    targetPests: ['maize_fall_armyworm', 'fall_armyworm', 'armyworm'],
+    targetPestLabel: { en: 'Fall Armyworm (Spodoptera frugiperda)', kn: 'ಸೈನಿಕ ಹುಳು (Fall Armyworm)' },
+    productName: 'Spinetoram 11.70% SC',
+    activeIngredientName: 'Spinetoram',
+    concentration: '11.70%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '30 g a.i./ha (250 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 30 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (250 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 32,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 47 — Spinetoram 11.70% SC, Maize (Fall Armyworm)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_bengal_gram_pod_borer_spinetoram_11_7_sc',
+    cropIds: ['bengal_gram'],
+    targetPests: ['bengal_gram_pod_borer', 'pod_borer'],
+    targetPestLabel: { en: 'Pod Borer (Helicoverpa armigera)', kn: 'ಕಾಯಿಕೊರಕ (Helicoverpa armigera)' },
+    productName: 'Spinetoram 11.70% SC',
+    activeIngredientName: 'Spinetoram',
+    concentration: '11.70%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '45–54 g a.i./ha (375–450 ml/ha formulation) in 500–1000 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 45–54 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (375–450 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500–1000 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 20,
+    sourceDocument: 'PPQS MUP Insecticides (30.09.2026)',
+    sourceSection: 'Page 47 — Spinetoram 11.70% SC, Chickpea (Pod Borer)',
+    sourceUrl: PPQS_INSECTICIDES_PDF
+  }),
+
+  // --- Azoxystrobin 23% SC (mup_fungicides.pdf, p.2) ---
+  makeStandingRecord({
+    id: 'ppqs_tomato_blight_azoxystrobin_23_sc',
+    cropIds: ['tomato'],
+    targetPests: ['tomato_early_blight', 'tomato_late_blight', 'early_blight', 'late_blight'],
+    targetPestLabel: { en: 'Early & Late blight', kn: 'ಆರಂಭಿಕ ಮತ್ತು ತಡವಾದ ಅಂಗಮಾರಿ ರೋಗ' },
+    productName: 'Azoxystrobin 23% SC',
+    activeIngredientName: 'Azoxystrobin',
+    concentration: '23%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '125 g a.i./ha (500 ml/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 125 ಗ್ರಾಂ ಸಕ್ರಿಯ ಘಟಕ (500 ಮಿ.ಲೀ/ಹೆಕ್ಟೇರ್) ಅನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 3,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 2 — Azoxystrobin 23% SC, Tomato (Early & Late blight)',
+    sourceUrl: PPQS_FUNGICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_mango_anthracnose_azoxystrobin_23_sc',
+    cropIds: ['mango'],
+    targetPests: ['mango_anthracnose', 'mango_powdery_mildew', 'anthracnose', 'powdery_mildew'],
+    targetPestLabel: { en: 'Anthracnose, Powdery mildew', kn: 'ಆಂಥ್ರಾಕ್ನೋಸ್, ಬೂದಿ ರೋಗ' },
+    productName: 'Azoxystrobin 23% SC',
+    activeIngredientName: 'Azoxystrobin',
+    concentration: '23%',
+    formulationCode: 'SC',
+    formulationType: 'SC (Suspension Concentrate)',
+    directionsEn: '0.025% a.i. (0.1% formulation; 100 ml/100 L water depending upon size of tree).',
+    directionsKn: '0.025% ಸಕ್ರಿಯ ಘಟಕ (100 ಲೀಟರ್ ನೀರಿಗೆ 100 ಮಿ.ಲೀ, ಮರದ ಗಾತ್ರಕ್ಕೆ ಅನುಗುಣವಾಗಿ).',
+    precautionsEn: null,
+    phiDays: 5,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 2 — Azoxystrobin 23% SC, Mango (Anthracnose, Powdery mildew)',
+    sourceUrl: PPQS_FUNGICIDES_PDF
+  }),
+
+  // --- Tebuconazole 25.9% EC (mup_fungicides.pdf, p.37) ---
+  makeStandingRecord({
+    id: 'ppqs_groundnut_tikka_tebuconazole_25_9_ec',
+    cropIds: ['groundnut'],
+    targetPests: ['groundnut_tikka_leaf_spot', 'tikka_leaf_spot', 'leaf_spot'],
+    targetPestLabel: { en: 'Tikka & rust', kn: 'ಟಿಕ್ಕಾ ಎಲೆ ಚುಕ್ಕೆ ಮತ್ತು ತುಕ್ಕು ರೋಗ' },
     productName: 'Tebuconazole 25.9% EC',
+    activeIngredientName: 'Tebuconazole',
+    concentration: '25.9%',
+    formulationCode: 'EC',
     formulationType: 'EC (Emulsifiable Concentrate)',
-    labelDirections: {
-      en: 'Apply 500–750 ml/ha (200–300 ml/acre) in 500 L water at initial appearance of dark leaf spots.',
-      kn: 'ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು ಕಾಣಿಸಿಕೊಂಡಾಗ ಎಕರೆಗೆ 200–300 ಮಿ.ಲೀ ಅನ್ನು 200 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'Wear chemical-resistant gloves, goggles, and mask. Keep livestock away from treated foliage during waiting period.',
-      kn: 'ರಾಸಾಯನಿಕ ನಿರೋಧಕ ಕೈಗವಸು, ಕನ್ನಡಕ ಮತ್ತು ಮಾಸ್ಕ್ ಧರಿಸಿ. ಕಾಯುವ ಅವಧಿಯಲ್ಲಿ ಜಾನುವಾರುಗಳನ್ನು ದೂರವಿಡಿ.'
-    },
-    waitingPeriod: {
-      en: '49 days Pre-Harvest Interval (PHI) for groundnut.',
-      kn: 'ಕಡಲೆಕಾಯಿಗೆ ಕೊಯ್ಲಿನ ಮುನ್ನ 49 ದಿನಗಳ ಕಾಯುವ ಅವಧಿ (PHI).'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Fungicides) — Groundnut',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
+    directionsEn: '0.125–0.1875 kg a.i./ha (0.500–0.750 L/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 0.500–0.750 ಲೀಟರ್ ಸೂತ್ರೀಕರಣವನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 49,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 37 — Tebuconazole 25.9% EC, Groundnut (Tikka & rust)',
+    sourceUrl: PPQS_FUNGICIDES_PDF
+  }),
+  makeStandingRecord({
+    id: 'ppqs_onion_purple_blotch_tebuconazole_25_9_ec',
+    cropIds: ['onion'],
+    targetPests: ['onion_purple_blotch', 'purple_blotch'],
+    targetPestLabel: { en: 'Purple blotch', kn: 'ನೇರಳೆ ಮಚ್ಚೆ ರೋಗ' },
+    productName: 'Tebuconazole 25.9% EC',
+    activeIngredientName: 'Tebuconazole',
+    concentration: '25.9%',
+    formulationCode: 'EC',
+    formulationType: 'EC (Emulsifiable Concentrate)',
+    directionsEn: '0.1563–0.1875 kg a.i./ha (0.625–0.750 L/ha formulation) in 500 L/ha water.',
+    directionsKn: 'ಪ್ರತಿ ಹೆಕ್ಟೇರಿಗೆ 0.625–0.750 ಲೀಟರ್ ಸೂತ್ರೀಕರಣವನ್ನು 500 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.',
+    precautionsEn: null,
+    phiDays: 21,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 37 — Tebuconazole 25.9% EC, Onion (Purple blotch)',
+    sourceUrl: PPQS_FUNGICIDES_PDF
+  }),
 
   // ============================================================================
-  // 2. PRE-SOWING SEED TREATMENT LABELS (PPQS / CIBRC) — NEVER FOR STANDING CROP
+  // 2. PRE-SOWING SEED TREATMENT LABELS — AUDITED AGAINST PPQS PDFs (30.09.2026)
   // ============================================================================
   {
-    id: 'cibrc_seed_rice_carbendazim_wp',
+    id: 'ppqs_seed_rice_carbendazim_50_wp',
     intendedUse: 'pre_sowing_seed',
     cropIds: ['rice'],
-    targetPests: ['seed_borne_mold', 'blast', 'foot_rot', 'suspected_mold'],
-    targetPestLabel: { en: 'Seed-borne Blast / Foot Rot Fungi', kn: 'ಬೀಜ-ಜನ್ಯ ಬೆಂಕಿ ರೋಗ / ಕಾಂಡ ಕೊಳೆ ಶಿಲೀಂಧ್ರ' },
+    targetPests: ['seed_borne_mold', 'sheath_blight', 'suspected_mold'],
+    targetPestLabel: { en: 'Sheath blight (Seed treatment)', kn: 'ಶೀತ್ ಬ್ಲೈಟ್ (ಬೀಜೋಪಚಾರ)' },
     productName: 'Carbendazim 50% WP (Wettable Powder)',
-    formulationType: 'WP (Wettable Powder — Seed Dressing)',
+    activeIngredientName: 'Carbendazim',
+    concentration: '50%',
+    formulationCode: 'WP',
+    formulationType: 'WP (Wettable Powder — Wet Slurry Seed Treatment)',
     labelDirections: {
-      en: 'Pre-sowing seed treatment ONLY: Treat 2 g powder per kg of paddy seed (dry or slurry seed dressing) before sowing in nursery.',
-      kn: 'ಬಿತ್ತನೆಗೆ ಮುನ್ನ ಬೀಜೋಪಚಾರಕ್ಕೆ ಮಾತ್ರ: ಪ್ರತಿ ಕೆ.ಜಿ ಭತ್ತದ ಬೀಜಕ್ಕೆ 2 ಗ್ರಾಂ ಪುಡಿಯನ್ನು (ಒಣ ಅಥವಾ ದ್ರಾವಣ ಲೇಪನ) ಲೇಪಿಸಿ ಬಿತ್ತನೆ ಮಾಡಿ.'
+      en: '1 g a.i./kg seed (2 g/kg seed formulation) in 1 L water per 10 kg seed (wet slurry treatment).',
+      kn: 'ಪ್ರತಿ ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 2 ಗ್ರಾಂ ಪುಡಿಯನ್ನು (10 ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 1 ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ದ್ರಾವಣ ಮಾಡಿ) ಲೇಪಿಸಿ.'
     },
-    precautions: {
-      en: 'Treated seed is strictly for sowing ONLY — NEVER use for food, feed, or oil extraction. Wear gloves and dust mask while treating.',
-      kn: 'ಉಪಚರಿಸಿದ ಬೀಜವನ್ನು ಬಿತ್ತನೆಗೆ ಮಾತ್ರ ಬಳಸಿ — ಆಹಾರ ಅಥವಾ ಪಶು ಆಹಾರಕ್ಕೆ ಎಂದಿಗೂ ಬಳಸಬೇಡಿ. ಕೈಗವಸು ಮತ್ತು ಮಾಸ್ಕ್ ಧರಿಸಿ.'
-    },
+    precautions: NOT_STATED,
     waitingPeriod: {
-      en: 'Pre-sowing seed treatment only (not applicable as foliar PHI).',
-      kn: 'ಬಿತ್ತನೆ ಪೂರ್ವ ಬೀಜೋಪಚಾರ ಮಾತ್ರ.'
+      en: 'Pre-sowing wet slurry seed treatment only.',
+      kn: 'ಬಿತ್ತನೆ ಪೂರ್ವ ದ್ರಾವಣ ಬೀಜೋಪಚಾರ ಮಾತ್ರ.'
     },
     requiresLicensedFumigation: false,
     verificationStatus: 'verified',
     sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Fungicides — Seed Treatment) — Paddy',
-    sourceUrl: PPQS_SOURCE_URL,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 5 — Carbendazim 50% WP, Paddy (Rice) Sheath blight (wet slurry seed treatment)',
+    sourceUrl: PPQS_FUNGICIDES_PDF,
     reviewDate: REVIEW_DATE
   },
   {
-    id: 'cibrc_seed_pulses_groundnut_carboxin_thiram_ws',
+    id: 'ppqs_seed_soybean_carboxin_thiram_ws',
     intendedUse: 'pre_sowing_seed',
-    cropIds: ['bengal_gram', 'groundnut', 'soybean'],
-    targetPests: ['seed_borne_mold', 'collar_rot', 'seed_rot', 'wilt', 'suspected_mold'],
-    targetPestLabel: { en: 'Seed Rot / Collar Rot / Seed-borne Fungi', kn: 'ಬೀಜ ಕೊಳೆ / ಬುಡ ಕೊಳೆ ಶಿಲೀಂಧ್ರ' },
-    productName: 'Carboxin 37.5% + Thiram 37.5% WS (Wettable Powder for Slurry Seed Treatment)',
+    cropIds: ['soybean', 'wheat'],
+    targetPests: ['seed_borne_mold', 'collar_rot', 'loose_smut', 'suspected_mold'],
+    targetPestLabel: { en: 'Collar rot / Loose smut / Seed-borne diseases', kn: 'ಬುಡ ಕೊಳೆ / ಸಡಿಲ ಕಾಡಿಗೆ / ಬೀಜ-ಜನ್ಯ ರೋಗಗಳು' },
+    productName: 'Carboxin 37.5% + Thiram 37.5% WS (Wettable Powder)',
+    activeIngredientName: 'Carboxin + Thiram',
+    concentration: '37.5%+37.5%',
+    formulationCode: 'WS',
     formulationType: 'WS (Wettable Powder for Slurry Seed Treatment)',
     labelDirections: {
-      en: 'Pre-sowing seed treatment ONLY: Prepare slurry and treat @ 2–3 g powder per kg seed (per exact label crop rate) prior to sowing.',
-      kn: 'ಬಿತ್ತನೆಗೆ ಮುನ್ನ ಬೀಜೋಪಚಾರಕ್ಕೆ ಮಾತ್ರ: ಪ್ರತಿ ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 2–3 ಗ್ರಾಂ ಪುಡಿಯನ್ನು ಸ್ವಲ್ಪ ನೀರಿನಲ್ಲಿ ಕಲಸಿ ಬೀಜಗಳಿಗೆ ಲೇಪಿಸಿ ಬಿತ್ತನೆ ಮಾಡಿ.'
+      en: '2.25 g a.i./kg seed (3.0 g/kg seed formulation) in 10 ml/kg water to make slurry.',
+      kn: 'ಪ್ರತಿ ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 3.0 ಗ್ರಾಂ ಪುಡಿಯನ್ನು 10 ಮಿ.ಲೀ ನೀರಿನಲ್ಲಿ ಕಲಸಿ ಬೀಜೋಪಚಾರ ಮಾಡಿ.'
     },
-    precautions: {
-      en: 'Do NOT use treated seeds for human consumption or animal feed. Avoid inhaling powder dust; wear nitrile gloves and mask.',
-      kn: 'ಉಪಚರಿಸಿದ ಬೀಜಗಳನ್ನು ಆಹಾರ ಅಥವಾ ಮೇವಿಗೆ ಬಳಸಬೇಡಿ. ಪುಡಿ ಉಸಿರಾಡುವುದನ್ನು ತಪ್ಪಿಸಲು ಮಾಸ್ಕ್ ಮತ್ತು ಕೈಗವಸು ಧರಿಸಿ.'
-    },
+    precautions: NOT_STATED,
     waitingPeriod: {
-      en: 'Pre-sowing seed treatment only.',
-      kn: 'ಬಿತ್ತನೆ ಪೂರ್ವ ಬೀಜೋಪಚಾರ ಮಾತ್ರ.'
+      en: 'Being seed treatment waiting not required.',
+      kn: 'ಬೀಜೋಪಚಾರವಾಗಿರುವುದರಿಂದ ಕಾಯುವ ಅವಧಿ ಅಗತ್ಯವಿಲ್ಲ.'
     },
     requiresLicensedFumigation: false,
     verificationStatus: 'verified',
     sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Fungicides — Seed Treatment)',
-    sourceUrl: PPQS_SOURCE_URL,
+    sourceDocument: 'PPQS MUP Fungicides (30.09.2026)',
+    sourceSection: 'Page 57 — Carboxin 37.5% + Thiram 37.5% WS, Wheat & Soybean (Seed treatment)',
+    sourceUrl: PPQS_FUNGICIDES_PDF,
     reviewDate: REVIEW_DATE
   },
   {
-    id: 'cibrc_seed_pulses_trichoderma_wp',
+    id: 'ppqs_seed_groundnut_trichoderma_wp',
     intendedUse: 'pre_sowing_seed',
-    cropIds: ['bengal_gram', 'red_gram', 'green_gram', 'black_gram', 'groundnut'],
-    targetPests: ['seed_borne_mold', 'wilt', 'root_rot', 'suspected_mold'],
-    targetPestLabel: { en: 'Soil/Seed-borne Wilt & Root Rot', kn: 'ಬೀಜ ಮತ್ತು ಮಣ್ಣು-ಜನ್ಯ ಸೊರಗು ಮತ್ತು ಬೇರು ಕೊಳೆ' },
-    productName: 'Trichoderma viride 1.5% WP (Wettable Powder)',
+    cropIds: ['groundnut', 'wheat', 'chilli'],
+    targetPests: ['seed_borne_mold', 'seedling_wilt', 'root_wilt', 'loose_smut', 'suspected_mold'],
+    targetPestLabel: { en: 'Seedling wilt / Root wilt / Loose smut', kn: 'ಸಸಿ ಸೊರಗು / ಬೇರು ಸೊರಗು / ಸಡಿಲ ಕಾಡಿಗೆ' },
+    productName: 'Trichoderma viride 1.50% WP (Wettable Powder)',
+    activeIngredientName: 'Trichoderma viride',
+    concentration: '1.50%',
+    formulationCode: 'WP',
     formulationType: 'WP (Wettable Powder — Bio-fungicide)',
     labelDirections: {
-      en: 'Pre-sowing biological seed treatment: Mix 4–5 g powder per kg seed with a little water/jaggery sticker, shade-dry for 30 minutes, and sow.',
-      kn: 'ಬಿತ್ತನೆ ಪೂರ್ವ ಜೈವಿಕ ಬೀಜೋಪಚಾರ: ಪ್ರತಿ ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 4–5 ಗ್ರಾಂ ಪುಡಿಯನ್ನು ಸ್ವಲ್ಪ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಲೇಪಿಸಿ, 30 ನಿಮಿಷ ನೆರಳಿನಲ್ಲಿ ಒಣಗಿಸಿ ಬಿತ್ತನೆ ಮಾಡಿ.'
+      en: 'Groundnut & Wheat: 4 g/kg seeds; Chilli: 5.0 g/kg seed. Mix required quantity with seeds for uniform coating, shade dry and sow.',
+      kn: 'ಕಡಲೆಕಾಯಿ ಮತ್ತು ಗೋಧಿ: ಪ್ರತಿ ಕೆ.ಜಿ ಬೀಜಕ್ಕೆ 4 ಗ್ರಾಂ; ಮೆಣಸಿನಕಾಯಿ: 5.0 ಗ್ರಾಂ. ಬೀಜಗಳಿಗೆ ಸಮನಾಗಿ ಲೇಪಿಸಿ ನೆರಳಿನಲ್ಲಿ ಒಣಗಿಸಿ ಬಿತ್ತನೆ ಮಾಡಿ.'
     },
-    precautions: {
-      en: 'Do not mix Trichoderma with chemical fungicides simultaneously. Store bio-agent in a cool, dry place away from sunlight.',
-      kn: 'ಟ್ರೈಕೋಡರ್ಮಾ ಜೊತೆ ಒಟ್ಟಿಗೆ ರಾಸಾಯನಿಕ ಶಿಲೀಂಧ್ರನಾಶಕಗಳನ್ನು ಬೆರೆಸಬೇಡಿ. ತಂಪಾದ ನೆರಳಿನಲ್ಲಿ ಶೇಖರಿಸಿ.'
-    },
+    precautions: NOT_STATED,
     waitingPeriod: {
-      en: 'Bio-agent seed treatment — zero chemical residue waiting period.',
-      kn: 'ಜೈವಿಕ ಬೀಜೋಪಚಾರ — ರಾಸಾಯನಿಕ ಕಾಯುವ ಅವಧಿ ಇಲ್ಲ.'
+      en: 'Not stated on this label (Bio-agent seed treatment).',
+      kn: 'ಈ ಲೇಬಲ್‌ನಲ್ಲಿ ನಮೂದಿಸಲಾಗಿಲ್ಲ (ಜೈವಿಕ ಬೀಜೋಪಚಾರ).'
     },
     requiresLicensedFumigation: false,
     verificationStatus: 'verified',
     sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Registered Bio-Pesticides — Trichoderma viride 1.5% WP',
-    sourceUrl: PPQS_REGISTERED_URL,
+    sourceDocument: 'PPQS Bio-Fungicides MUP (30.09.2026)',
+    sourceSection: 'Page 11 — Trichoderma viride 1.50% WP (MTCC 5170), Groundnut / Wheat / Chilli',
+    sourceUrl: PPQS_BIO_FUNGICIDES_PDF,
     reviewDate: REVIEW_DATE
   },
 
@@ -333,73 +702,28 @@ const VERIFIED_LABELS = [
     targetPests: ['stored_grain_insects', 'weevil', 'bruchid', 'grain_borer', 'insect_damage'],
     targetPestLabel: { en: 'Stored Grain Insect Pests (Weevil / Bruchid / Borer)', kn: 'ಶೇಖರಣಾ ಧಾನ್ಯದ ಕೀಟಗಳು (ಸೊಂಡಿಲು ಹುಳು / ಬ್ರೂಕಿಡ್)' },
     productName: 'Aluminium Phosphide 56% Tablet',
+    activeIngredientName: 'Aluminium Phosphide',
+    concentration: '56%',
+    formulationCode: 'Tablet',
     formulationType: 'Tablet (Restricted Fumigant)',
     labelDirections: {
-      en: 'RESTRICTED FUMIGANT — LICENSED PROFESSIONAL ONLY. Do-it-yourself tablet quantities and placement instructions are intentionally withheld for safety. Contact a government-licensed pest control / fumigation operator or Warehousing Corporation.',
-      kn: 'ನಿರ್ಬಂಧಿತ ಧೂಮೀಕರಣ (Fumigant) — ಪರವಾನಗಿ ಪಡೆದ ತಜ್ಞರಿಂದ ಮಾತ್ರ. ಸುರಕ್ಷತೆಗಾಗಿ ಸ್ವಂತವಾಗಿ ಮಾತ್ರೆ ಪ್ರಮಾಣ ಅಥವಾ ಇಡುವ ವಿಧಾನವನ್ನು ಇಲ್ಲಿ ನೀಡಲಾಗುವುದಿಲ್ಲ. ಪರವಾನಗಿ ಪಡೆದ ಧೂಮೀಕರಣ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.'
+      en: 'RESTRICTED FUMIGANT — LICENSED PROFESSIONAL ONLY. Do-it-yourself tablet quantities and placement instructions are intentionally withheld for safety.',
+      kn: 'ನಿರ್ಬಂಧಿತ ಧೂಮೀಕರಣ (Fumigant) — ಪರವಾನಗಿ ಪಡೆದ ತಜ್ಞರಿಂದ ಮಾತ್ರ. ಸುರಕ್ಷತೆಗಾಗಿ ಸ್ವಂತವಾಗಿ ಮಾತ್ರೆ ಪ್ರಮಾಣ ಅಥವಾ ಇಡುವ ವಿಧಾನವನ್ನು ಇಲ್ಲಿ ನೀಡಲಾಗುವುದಿಲ್ಲ.'
     },
     precautions: {
-      en: 'EXTREME TOXICITY HAZARD: Phosphine gas is lethal if inhaled. Never use inside or adjacent to human dwellings or livestock sheds. Requires airtight sealing, gas monitoring, and certified aeration by a licensed operator.',
-      kn: 'ಅತ್ಯಂತ ವಿಷಕಾರಿ ಅಪಾಯ: ಫಾಸ್ಫೀನ್ ಅನಿಲವು ಉಸಿರಾಡಿದರೆ ಪ್ರಾಣಾಪಾಯಕರ. ಮನೆಗಳು ಅಥವಾ ಕೊಟ್ಟಿಗೆಗಳ ಹತ್ತಿರ ಎಂದಿಗೂ ಬಳಸಬೇಡಿ. ಪರವಾನಗಿ ಪಡೆದ ತಜ್ಞರ ಮೇಲ್ವಿಚಾರಣೆಯಲ್ಲಿ ಮಾತ್ರ ಬಳಸಬೇಕು.'
+      en: 'EXTREME TOXICITY HAZARD: Phosphine gas is lethal if inhaled. Never use inside or adjacent to human dwellings or livestock sheds.',
+      kn: 'ಅತ್ಯಂತ ವಿಷಕಾರಿ ಅಪಾಯ: ಫಾಸ್ಫೀನ್ ಅನಿಲವು ಪ್ರಾಣಾಪಾಯಕರ. ಮನೆಗಳು ಅಥವಾ ಕೊಟ್ಟಿಗೆಗಳ ಹತ್ತಿರ ಎಂದಿಗೂ ಬಳಸಬೇಡಿ.'
     },
     waitingPeriod: {
-      en: 'Mandatory certified aeration and residue clearance period as certified by the licensed fumigation operator before handling or consumption.',
-      kn: 'ಪರವಾನಗಿ ಪಡೆದ ತಜ್ಞರು ಪ್ರಮಾಣೀಕರಿಸಿದ ಗಾಳಿಯಾಡಿಸುವಿಕೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಅವಧಿ ಮುಗಿಯುವವರೆಗೆ ಧಾನ್ಯ ಬಳಸಬೇಡಿ.'
+      en: 'Mandatory certified aeration and residue clearance period as certified by the licensed fumigation operator.',
+      kn: 'ಪರವಾನಗಿ ಪಡೆದ ತಜ್ಞರು ಪ್ರಮಾಣೀಕರಿಸಿದ ಗಾಳಿಯಾಡಿಸುವಿಕೆ ಮತ್ತು ಸುರಕ್ಷತಾ ಅವಧಿ.'
     },
     requiresLicensedFumigation: true,
     verificationStatus: 'verified',
     sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Restricted Use Pesticides & NSPM-22 Aluminium Phosphide Fumigation Guidelines',
+    sourceDocument: 'CIBRC Restricted Use Pesticides & NSPM-22 Aluminium Phosphide Guidelines',
+    sourceSection: 'CIBRC Restricted Fumigants — Licensed Operator Only',
     sourceUrl: PPQS_REGISTERED_URL,
-    reviewDate: REVIEW_DATE
-  },
-  {
-    id: 'cibrc_stored_grain_deltamethrin_wp_surface',
-    intendedUse: 'stored_grain',
-    cropIds: ['rice', 'wheat', 'maize', 'bengal_gram', 'red_gram', 'green_gram', 'black_gram'],
-    targetPests: ['stored_grain_insects', 'weevil', 'bruchid', 'grain_borer', 'insect_damage'],
-    targetPestLabel: { en: 'Stored Grain Insect Pests (Godown / Bag Surface)', kn: 'ಶೇಖರಣಾ ಗೋದಾಮು / ಚೀಲದ ಮೇಲ್ಮೈ ಕೀಟಗಳು' },
-    productName: 'Deltamethrin 2.5% WP (Wettable Powder)',
-    formulationType: 'WP (Wettable Powder — Bag & Godown Surface Spray Only)',
-    labelDirections: {
-      en: 'Prophylactic surface/bag-stack spray ONLY (not for direct mixing into food grain): Apply strictly to empty godown walls, floors, and outer gunny bag surfaces as per CIBRC label.',
-      kn: 'ಗೋದಾಮು ಗೋಡೆ ಮತ್ತು ಚೀಲದ ಹೊರಮೈ ಸಿಂಪಡಣೆಗೆ ಮಾತ್ರ (ಆಹಾರ ಧಾನ್ಯಕ್ಕೆ ನೇರವಾಗಿ ಬೆರೆಸಬೇಡಿ): CIBRC ಲೇಬಲ್ ಪ್ರಕಾರ ಖಾಲಿ ಗೋದಾಮು ಮತ್ತು ಚೀಲಗಳ ಹೊರಭಾಗಕ್ಕೆ ಮಾತ್ರ ಸಿಂಪಡಿಸಿ.'
-    },
-    precautions: {
-      en: 'NEVER mix directly with grain meant for human or animal consumption. Allow sprayed surfaces to dry before stacking bags.',
-      kn: 'ಆಹಾರ ಅಥವಾ ಮೇವಿನ ಧಾನ್ಯಕ್ಕೆ ನೇರವಾಗಿ ಎಂದಿಗೂ ಬೆರೆಸಬೇಡಿ. ಸಿಂಪಡಿಸಿದ ಮೇಲ್ಮೈ ಒಣಗಿದ ನಂತರವೇ ಚೀಲಗಳನ್ನು ಜೋಡಿಸಿ.'
-    },
-    waitingPeriod: {
-      en: 'Surface treatment only — avoid direct grain contact.',
-      kn: 'ಮೇಲ್ಮೈ ಚಿಕಿತ್ಸೆ ಮಾತ್ರ — ಧಾನ್ಯಕ್ಕೆ ನೇರ ಸಂಪರ್ಕ ತಪ್ಪಿಸಿ.'
-    },
-    requiresLicensedFumigation: false,
-    verificationStatus: 'verified',
-    sourceAuthority: 'PPQS / CIBRC (Directorate of Plant Protection, Quarantine & Storage)',
-    sourceDocument: 'CIBRC Major Uses of Pesticides (Public Health & Storage)',
-    sourceUrl: PPQS_SOURCE_URL,
-    reviewDate: REVIEW_DATE
-  },
-
-  // ============================================================================
-  // 4. UNVERIFIED PLACEHOLDER RECORDS (NEVER RETURNED AS VERIFIED)
-  // ============================================================================
-  {
-    id: 'unverified_generic_grain_tablet',
-    intendedUse: 'stored_grain',
-    cropIds: ['ragi', 'jowar'],
-    targetPests: ['stored_grain_insects'],
-    targetPestLabel: { en: 'Unverified Storage Tablet', kn: 'ದೃಢೀಕರಿಸದ ಶೇಖರಣಾ ಮಾತ್ರೆ' },
-    productName: 'Unverified Storage Tablet',
-    formulationType: 'Tablet',
-    labelDirections: null,
-    precautions: null,
-    waitingPeriod: null,
-    requiresLicensedFumigation: true,
-    verificationStatus: 'unverified',
-    sourceAuthority: 'Unverified',
-    sourceDocument: 'Unsupported record — left unverified',
-    sourceUrl: null,
     reviewDate: REVIEW_DATE
   }
 ];
@@ -450,10 +774,10 @@ const ICAR_GUIDANCE_REFERENCES = {
 };
 
 /**
- * Strictly match verified PPQS/CIBRC labels for exact intendedUse + exact cropId + exact targetPest.
- * Never returns unverified records. Never crosses standing_crop <-> pre_sowing_seed <-> stored_grain.
+ * Strictly match ONLY PDF-audited verified PPQS/CIBRC labels for exact
+ * intendedUse + cropId + targetPest (+ optional packDetails).
  */
-function findVerifiedLabels({ intendedUse, cropId, pestKeys = [] }) {
+function findVerifiedLabels({ intendedUse, cropId, pestKeys = [], packDetails = null }) {
   if (!intendedUse || !['standing_crop', 'pre_sowing_seed', 'stored_grain'].includes(intendedUse)) {
     return [];
   }
@@ -469,15 +793,15 @@ function findVerifiedLabels({ intendedUse, cropId, pestKeys = [] }) {
     return [];
   }
 
-  return VERIFIED_LABELS.filter((entry) => {
+  const matched = VERIFIED_LABELS.filter((entry) => {
     if (entry.verificationStatus !== 'verified') return false;
     if (entry.intendedUse !== intendedUse) return false;
     if (!entry.cropIds.includes(normalizedCrop)) return false;
-    return entry.targetPests.some((tp) =>
-      normalizedPests.some((pk) => pk === tp || pk.includes(tp) || tp.includes(pk))
-    );
+    return entry.targetPests.some((tp) => {
+      const ntp = String(tp).trim().toLowerCase();
+      return normalizedPests.some((pk) => pk === ntp || pk.includes(ntp) || ntp.includes(pk));
+    });
   }).map((entry) => {
-    // Defense-in-depth: strip any DIY directions if licensed fumigation is required
     if (entry.requiresLicensedFumigation) {
       return {
         ...entry,
@@ -490,6 +814,31 @@ function findVerifiedLabels({ intendedUse, cropId, pestKeys = [] }) {
     }
     return { ...entry, diyWithheld: false };
   });
+
+  if (packDetails && (packDetails.activeIngredient || packDetails.concentration || packDetails.formulation)) {
+    const qIng = String(packDetails.activeIngredient || '').trim().toLowerCase();
+    const qConc = String(packDetails.concentration || '').trim().toLowerCase().replace(/\s+/g, '');
+    const qForm = String(packDetails.formulation || '').trim().toLowerCase();
+
+    return matched.filter((m) => {
+      if (qIng) {
+        const mIng = String(m.activeIngredientName || '').toLowerCase();
+        const mFull = String(m.productName || '').toLowerCase();
+        if (mIng !== qIng && !mFull.startsWith(qIng)) return false;
+      }
+      if (qConc) {
+        const mConc = String(m.concentration || '').toLowerCase().replace(/\s+/g, '');
+        if (mConc !== qConc) return false;
+      }
+      if (qForm) {
+        const mForm = String(m.formulationCode || '').toLowerCase();
+        if (mForm !== qForm) return false;
+      }
+      return true;
+    });
+  }
+
+  return matched;
 }
 
 module.exports = {

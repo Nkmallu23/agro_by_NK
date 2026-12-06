@@ -6,7 +6,13 @@
     "start:backend": "cd backend && node server.js",
     "start:frontend": "cd frontend && npm run dev",
     "build:frontend": "cd frontend && npm run build",
-    "test:integration": "node test-all.js"
+    "check:i18n": "node scripts/check-i18n-parity.js",
+    "inspect:crops": "node scripts/inspect-all-crops.js",
+    "test": "node tests/run-all.js",
+    "test:integration": "node tests/integration.test.js",
+    "test:scanner": "node tests/scanner-safety.test.js",
+    "test:advisory": "node tests/advisory-safety.test.js",
+    "test:assistant": "node tests/assistant.test.js"
   },
   "keywords": [
     "agriculture",
@@ -20,4 +26,3 @@
   "author": "Engineering Community Project Team",
   "license": "ISC"
 }
-

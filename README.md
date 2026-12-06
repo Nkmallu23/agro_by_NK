@@ -1,77 +1,67 @@
-# AgroGuide — AI Crop Pest & Disease Smart Scanner (EN / ಕನ್ನಡ)
+# AgroGuide — Smart Farming & Pesticide Advisory System
 
-AgroGuide is a bilingual (**English & Kannada**) agricultural advisory and AI crop diagnostic platform built for Karnataka and Indian farmers. It combines a 75-crop reference catalog, CIBRC-aligned pesticide safety database, organic & IPM practices, and a **10-stage Hybrid AI Smart Scanner** supporting up to **4 photographic perspectives**.
+A bilingual (**English & Kannada**) farming advisory platform supporting **75 Karnataka & Indian crops**, AI-assisted crop/soil/fertilizer/seed scanning, PPQS/CIBRC-audited spraying advisories, organic farming guides, weather advisories, and a conversational agricultural assistant.
 
----
+## Project Structure
 
-## Key Features
-
-- **75-Crop Bilingual Catalog (`/crops`):** Cereals, millets, pulses, oilseeds, vegetables, fruits, spices, and commercial crops with Kannada and English search.
-- **Smart Scanner 2.5 (`/scanner`):**
-  - Supports **4 agricultural categories:** `PLANT`, `SOIL`, `FERTILIZER_PRODUCT`, and `SEED`.
-  - **4-Perspective Multi-Image Capture:** `Leaf Close-Up`, `Leaf Underside`, `Whole Plant Canopy`, and `Stem / Fruit / Crown` with cross-angle synthesis.
-  - **Mobile Camera Ready:** Front/rear camera switching (`facingMode`), gallery uploads, and client-side image compression.
-  - **Strict Agricultural Safety Gates:** Suppresses chemical pesticide recommendations on healthy foliage, uncertain/blurry images, non-agricultural subjects, and unverified AI observational findings.
-- **Pesticide Advisory (`/pesticide-advisory`):** Stage-specific pest/disease profiles with CIBRC active ingredients, dosages, PHI, REI, and mandatory PPE precautions.
-- **AI Farmer Assistant (`/assistant`):** Bilingual Q&A backed by local agricultural fallback and Gemini AI.
-
----
-
-## Tech Stack
-
-- **Frontend:** React 18, Vite 5, Tailwind CSS, Heroicons (`frontend/`)
-- **Backend:** Node.js, Express (`backend/`)
-- **AI Vision:** Google Gemini Multimodal API (`gemini-3.5-flash-lite` primary + `gemini-flash-lite-latest` fallback)
-
----
-
-## Local Development Setup
-
-### 1. Configure Environment
-Copy `.env.example` to `backend/.env` and add your server-side `GEMINI_API_KEY`:
-```bash
-cp .env.example backend/.env
+```text
+agro_by_NK/
+├── backend/              # Express API, agronomic datasets, & verified services
+│   ├── data/             # Crops (75), pests (171), diseases, organic, verifiedLabels
+│   ├── routes/           # REST API routes (/api/crops, /api/pesticides, /api/scanner, ...)
+│   ├── services/         # Diagnostic, seed, fertilizer, spraying advisory & knowledge engines
+│   ├── server.js         # Express entry point (port 5000)
+│   ├── .env.example      # Backend environment template
+│   └── package.json
+├── frontend/             # Vite + React + Tailwind CSS frontend
+│   ├── public/           # Static assets & educational slide images
+│   ├── src/              # Pages, components, context, i18n (en.js / kn.js), config
+│   ├── vercel.json       # Vercel /api proxy rewrites & SPA fallback
+│   ├── vite.config.js    # Dev server (port 5173) & /api proxy to port 5000
+│   └── package.json
+├── docs/                 # Consolidated documentation
+│   ├── DEPLOYMENT_GUIDE.md
+│   ├── PRODUCTION_CHECKLIST.md
+│   └── VALIDATION_REPORT.md
+├── scripts/              # Maintenance & validation utilities
+│   ├── check-i18n-parity.js
+│   └── inspect-all-crops.js
+├── tests/                # Consolidated regression & safety test suite
+│   ├── fixtures/
+│   ├── integration.test.js
+│   ├── scanner-safety.test.js
+│   ├── advisory-safety.test.js
+│   ├── assistant.test.js
+│   └── run-all.js
+├── render.yaml           # Render backend deployment manifest
+├── start-agroguide.bat   # Windows local dev launcher
+└── package.json          # Root workspace scripts
 ```
 
-### 2. Install Dependencies
-```bash
-npm --prefix backend install
-npm --prefix frontend install
-```
+## Quick Start
 
-### 3. Run Backend & Frontend
-```bash
-# Terminal 1: Backend API (port 5000)
-node backend/server.js
+1. **Configure environment** (optional for live Gemini AI; never commit `.env`):
+   - Copy `backend/.env.example` to `backend/.env` and set `GEMINI_API_KEY`.
+2. **Install dependencies**:
+   ```bash
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+3. **Run locally** (or double-click `start-agroguide.bat` on Windows):
+   ```bash
+   npm run start:backend
+   npm run start:frontend
+   ```
+   Open **http://localhost:5173** in your browser.
 
-# Terminal 2: Frontend Vite Dev Server (port 5173)
-npm --prefix frontend run dev
-```
+## Verification & Build Commands
 
-Open `http://localhost:5173` in your browser.
+- `npm test` — Runs i18n parity check and all consolidated test suites (`integration`, `scanner-safety`, `advisory-safety`, `assistant`).
+- `npm run check:i18n` — Verifies 100% key parity between `en.js` and `kn.js`.
+- `npm run build:frontend` — Builds the production Vite bundle in `frontend/dist/`.
 
----
+## Documentation
 
-## Testing & Verification
-
-```bash
-# Run core regression & Phase 9 hybrid/multi-image integration tests
-node test-crop-pest-scanner.js
-node test-crops-api.js
-node test-crop-protection-api.js
-node test-pesticide-advisory-system.js
-node scratch/scientific_accuracy_audit_runner.js
-node scratch/test_real_world_workflows.js
-node scratch/test_phase9_integration.js
-
-# Production build
-npm --prefix frontend run build
-```
-
----
-
-## Deployment & Safety Notice
-
-- See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for beginner-friendly GitHub upload and free/affordable cloud hosting instructions (Render / Vercel).
-- See [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md) before conducting supervised farmer pilot trials.
-- **Agricultural Disclaimer:** AI observations are decision-support only and are **not** a substitute for confirmed diagnosis by a local Krishi Vigyan Kendra (KVK) or agricultural extension officer.
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) — Render (backend) & Vercel (frontend) setup.
+- [Production Checklist](docs/PRODUCTION_CHECKLIST.md) — Pre-deployment safety and environment checklist.
+- [Validation Report](docs/VALIDATION_REPORT.md) — Consolidated audit, safety rules, and test coverage.

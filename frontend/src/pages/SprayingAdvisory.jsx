@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { apiFetch } from '../config/api';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -86,6 +86,10 @@ export default function SprayingAdvisory() {
   const [pestConfirmed, setPestConfirmed] = useState(false);
 
   const [intendedUse, setIntendedUse] = useState('standing_crop');
+
+  const [packIngredient, setPackIngredient] = useState('');
+  const [packConcentration, setPackConcentration] = useState('');
+  const [packFormulation, setPackFormulation] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [advisoryResult, setAdvisoryResult] = useState(null);
@@ -184,10 +188,20 @@ export default function SprayingAdvisory() {
     setStep(3);
   };
 
-  const handleViewNextSteps = async () => {
+  const handleViewNextSteps = async (overridePack = undefined) => {
     try {
       setSubmitting(true);
       setSubmitError(null);
+      const packDetails =
+        overridePack !== undefined
+          ? overridePack
+          : packIngredient.trim() || packConcentration.trim() || packFormulation.trim()
+          ? {
+              activeIngredient: packIngredient.trim(),
+              concentration: packConcentration.trim(),
+              formulation: packFormulation.trim()
+            }
+          : null;
       const payload = {
         cropId: selectedCrop?.id || null,
         pestId:
@@ -199,6 +213,7 @@ export default function SprayingAdvisory() {
         pestQuery: pestSelectionMode === 'describe' ? pestQuery : null,
         symptomsText: pestSelectionMode === 'describe' ? symptomsText : null,
         intendedUse,
+        packDetails,
         fromScanner: isFromScanner
       };
 
@@ -374,7 +389,10 @@ export default function SprayingAdvisory() {
                       <div className="font-bold text-sm text-gray-900 truncate">
                         {val(c.name)}
                       </div>
-                      <div className="text-[11px] text-gray-500 truncate">
+                      <div className="text-[11px] text-emerald-700 truncate">
+                        {isKn ? c.name?.en : c.name?.kn}
+                      </div>
+                      <div className="text-[10px] text-gray-500 truncate">
                         {c.scientificName}
                       </div>
                     </button>
@@ -596,7 +614,7 @@ export default function SprayingAdvisory() {
               </button>
               <button
                 type="button"
-                onClick={handleViewNextSteps}
+                onClick={() => handleViewNextSteps()}
                 disabled={submitting}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-green-700 hover:bg-green-800 text-white text-sm font-bold shadow transition-colors"
               >
@@ -682,12 +700,70 @@ export default function SprayingAdvisory() {
               </div>
             </div>
 
-            {/* 3. Verified Official Indian Label Lookup (PPQS/CIBRC) */}
+            {/* 3. Verified Spray Options (PPQS/CIBRC) */}
             <div className="bg-white rounded-3xl border border-blue-200 shadow-sm p-6 space-y-4">
               <h3 className="text-lg font-extrabold text-blue-950 flex items-center gap-2">
                 <BeakerIcon className="w-6 h-6 text-blue-600" />
                 <span>{t('spraying.labelLookupTitle')}</span>
               </h3>
+
+              {/* Product Pack Comparison Inputs */}
+              {(advisoryResult.labelLookup?.availableOptionsCount > 0 || advisoryResult.labelLookup?.packFilterApplied) && (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div>
+                    <div className="text-xs sm:text-sm font-bold text-slate-900">{t('spraying.packCompareTitle')}</div>
+                    <p className="text-xs text-slate-600 mt-0.5">{t('spraying.packCompareDesc')}</p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={packIngredient}
+                      onChange={(e) => setPackIngredient(e.target.value)}
+                      placeholder={t('spraying.packActiveIngredient')}
+                      className="px-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={packConcentration}
+                      onChange={(e) => setPackConcentration(e.target.value)}
+                      placeholder={t('spraying.packConcentration')}
+                      className="px-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={packFormulation}
+                      onChange={(e) => setPackFormulation(e.target.value)}
+                      placeholder={t('spraying.packFormulation')}
+                      className="px-3 py-2 rounded-xl border border-gray-300 text-xs sm:text-sm bg-white"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleViewNextSteps()}
+                      disabled={submitting}
+                      className="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold"
+                    >
+                      {t('spraying.packMatchBtn')}
+                    </button>
+                    {advisoryResult.labelLookup?.packFilterApplied && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPackIngredient('');
+                          setPackConcentration('');
+                          setPackFormulation('');
+                          handleViewNextSteps(null);
+                        }}
+                        disabled={submitting}
+                        className="px-4 py-2 rounded-xl bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 text-xs font-bold"
+                      >
+                        {t('spraying.packClearBtn')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {advisoryResult.labelLookup?.status === 'VERIFIED_MATCH' ? (
                 <div className="space-y-4">
@@ -705,7 +781,7 @@ export default function SprayingAdvisory() {
                             {lbl.productName}
                           </div>
                           <div className="text-xs text-blue-800 font-semibold">
-                            {lbl.formulationType} • {val(lbl.targetPestLabel)}
+                            {val(lbl.targetPestLabel)} • {t('spraying.activeIngredientLabel')}: {lbl.activeIngredientName || lbl.productName} • {t('spraying.concentrationLabel')}: {lbl.concentration || 'Not stated on this label.'} • {t('spraying.formulationLabel')}: {lbl.formulationCode || lbl.formulationType}
                           </div>
                         </div>
                         <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">
@@ -737,7 +813,7 @@ export default function SprayingAdvisory() {
 
                       <div className="pt-2 border-t border-blue-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="text-gray-600">
-                          {lbl.sourceAuthority} — {lbl.sourceDocument}
+                          {lbl.sourceAuthority} — {lbl.sourceDocument} ({t('spraying.sourceSectionLabel')}: {lbl.sourceSection || lbl.sourceDocument})
                         </span>
                         {lbl.sourceUrl && (
                           <a
@@ -754,7 +830,7 @@ export default function SprayingAdvisory() {
                   ))}
                 </div>
               ) : (
-                <div className="p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
+                <div className="p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-3">
                   <div className="flex items-start gap-2.5">
                     <ExclamationTriangleIcon className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
                     <div className="space-y-1.5">
@@ -765,6 +841,20 @@ export default function SprayingAdvisory() {
                         {val(advisoryResult.labelLookup?.nextStep)}
                       </p>
                     </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 pl-8">
+                    <Link
+                      to="/crop-diseases"
+                      className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold"
+                    >
+                      {t('spraying.fieldChecksLink')} →
+                    </Link>
+                    <Link
+                      to="/organic-farming"
+                      className="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-50 text-xs font-bold"
+                    >
+                      {t('spraying.ipmGuidanceLink')} →
+                    </Link>
                   </div>
                 </div>
               )}
