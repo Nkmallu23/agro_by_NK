@@ -50,12 +50,14 @@ app.use((req, res, next) => {
 });
 
 // Environment-aware CORS policy
-const allowedOrigins = (process.env.ALLOWED_ORIGIN || '')
+const DEFAULT_ALLOWED_ORIGINS = ['https://agro-by-nk.vercel.app'];
+const envAllowedOrigins = (process.env.ALLOWED_ORIGIN || '')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
+const allowedOrigins = Array.from(new Set([...envAllowedOrigins, ...DEFAULT_ALLOWED_ORIGINS]));
 
-const corsMiddleware = (allowedOrigins.length > 0 || process.env.NODE_ENV === 'production')
+const corsMiddleware = (envAllowedOrigins.length > 0 || process.env.NODE_ENV === 'production')
   ? cors({
       origin: (origin, callback) => {
         if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
