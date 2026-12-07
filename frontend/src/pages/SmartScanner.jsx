@@ -915,21 +915,23 @@ export default function SmartScanner() {
             : typeof rawMsg === 'string'
             ? rawMsg
             : null;
+        const hasAgroGuidePayload = Boolean(errJson && (errJson.errorType || localizedMsg));
 
+        if (localizedMsg && hasAgroGuidePayload) {
+          throw new Error(localizedMsg);
+        }
         if (response.status === 400) {
           throw new Error(
-            localizedMsg ||
-              (language === 'kn'
-                ? 'ಚಿತ್ರದ ವಿನ್ಯಾಸ ಅಥವಾ ವಿವರಗಳು ಸರಿಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟ JPEG/PNG ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
-                : 'Invalid image or request details. Please upload a valid JPEG/PNG photo.')
+            language === 'kn'
+              ? 'ಚಿತ್ರದ ವಿನ್ಯಾಸ ಅಥವಾ ವಿವರಗಳು ಸರಿಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟ JPEG/PNG ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'
+              : 'Invalid image or request details. Please upload a valid JPEG/PNG photo.'
           );
         }
         if (response.status === 503 || response.status === 429) {
           throw new Error(
-            localizedMsg ||
-              (language === 'kn'
-                ? 'AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣಾ ಸೇವೆ ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ (API ಕೀ ಅಥವಾ ಕೋಟಾ ಮಿತಿ). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
-                : 'AI Vision service is currently unavailable. Please retry or use Manual Seed Check.')
+            language === 'kn'
+              ? 'AI ದೃಷ್ಟಿ ವಿಶ್ಲೇಷಣಾ ಸೇವೆ ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೈಯಾರೆ ಬೀಜ ಪರಿಶೀಲನೆ ಬಳಸಿ.'
+              : 'AI Vision service is currently unavailable. Please retry or use Manual Seed Check.'
           );
         }
         if (response.status >= 502) {
@@ -940,10 +942,9 @@ export default function SmartScanner() {
           );
         }
         throw new Error(
-          localizedMsg ||
-            (language === 'kn'
-              ? `ಸರ್ವರ್ ದೋಷ (HTTP ${response.status}). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.`
-              : `Server error (HTTP ${response.status}). Please try again.`)
+          language === 'kn'
+            ? `ಸರ್ವರ್ ದೋಷ (HTTP ${response.status}). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.`
+            : `Server error (HTTP ${response.status}). Please try again.`
         );
       }
 

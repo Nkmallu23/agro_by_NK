@@ -18,13 +18,15 @@ const {
   enrichFertilizerAnalysis
 } = require('../services/fertilizerAnalysisService');
 
-// Default to fast, accurate multimodal vision model + single transient fallback
+// Default to fast, accurate multimodal vision model + distinct transient fallback
 const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+const RAW_FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || '').trim();
 const FALLBACK_GEMINI_MODEL =
-  process.env.GEMINI_FALLBACK_MODEL ||
-  (DEFAULT_GEMINI_MODEL === 'gemini-3.1-flash-lite-preview'
+  RAW_FALLBACK_MODEL && RAW_FALLBACK_MODEL !== DEFAULT_GEMINI_MODEL
+    ? RAW_FALLBACK_MODEL
+    : DEFAULT_GEMINI_MODEL === 'gemini-3.1-flash-lite-preview'
     ? 'gemini-flash-lite-latest'
-    : 'gemini-3.1-flash-lite-preview');
+    : 'gemini-3.1-flash-lite-preview';
 const VISION_TOTAL_BUDGET_MS = Number(process.env.SCANNER_VISION_BUDGET_MS || 22000);
 
 /**
@@ -201,7 +203,8 @@ async function callGeminiBounded(modelName, geminiPayload, apiKey, budgetMs = VI
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const activeModel = attempt === 1 ? modelName : FALLBACK_GEMINI_MODEL;
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
-    const elapsed = Date.now() - startedAt;
+    const attemptStartedAt = Date.now();
+    const elapsed = attemptStartedAt - startedAt;
     const remaining = budgetMs - elapsed;
     if (remaining <= 1500) {
       return {
@@ -213,7 +216,7 @@ async function callGeminiBounded(modelName, geminiPayload, apiKey, budgetMs = VI
       };
     }
 
-    const callTimeoutMs = attempt === 1 ? Math.min(remaining, 18000) : Math.min(remaining, 12000);
+    const callTimeoutMs = attempt === 1 ? Math.min(remaining, 10000) : Math.min(remaining, 12000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -222,25 +225,28 @@ async function callGeminiBounded(modelName, geminiPayload, apiKey, budgetMs = VI
         signal: AbortSignal.timeout(callTimeoutMs)
       });
 
+      const attemptMs = Date.now() - attemptStartedAt;
+      const totalMs = Date.now() - startedAt;
+      console.log(`[Scanner] Attempt ${attempt}/${maxAttempts} model=${activeModel} status=${response.status} durationMs=${attemptMs}`);
+
       if (response.ok) {
         const result = await response.json();
         const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-        const durationMs = Date.now() - startedAt;
         if (text) {
-          return { success: true, text, model: activeModel, durationMs };
+          return { success: true, text, model: activeModel, durationMs: totalMs };
         }
         return {
           success: false,
           httpStatus: 502,
           errorType: 'INVALID_MODEL_OUTPUT',
-          durationMs,
+          durationMs: totalMs,
           detail: 'Empty candidate text from vision provider'
         };
       }
 
       const errText = await response.text().catch(() => '');
       const status = response.status;
-      const durationMs = Date.now() - startedAt;
+      const durationMs = totalMs;
 
       if (status === 401 || status === 403 || (status === 400 && /api key not valid|api_key_invalid/i.test(errText))) {
         return { success: false, httpStatus: 502, errorType: 'INVALID_CREDENTIALS', providerStatus: status, durationMs, detail: maskSecret(errText.slice(0, 180)) };
@@ -272,8 +278,10 @@ async function callGeminiBounded(modelName, geminiPayload, apiKey, budgetMs = VI
         detail: maskSecret(errText.slice(0, 180))
       };
     } catch (err) {
+      const attemptMs = Date.now() - attemptStartedAt;
       const durationMs = Date.now() - startedAt;
       const isTimeout = err.name === 'TimeoutError' || err.name === 'AbortError' || /timeout|aborted/i.test(err.message || '');
+      console.warn(`[Scanner] Attempt ${attempt}/${maxAttempts} model=${activeModel} status=${isTimeout ? 'TIMEOUT' : 'NETWORK_ERROR'} durationMs=${attemptMs}`);
       const timeLeftAfterErr = budgetMs - durationMs;
       if (attempt < maxAttempts && timeLeftAfterErr > 6000) {
         console.warn(`[Scanner] ${isTimeout ? 'Timeout' : 'Network error'} on ${activeModel} (${durationMs}ms). Retrying once on ${FALLBACK_GEMINI_MODEL}...`);
